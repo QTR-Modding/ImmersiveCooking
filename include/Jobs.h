@@ -12,7 +12,7 @@ namespace Cooking {
     };
     struct Job {
         RE::FormID fake{};
-        RE::ObjectRefHandle station;
+        RE::FormID pot{};
         RE::ObjectRefHandle chest;
         std::vector<Ingredient> ingredients;
     };

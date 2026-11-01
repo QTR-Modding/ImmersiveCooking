@@ -16,9 +16,10 @@ namespace Cooking {
         return storage != nullptr;
     }
     bool Jobs::Full(RE::TESObjectREFR* station) const {
+        const auto pot = storage->GetChest(station->GetFormID());
         std::shared_lock lock(mutex);
         return std::ranges::count_if(jobs, [&](const auto& entry) {
-                   return entry.second.station.get().get() == station;
+                   return entry.second.pot == pot;
                }) >= config.maxJobs;
     }
     std::optional<Job> Jobs::Prepare(RE::TESObjectREFR* station) {
@@ -36,7 +37,7 @@ namespace Cooking {
             logger::error("Initialized cooking batch has no storage.");
             return std::nullopt;
         }
-        return Job{fake, station->CreateRefHandle(), chest->CreateRefHandle(), {}};
+        return Job{fake, pot->GetFormID(), chest->CreateRefHandle(), {}};
     }
     void Jobs::Commit(Job job) {
         const auto fake = job.fake;
@@ -45,13 +46,11 @@ namespace Cooking {
     }
     void Jobs::Discard(Job job) {
         const auto chest = job.chest.get();
-        const auto station = job.station.get();
         if (!chest) return;
         for (const auto& [item, entry] : chest->GetInventory())
             if (entry.first > 0 && item != config.batch)
                 chest->RemoveItem(item, entry.first, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
-        const auto pot = station ? RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(station->GetFormID()))
-                                 : RE::PlayerCharacter::GetSingleton();
+        const auto pot = RE::TESForm::LookupByID<RE::TESObjectREFR>(job.pot);
         if (storage->DeRegister(job.fake)) {
             if (pot) pot->RemoveItem(config.batch, 1, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
         } else
@@ -89,10 +88,9 @@ namespace Cooking {
             const auto item = RE::TESForm::LookupByID<RE::TESBoundObject>(fake);
             cancelled = item && CountItems(player, item) > 0;
         }
-        const auto station = job.station.get();
-        auto destination = cancelled || !station
+        auto destination = cancelled
                                ? player
-                               : RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(station->GetFormID()));
+                               : RE::TESForm::LookupByID<RE::TESObjectREFR>(job.pot);
         if (!destination) destination = player;
         if (!cancelled && CountItems(chest.get(), config.ready) <= 0) {
             std::unique_lock lock(mutex);
@@ -138,9 +136,7 @@ namespace Cooking {
     RE::TESBoundObject* Jobs::FindCurrentBatch(const Job& job) const {
         const auto chest = job.chest.get();
         if (!chest) return nullptr;
-        const auto station = job.station.get();
-        const auto pot =
-            station ? RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(station->GetFormID())) : nullptr;
+        const auto pot = RE::TESForm::LookupByID<RE::TESObjectREFR>(job.pot);
         for (const auto owner : {pot, static_cast<RE::TESObjectREFR*>(RE::PlayerCharacter::GetSingleton())}) {
             if (!owner) continue;
             for (const auto& [item, count] : owner->GetInventoryCounts())

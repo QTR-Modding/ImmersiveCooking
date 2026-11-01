@@ -3,7 +3,6 @@
 #include <shared_mutex>
 #include <unordered_set>
 
-#include "AoTAPI.h"
 #include "Config.h"
 #include "ContainerizeAPI.h"
 namespace Cooking {
@@ -33,14 +32,12 @@ namespace Cooking {
         void Commit(Job job);
         void Discard(Job job);
         void AddIngredient(Job& job, RE::TESBoundObject* item, std::int32_t count);
-        std::wstring Describe(RE::FormID fake) const;
         void Save(SKSE::SerializationInterface* serialization);
         void Load(SKSE::SerializationInterface* serialization);
         void Reset();
         RE::BSEventNotifyControl ProcessEvent(const RE::TESContainerChangedEvent* event,
                                               RE::BSTEventSource<RE::TESContainerChangedEvent>*) override;
         const ContainerizeAPI::Interface* Storage() const { return storage; }
-        const AoTAPI::Interface* Time() const { return time; }
         bool Active() const { return active.load(); }
 
     private:
@@ -48,7 +45,6 @@ namespace Cooking {
         void Settle(RE::FormID fake, bool cancelled);
         void QueueSettlement(RE::FormID fake, bool cancelled);
         const ContainerizeAPI::Interface* storage{};
-        const AoTAPI::Interface* time{};
         std::map<RE::FormID, Job> jobs;
         std::unordered_set<RE::FormID> settling;
         mutable std::shared_mutex mutex;

@@ -5,9 +5,7 @@
 namespace {
     bool configured{};
     void OnMessage(SKSE::MessagingInterface::Message* message) {
-        if (message->type == SKSE::MessagingInterface::kPostLoad) {
-            Cooking::config.GeneratePreset();
-        } else if (message->type == SKSE::MessagingInterface::kDataLoaded) {
+        if (message->type == SKSE::MessagingInterface::kDataLoaded) {
             if (!Cooking::config.Load()) {
                 logger::error("CookingTakesTime.esp or configured foods could not be loaded.");
                 return;

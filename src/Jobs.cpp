@@ -12,9 +12,8 @@ namespace Cooking {
     }
     bool Jobs::Initialize() {
         storage = ContainerizeAPI::RequestAPI();
-        time = AoTAPI::RequestAPI();
-        active = storage && time;
-        if (!active) logger::error("Containerize and Alchemy of Time lifecycle/query APIs are required.");
+        active = storage != nullptr;
+        if (!active) logger::error("Containerize lifecycle API is required.");
         return active;
     }
     bool Jobs::Full(RE::TESObjectREFR* station) const {
@@ -39,14 +38,7 @@ namespace Cooking {
             logger::error("Initialized cooking batch has no storage.");
             return std::nullopt;
         }
-        const auto bound = RE::TESForm::LookupByID<RE::TESBoundObject>(fake);
-        bound->As<RE::BGSKeywordForm>()->AddKeyword(config.loreKeyword);
-        Job job{fake, station->CreateRefHandle(), chest->CreateRefHandle(), {}};
-        if (!time->VisitInstances(chest->GetFormID(), config.timer->GetFormID(), nullptr, [](const auto*, void*) {})) {
-            Discard(job);
-            return std::nullopt;
-        }
-        return job;
+        return Job{fake, station->CreateRefHandle(), chest->CreateRefHandle(), {}};
     }
     void Jobs::Commit(Job job) {
         const auto fake = job.fake;
@@ -174,7 +166,6 @@ namespace Cooking {
                 continue;
             }
             job.fake = item->GetFormID();
-            item->As<RE::BGSKeywordForm>()->AddKeyword(config.loreKeyword);
             if (CountItems(player, item) > 0)
                 cancelled.push_back(job.fake);
             else if (CountItems(job.chest.get().get(), config.ready) > 0)

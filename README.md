@@ -4,11 +4,11 @@ Use a cooking pot's normal crafting menu. Supported food is placed in a Cooking 
 
 The first version supports cooked beef and tomato soup. Other recipes retain normal crafting. Each pot permits two active batches by default; change `MaxJobsPerPot` in `SKSE/Plugins/CookingTakesTime.ini`. A full pot cannot start another craft, but its storage remains available.
 
-Cooking times are game hours. The `[CookingTimes]` section maps form-group filenames to durations. Edit the matching text files under `SKSE/Plugins/CookingTakesTime/formGroups` to change the foods. Each line is an EditorID or plugin-qualified FormID. If a food appears in multiple groups, the first configured group supplies its time. Restart Skyrim after changing this configuration.
+The `[CookingKeywords]` section maps food groups to keywords. The included AoT preset uses `AoT_NKW_0_06` for 0.06 game hours and `AoT_NKW_0_1` for 0.1 game hours. Change the numeric triggers in `SKSE/Plugins/AlchemyOfTime/MISC/custom/CookingTakesTime.yml` and the matching keyword names in the INI to change these times. Edit the matching text files under `SKSE/Plugins/CookingTakesTime/formGroups` to change the foods. Each line is an EditorID or plugin-qualified FormID. If a food appears in multiple groups, the first configured group supplies its time. Restart Skyrim after changing this configuration.
 
 ## Requirements
 
-Skyrim SE 1.5.97 or AE 1.6.1170, SKSE, Containerize with token-mode/lifecycle support, Alchemy of Time with numeric keywords and its read-only API, and Alchemy of Time's MISC module enabled. Lorebox and Dynamic Translation Framework provide the optional progress display. KID is not required.
+Skyrim SE 1.5.97 or AE 1.6.1170, SKSE, Containerize with token-mode/lifecycle support, Alchemy of Time with numeric keywords and its MISC module enabled. KID is not required.
 
 Install the complete Data payload together with the matching native plugin. Start cooking through the vanilla recipe menu; use Containerize's storage action to collect finished food. Pending storage cannot be opened. Burning and QuickLoot integration are outside this first version.
 
@@ -16,6 +16,6 @@ Cancellation refunds the ingredient forms and quantities actually removed during
 
 ## Build
 
-This project starts from `QTR-Modding/SKSE_template_QY`. Set `COMMONLIB_SSE_FOLDER` to the merged QTR CommonLibVR-MIT checkout and `VCPKG_ROOT` to vcpkg. Keep the Containerize and AlchemyOfTime source checkouts beside this repository, or set the CMake cache paths `CONTAINERIZE_SOURCE` and `AOT_SOURCE`. Their canonical public API headers are copied at configure time.
+This project starts from `QTR-Modding/SKSE_template_QY`. Set `COMMONLIB_SSE_FOLDER` to the merged QTR CommonLibVR-MIT checkout and `VCPKG_ROOT` to vcpkg. Keep the Containerize source checkout beside this repository, or set the CMake cache path `CONTAINERIZE_SOURCE`. Its public API header is copied at configure time.
 
 Configure and build with the `release` CMake preset. Override the binary directory with `-B` when using a separate build root. Compilation does not install files or launch Skyrim.

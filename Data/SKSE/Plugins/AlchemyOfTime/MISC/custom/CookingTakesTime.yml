@@ -1,0 +1,12 @@
+ownerLists:
+- owners: 0x801~CookingTakesTime.esp
+  stages:
+  - no: 0
+    name: ""
+    duration: .inf
+  finalFormEditorID: 0x802~CookingTakesTime.esp
+  transformers:
+  - FormEditorID: 0.06
+    finalFormEditorID: 0x802~CookingTakesTime.esp
+  - FormEditorID: 0.1
+    finalFormEditorID: 0x802~CookingTakesTime.esp

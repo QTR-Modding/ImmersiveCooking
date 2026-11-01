@@ -76,9 +76,7 @@ namespace Cooking::Hooks {
         manager.Storage()->Rename(finished.job.fake, std::format("{} (Cooking)", output->GetName()).c_str());
         manager.Storage()->Refresh(chest->GetFormID());
         manager.Commit(std::move(finished.job));
-        if (manager.Full(station.get()))
-            RE::UIMessageQueue::GetSingleton()->AddMessage(RE::CraftingMenu::MENU_NAME, RE::UI_MESSAGE_TYPE::kHide,
-                                                           nullptr);
+        if (manager.Full(station.get())) RE::PlayerCharacter::GetSingleton()->InitiateGetUpPackage();
         return true;
     }
     bool Install() {

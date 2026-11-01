@@ -1,0 +1,11 @@
+containers:
+- FormEditorID: 0x800~CookingTakesTime.esp
+  token_mode: true
+  initial_items:
+  - FormEditorID: 0x801~CookingTakesTime.esp
+    count: 1
+- FormEditorID: CookingTakesTimePots
+  transfer_on_use: true
+  initial_items:
+  - FormEditorID: 0x803~CookingTakesTime.esp
+    count: 1

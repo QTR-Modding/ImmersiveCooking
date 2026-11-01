@@ -1,5 +1,8 @@
 #include "Config.h"
 
+#include <charconv>
+
+#include <ClibUtil/string.hpp>
 #include "CLibUtilsQTR/PresetHelpers/PresetHelpersTXT.hpp"
 namespace Cooking {
     Config config;
@@ -19,7 +22,7 @@ namespace Cooking {
         maxJobs = std::max(1u, GetPrivateProfileIntA("General", "MaxJobsPerPot", 2, configPath));
         PresetHelpers::TXT_Helpers::GatherForms("Data/SKSE/Plugins/CookingTakesTime/formGroups");
         char buffer[8192]{};
-        GetPrivateProfileSectionA("CookingKeywords", buffer, sizeof(buffer), configPath);
+        GetPrivateProfileSectionA("CookingTimes", buffer, sizeof(buffer), configPath);
         std::unordered_set<RE::FormID> assigned;
         for (auto line = buffer; *line; line += std::strlen(line) + 1) {
             const std::string_view entry(line);
@@ -30,9 +33,21 @@ namespace Cooking {
                 logger::error("Cooking form group '{}' does not exist.", entry.substr(0, separator));
                 return false;
             }
-            const auto keyword = RE::TESForm::LookupByEditorID<RE::BGSKeyword>(entry.substr(separator + 1));
+            const auto amount = entry.substr(separator + 1);
+            float hours{};
+            const auto parsed = std::from_chars(amount.data(), amount.data() + amount.size(), hours);
+            if (parsed.ec != std::errc{} || parsed.ptr != amount.data() + amount.size() || !std::isfinite(hours) ||
+                hours <= 0) {
+                logger::error("Cooking time for '{}' must be a positive finite number.", entry.substr(0, separator));
+                return false;
+            }
+            auto editorID = std::format("AoT_NKW_{}", hours);
+            std::ranges::replace(editorID, '.', '_');
+            clib_util::string::replace_all(editorID, "-", "minus_");
+            clib_util::string::replace_all(editorID, "+", "plus_");
+            const auto keyword = RE::TESForm::LookupByEditorID<RE::BGSKeyword>(editorID);
             if (!keyword) {
-                logger::error("Cooking keyword '{}' does not exist.", entry.substr(separator + 1));
+                logger::error("Cooking keyword '{}' does not exist.", editorID);
                 return false;
             }
             for (const auto id : group->second) {

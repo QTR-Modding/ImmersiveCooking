@@ -4,7 +4,7 @@ Use a cooking pot's normal crafting menu. Supported food is placed in a Cooking 
 
 The first version supports cooked beef and tomato soup. Other recipes retain normal crafting. Each pot permits two active batches by default; change `MaxJobsPerPot` in `SKSE/Plugins/CookingTakesTime.ini`. A full pot cannot start another craft, but its storage remains available.
 
-The `[CookingKeywords]` section maps food groups to keywords. The included AoT preset uses `AoT_NKW_0_06` for 0.06 game hours and `AoT_NKW_0_1` for 0.1 game hours. Change the numeric triggers in `SKSE/Plugins/AlchemyOfTime/MISC/custom/CookingTakesTime.yml` and the matching keyword names in the INI to change these times. Edit the matching text files under `SKSE/Plugins/CookingTakesTime/formGroups` to change the foods. Each line is an EditorID or plugin-qualified FormID. If a food appears in multiple groups, the first configured group supplies its time. Restart Skyrim after changing this configuration.
+The `[CookingTimes]` section maps food groups to cooking times in game hours, for example `Beef=0.06`. Set the matching numeric triggers in `SKSE/Plugins/AlchemyOfTime/MISC/custom/CookingTakesTime.yml` to the same times. Edit the matching text files under `SKSE/Plugins/CookingTakesTime/formGroups` to change the foods. Each line is an EditorID or plugin-qualified FormID. If a food appears in multiple groups, the first configured group supplies its time. Restart Skyrim after changing this configuration.
 
 ## Requirements
 

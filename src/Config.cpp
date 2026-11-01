@@ -8,6 +8,7 @@ namespace Cooking {
     Config config;
     namespace {
         constexpr auto configPath = "Data/SKSE/Plugins/CookingTakesTime.ini";
+        constexpr auto potGroup = "CookingTakesTimePots";
     }
     bool Config::Load() {
         const auto data = RE::TESDataHandler::GetSingleton();
@@ -20,6 +21,12 @@ namespace Cooking {
         const auto bench = FormReader::GetFormFromString("CraftingCookpot");
         cookingKeyword = bench ? bench->As<RE::BGSKeyword>() : nullptr;
         maxJobs = std::max(1u, GetPrivateProfileIntA("General", "MaxJobsPerPot", 2, configPath));
+        PresetHelpers::TXT_Helpers::GatherForms("Data/SKSE/Plugins/Containerize/formGroups");
+        if (!PresetHelpers::formGroups.contains(potGroup) ||
+            PresetHelpers::formGroups.at(potGroup).empty()) {
+            logger::error("CookingTakesTimePots form group is missing or empty.");
+            return false;
+        }
         PresetHelpers::TXT_Helpers::GatherForms("Data/SKSE/Plugins/CookingTakesTime/formGroups");
         char buffer[8192]{};
         GetPrivateProfileSectionA("CookingTimes", buffer, sizeof(buffer), configPath);
@@ -61,4 +68,7 @@ namespace Cooking {
         return batch && timer && ready && cookingKeyword && !foods.empty();
     }
     bool Config::Supports(RE::TESBoundObject* food) const { return std::ranges::contains(foods, food); }
+    bool Config::SupportsStation(RE::TESObjectREFR* station) const {
+        return PresetHelpers::formGroups.at(potGroup).contains(station->GetBaseObject()->GetFormID());
+    }
 }

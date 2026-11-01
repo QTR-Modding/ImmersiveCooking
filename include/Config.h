@@ -10,6 +10,7 @@ namespace Cooking {
         std::uint32_t maxJobs{2};
         bool Load();
         bool Supports(RE::TESBoundObject* food) const;
+        bool SupportsStation(RE::TESObjectREFR* station) const;
     };
     extern Config config;
 }

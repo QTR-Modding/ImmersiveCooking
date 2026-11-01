@@ -115,7 +115,6 @@ namespace Cooking {
         if (cancelled)
             for (const auto& ingredient : job.ingredients)
                 player->AddObjectToContainer(ingredient.item, nullptr, ingredient.count, nullptr);
-        storage->Refresh(destination->GetFormID());
         std::unique_lock lock(mutex);
         jobs.erase(fake);
         settling.erase(fake);

@@ -19,7 +19,7 @@ namespace Cooking::Hooks {
         void FullMessage() { RE::SendHUDMessage::ShowHUDMessage("This cooking pot is full."); }
         bool ActivatePot(RE::TESFurniture* furniture, RE::TESObjectREFR* target, RE::TESObjectREFR* actor,
                          std::uint8_t arg, RE::TESBoundObject* object, std::int32_t count) {
-            if (Jobs::Get().Active() && actor->IsPlayerRef() && Jobs::Get().Full(target)) {
+            if (Jobs::Get().Active() && actor->IsPlayerRef() && config.SupportsStation(target) && Jobs::Get().Full(target)) {
                 FullMessage();
                 return false;
             }
@@ -62,7 +62,7 @@ namespace Cooking::Hooks {
             auto& manager = Jobs::Get();
             if (!manager.Active()) return create(recipe);
             const auto station = RE::PlayerCharacter::GetSingleton()->GetOccupiedFurniture().get();
-            if (!station) return create(recipe);
+            if (!station || !config.SupportsStation(station.get())) return create(recipe);
             if (manager.Full(station.get())) {
                 FullMessage();
                 return false;

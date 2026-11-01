@@ -12,15 +12,16 @@ namespace Cooking {
     }
     bool Config::Load() {
         const auto data = RE::TESDataHandler::GetSingleton();
+        const auto configFile = std::filesystem::absolute(configPath).string();
         constexpr RE::FormID batchID = 0x800;
         constexpr RE::FormID timerID = 0x801;
         constexpr RE::FormID readyID = 0x802;
-        batch = data->LookupForm<RE::TESBoundObject>(batchID, pluginFile);
-        timer = data->LookupForm<RE::TESBoundObject>(timerID, pluginFile);
-        ready = data->LookupForm<RE::TESBoundObject>(readyID, pluginFile);
+        batch = data->LookupForm<RE::TESObjectMISC>(batchID, pluginFile);
+        timer = data->LookupForm<RE::TESObjectMISC>(timerID, pluginFile);
+        ready = data->LookupForm<RE::TESObjectMISC>(readyID, pluginFile);
         const auto bench = FormReader::GetFormFromString("CraftingCookpot");
         cookingKeyword = bench ? bench->As<RE::BGSKeyword>() : nullptr;
-        maxJobs = std::max(1u, GetPrivateProfileIntA("General", "MaxJobsPerPot", 2, configPath));
+        maxJobs = std::max(1u, GetPrivateProfileIntA("General", "MaxJobsPerPot", 2, configFile.c_str()));
         PresetHelpers::TXT_Helpers::GatherForms("Data/SKSE/Plugins/Containerize/formGroups");
         if (!PresetHelpers::formGroups.contains(potGroup) ||
             PresetHelpers::formGroups.at(potGroup).empty()) {
@@ -29,7 +30,7 @@ namespace Cooking {
         }
         PresetHelpers::TXT_Helpers::GatherForms("Data/SKSE/Plugins/CookingTakesTime/formGroups");
         char buffer[8192]{};
-        GetPrivateProfileSectionA("CookingTimes", buffer, sizeof(buffer), configPath);
+        GetPrivateProfileSectionA("CookingTimes", buffer, sizeof(buffer), configFile.c_str());
         std::unordered_set<RE::FormID> assigned;
         for (auto line = buffer; *line; line += std::strlen(line) + 1) {
             const std::string_view entry(line);

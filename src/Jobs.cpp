@@ -12,9 +12,8 @@ namespace Cooking {
     }
     bool Jobs::Initialize() {
         storage = ContainerizeAPI::RequestAPI();
-        active = storage != nullptr;
-        if (!active) logger::error("Containerize lifecycle API is required.");
-        return active;
+        if (!storage) logger::error("Containerize lifecycle API is required.");
+        return storage != nullptr;
     }
     bool Jobs::Full(RE::TESObjectREFR* station) const {
         std::shared_lock lock(mutex);
@@ -23,7 +22,6 @@ namespace Cooking {
                }) >= config.maxJobs;
     }
     std::optional<Job> Jobs::Prepare(RE::TESObjectREFR* station) {
-        if (!active || Full(station)) return std::nullopt;
         if (!storage->Initialize(station->GetFormID(), 0, nullptr)) return std::nullopt;
         const auto pot = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(station->GetFormID()));
         if (!pot) return std::nullopt;
@@ -121,7 +119,7 @@ namespace Cooking {
     }
     RE::BSEventNotifyControl Jobs::ProcessEvent(const RE::TESContainerChangedEvent* event,
                                                 RE::BSTEventSource<RE::TESContainerChangedEvent>*) {
-        if (!active || !event) return RE::BSEventNotifyControl::kContinue;
+        if (!event) return RE::BSEventNotifyControl::kContinue;
         if (event->baseObj == config.ready->GetFormID() && event->newContainer) {
             std::vector<RE::FormID> finished;
             {
@@ -151,7 +149,6 @@ namespace Cooking {
         return nullptr;
     }
     void Jobs::OnGameLoaded() {
-        if (!config.batch || !Initialize()) return;
         std::vector<RE::FormID> completed, cancelled;
         const auto player = RE::PlayerCharacter::GetSingleton();
         std::unique_lock lock(mutex);
@@ -176,7 +173,6 @@ namespace Cooking {
         for (const auto fake : completed) QueueSettlement(fake, false);
     }
     void Jobs::Reset() {
-        active = false;
         std::unique_lock lock(mutex);
         jobs.clear();
         settling.clear();

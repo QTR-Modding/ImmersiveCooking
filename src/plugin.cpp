@@ -10,6 +10,7 @@ namespace {
                 logger::error("CookingTakesTime.esp or configured foods could not be loaded.");
                 return;
             }
+            if (!Cooking::Jobs::Get().Initialize()) return;
             configured = Cooking::Hooks::Install();
             if (configured) RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink(&Cooking::Jobs::Get());
         } else if (message->type == SKSE::MessagingInterface::kPostLoadGame ||

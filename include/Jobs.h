@@ -38,7 +38,6 @@ namespace Cooking {
         RE::BSEventNotifyControl ProcessEvent(const RE::TESContainerChangedEvent* event,
                                               RE::BSTEventSource<RE::TESContainerChangedEvent>*) override;
         const ContainerizeAPI::Interface* Storage() const { return storage; }
-        bool Active() const { return active.load(); }
 
     private:
         RE::TESBoundObject* FindCurrentBatch(const Job& job) const;
@@ -48,6 +47,5 @@ namespace Cooking {
         std::map<RE::FormID, Job> jobs;
         std::unordered_set<RE::FormID> settling;
         mutable std::shared_mutex mutex;
-        std::atomic_bool active{};
     };
 }

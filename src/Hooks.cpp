@@ -8,7 +8,7 @@ namespace Cooking::Hooks {
     }
     bool ActivatePotHook::thunk(RE::TESFurniture* furniture, RE::TESObjectREFR* target, RE::TESObjectREFR* actor,
                                 std::uint8_t arg, RE::TESBoundObject* object, std::int32_t count) {
-        if (Jobs::Get().Active() && actor->IsPlayerRef() && config.SupportsStation(target) && Jobs::Get().Full(target)) {
+        if (actor->IsPlayerRef() && config.SupportsStation(target) && Jobs::Get().Full(target)) {
             FullMessage();
             return false;
         }
@@ -49,7 +49,6 @@ namespace Cooking::Hooks {
     }
     bool CreateFoodHook::thunk(const RE::BGSConstructibleObject* recipe) {
         auto& manager = Jobs::Get();
-        if (!manager.Active()) return func(recipe);
         const auto station = RE::PlayerCharacter::GetSingleton()->GetOccupiedFurniture().get();
         if (!station || !config.SupportsStation(station.get())) return func(recipe);
         if (manager.Full(station.get())) {

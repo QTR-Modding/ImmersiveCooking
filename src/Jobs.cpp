@@ -92,7 +92,8 @@ namespace Cooking {
                                ? player
                                : RE::TESForm::LookupByID<RE::TESObjectREFR>(job.pot);
         if (!destination) destination = player;
-        if (!cancelled && CountItems(chest.get(), config.ready) <= 0) {
+        const auto ready_count = cancelled ? 0 : CountItems(chest.get(), config.ready);
+        if (!cancelled && ready_count <= 0) {
             std::unique_lock lock(mutex);
             settling.erase(fake);
             return;
@@ -102,6 +103,7 @@ namespace Cooking {
                 chest->RemoveItem(item, entry.first, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
         }
         if (!storage->DeRegister(fake)) {
+            if (ready_count > 0) chest->AddObjectToContainer(config.ready, nullptr, ready_count, nullptr);
             logger::error("Cooking batch {:08X} could not be deregistered; its job is retained.", fake);
             std::unique_lock lock(mutex);
             settling.erase(fake);

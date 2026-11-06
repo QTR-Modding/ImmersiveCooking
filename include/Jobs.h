@@ -3,9 +3,9 @@
 #include <shared_mutex>
 #include <unordered_set>
 
-#include "AoTAPI.h"
+#include "AlchemyOfTime/API.h"
 #include "Config.h"
-#include "ContainerizeAPI.h"
+#include "Containerize/API.h"
 namespace Cooking {
     struct Ingredient {
         RE::TESBoundObject* item{};

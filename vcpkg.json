@@ -12,7 +12,9 @@
       "features": [
         "skyrim"
       ]
-    }
+    },
+    "containerize-api",
+    "alchemy-of-time-api"
   ],
   "overrides": [
     {

@@ -16,6 +16,6 @@ Cancellation refunds the ingredient forms and quantities actually removed during
 
 ## Build
 
-This project starts from `QTR-Modding/SKSE_template_QY`. Set `COMMONLIB_SSE_FOLDER` to the merged QTR CommonLibVR-MIT checkout and `VCPKG_ROOT` to vcpkg. Keep the Containerize source checkout beside this repository, or set the CMake cache path `CONTAINERIZE_SOURCE`. Set `ALCHEMYOFTIME_SOURCE` to the Alchemy of Time checkout. Both public API headers are copied at configure time.
+This project uses `QTR-Modding/SKSE_template_QY`. Set `COMMONLIB_SSE_FOLDER` to the maintained CommonlibSE-MIT checkout and `VCPKG_ROOT` to vcpkg. API headers are installed through vcpkg.
 
-Configure and build with the `release` CMake preset. Override the binary directory with `-B` when using a separate build root. Compilation does not install files or launch Skyrim.
+Configure and build with the `release` CMake preset from a Visual Studio developer shell. The template's output helpers use your configured game and mod-folder environment variables.

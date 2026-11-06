@@ -53,17 +53,12 @@ find_path(CONTAINERIZE_API_INCLUDE_DIRS "Containerize/API.h" REQUIRED)
 find_path(AOT_API_INCLUDE_DIRS "AlchemyOfTime/API.h" REQUIRED)
 
 
-file(
-  GLOB_RECURSE
-  sources
-  ${CMAKE_CURRENT_BINARY_DIR}/version.rc
-  ${sources}
-)
-
 source_group(
   TREE ${CMAKE_CURRENT_SOURCE_DIR}
   FILES ${headers} ${sources}
 )
+
+list(APPEND sources ${RESOURCE_FILE})
 
 set(BUILD_TESTS OFF)
 include(${COMMONLIB_SRC_DIR}/cmake/CommonLibSSE.cmake)

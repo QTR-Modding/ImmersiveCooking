@@ -34,7 +34,7 @@ namespace Cooking {
         if (!chest) return {};
 
         std::wstring timing;
-        std::array<AoTAPI::Progress, 1> progress;
+        std::array<AoT_API::Progress, 1> progress;
         if (aot && aot->GetProgress(chest->GetFormID(), config.timer->GetFormID(), progress)) {
             const auto& p = progress.front();
             if (std::isfinite(p.totalDuration)) {

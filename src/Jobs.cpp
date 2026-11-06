@@ -11,7 +11,7 @@ namespace Cooking {
         return value;
     }
     bool Jobs::Initialize() {
-        aot = AoTAPI::RequestAPI();
+        aot = AoT_API::RequestAPI();
         if (!aot) logger::warn("AoT progress API is unavailable; cooking times will not be displayed.");
         storage = ContainerizeAPI::RequestAPI();
         if (!storage) logger::error("Containerize lifecycle API is required.");

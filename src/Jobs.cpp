@@ -39,7 +39,19 @@ namespace Cooking {
         }
         return Job{fake, pot->GetFormID(), chest->CreateRefHandle(), {}};
     }
+    void Jobs::UpdateModel(const Job& job) {
+        const auto chest = job.chest.get();
+        const auto batch = RE::TESForm::LookupByID<RE::TESObjectMISC>(job.fake)->As<RE::TESModelTextureSwap>();
+        for (const auto& [item, count] : chest->GetInventoryCounts()) {
+            if (count <= 0 || item == config.batch || item == config.timer || item == config.ready) continue;
+            if (const auto model = item->As<RE::TESModelTextureSwap>()) {
+                batch->CopyComponent(model);
+                return;
+            }
+        }
+    }
     void Jobs::Commit(Job job) {
+        UpdateModel(job);
         const auto fake = job.fake;
         std::unique_lock lock(mutex);
         jobs.emplace(fake, std::move(job));
@@ -160,6 +172,7 @@ namespace Cooking {
                 continue;
             }
             job.fake = item->GetFormID();
+            UpdateModel(job);
             if (CountItems(player, item) > 0)
                 cancelled.push_back(job.fake);
             else if (CountItems(job.chest.get().get(), config.ready) > 0)

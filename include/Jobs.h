@@ -41,6 +41,7 @@ namespace Cooking {
 
     private:
         RE::TESBoundObject* FindCurrentBatch(const Job& job) const;
+        static void UpdateModel(const Job& job);
         void Settle(RE::FormID fake, bool cancelled);
         void QueueSettlement(RE::FormID fake, bool cancelled);
         const ContainerizeAPI::Interface* storage{};

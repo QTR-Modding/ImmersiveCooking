@@ -6,6 +6,7 @@ namespace Cooking {
         RE::TESBoundObject* timer{};
         RE::TESBoundObject* ready{};
         RE::BGSKeyword* cookingKeyword{};
+        RE::BGSKeyword* loreKeyword{};
         std::vector<RE::TESBoundObject*> foods;
         std::uint32_t maxJobs{2};
         bool Load();

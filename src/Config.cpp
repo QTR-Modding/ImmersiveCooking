@@ -19,6 +19,7 @@ namespace Cooking {
         batch = data->LookupForm<RE::TESObjectMISC>(batchID, pluginFile);
         timer = data->LookupForm<RE::TESObjectMISC>(timerID, pluginFile);
         ready = data->LookupForm<RE::TESObjectMISC>(readyID, pluginFile);
+        loreKeyword = RE::BGSKeyword::CreateKeyword("LoreBox_CookingTakesTime");
         const auto bench = FormReader::GetFormFromString("CraftingCookpot");
         cookingKeyword = bench ? bench->As<RE::BGSKeyword>() : nullptr;
         maxJobs = std::max(1u, GetPrivateProfileIntA("General", "MaxJobsPerPot", 2, configFile.c_str()));
@@ -66,7 +67,7 @@ namespace Cooking {
                 foods.push_back(food);
             }
         }
-        return batch && timer && ready && cookingKeyword && !foods.empty();
+        return batch && timer && ready && cookingKeyword && loreKeyword && !foods.empty();
     }
     bool Config::Supports(RE::TESBoundObject* food) const { return std::ranges::contains(foods, food); }
     bool Config::SupportsStation(RE::TESObjectREFR* station) const {

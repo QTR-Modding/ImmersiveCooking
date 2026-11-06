@@ -11,6 +11,8 @@ namespace Cooking {
         return value;
     }
     bool Jobs::Initialize() {
+        aot = AoT_API::RequestAPI();
+        if (!aot) logger::warn("AoT progress API is unavailable; cooking times will not be displayed.");
         storage = ContainerizeAPI::RequestAPI();
         if (!storage) logger::error("Containerize lifecycle API is required.");
         return storage != nullptr;
@@ -41,11 +43,12 @@ namespace Cooking {
     }
     void Jobs::UpdateModel(const Job& job) {
         const auto chest = job.chest.get();
-        const auto batch = RE::TESForm::LookupByID<RE::TESObjectMISC>(job.fake)->As<RE::TESModelTextureSwap>();
+        const auto batch = RE::TESForm::LookupByID<RE::TESObjectMISC>(job.fake);
+        batch->AddKeyword(config.loreKeyword);
         for (const auto& [item, count] : chest->GetInventoryCounts()) {
             if (count <= 0 || item == config.batch || item == config.timer || item == config.ready) continue;
             if (const auto model = item->As<RE::TESModelTextureSwap>()) {
-                batch->CopyComponent(model);
+                batch->As<RE::TESModelTextureSwap>()->CopyComponent(model);
                 return;
             }
         }

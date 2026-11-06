@@ -3,8 +3,9 @@
 #include <shared_mutex>
 #include <unordered_set>
 
+#include "AlchemyOfTime/API.h"
 #include "Config.h"
-#include "ContainerizeAPI.h"
+#include "Containerize/API.h"
 namespace Cooking {
     struct Ingredient {
         RE::TESBoundObject* item{};
@@ -38,6 +39,7 @@ namespace Cooking {
         RE::BSEventNotifyControl ProcessEvent(const RE::TESContainerChangedEvent* event,
                                               RE::BSTEventSource<RE::TESContainerChangedEvent>*) override;
         const ContainerizeAPI::Interface* Storage() const { return storage; }
+        std::wstring BuildLore(RE::FormID fake) const;
 
     private:
         RE::TESBoundObject* FindCurrentBatch(const Job& job) const;
@@ -45,6 +47,7 @@ namespace Cooking {
         void Settle(RE::FormID fake, bool cancelled);
         void QueueSettlement(RE::FormID fake, bool cancelled);
         const ContainerizeAPI::Interface* storage{};
+        const AoT_API::Interface* aot{};
         std::map<RE::FormID, Job> jobs;
         std::unordered_set<RE::FormID> settling;
         mutable std::shared_mutex mutex;

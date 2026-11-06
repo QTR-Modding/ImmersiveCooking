@@ -1,0 +1,10 @@
+vcpkg_from_github(
+    OUT_SOURCE_PATH SOURCE_PATH
+    REPO QTR-Modding/AlchemyOfTime
+    REF adc2265f563d2612ece3ca3ff119b63078c61f91
+    SHA512 d6afa646f9212d7d3dd88dc5df5fdd300fd112eb8cba987fa4274b1612fe6f0779a04af066aff310d7ae075bb11d5f35d6fdb8ac40908fce0fbfb2221df4f013
+    HEAD_REF main
+)
+
+file(INSTALL "${SOURCE_PATH}/include/API.h" DESTINATION "${CURRENT_PACKAGES_DIR}/include/AlchemyOfTime")
+set(VCPKG_POLICY_SKIP_COPYRIGHT_CHECK enabled)

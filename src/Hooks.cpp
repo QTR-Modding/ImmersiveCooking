@@ -8,9 +8,12 @@ namespace Cooking::Hooks {
     }
     bool ActivatePotHook::thunk(RE::TESFurniture* furniture, RE::TESObjectREFR* target, RE::TESObjectREFR* actor,
                                 std::uint8_t arg, RE::TESBoundObject* object, std::int32_t count) {
-        if (actor->IsPlayerRef() && config.SupportsStation(target) && Jobs::Get().Full(target)) {
-            FullMessage();
-            return false;
+        if (actor->IsPlayerRef()) {
+            const auto limit = config.GetStationLimit(furniture);
+            if (limit && Jobs::Get().Full(target, limit)) {
+                FullMessage();
+                return false;
+            }
         }
         return func(furniture, target, actor, arg, object, count);
     }
@@ -50,8 +53,10 @@ namespace Cooking::Hooks {
     bool CreateFoodHook::thunk(const RE::BGSConstructibleObject* recipe) {
         auto& manager = Jobs::Get();
         const auto station = RE::PlayerCharacter::GetSingleton()->GetOccupiedFurniture().get();
-        if (!station || !config.SupportsStation(station.get())) return func(recipe);
-        if (manager.Full(station.get())) {
+        if (!station) return func(recipe);
+        const auto limit = config.GetStationLimit(station->GetBaseObject()->As<RE::TESFurniture>());
+        if (!limit) return func(recipe);
+        if (manager.Full(station.get(), limit)) {
             FullMessage();
             return false;
         }
@@ -76,7 +81,7 @@ namespace Cooking::Hooks {
         manager.Storage()->Rename(finished.job.fake, std::format("{} (Cooking)", output->GetName()).c_str());
         manager.Storage()->Refresh(chest->GetFormID());
         manager.Commit(std::move(finished.job));
-        if (manager.Full(station.get())) RE::CraftingMenu::QuitMenu();
+        if (manager.Full(station.get(), limit)) RE::CraftingMenu::QuitMenu();
         return true;
     }
     bool Install() {

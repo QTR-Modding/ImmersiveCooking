@@ -84,13 +84,18 @@ namespace Cooking {
                 return false;
             }
             const auto assign = [&](RE::TESForm* form) {
-                const auto furniture = form ? form->As<RE::TESFurniture>() : nullptr;
-                if (!furniture) {
-                    logger::error("Station '{}' must resolve to furniture.", name);
-                    return false;
+                if (form) {
+                    if (const auto furniture = form->As<RE::TESFurniture>()) {
+                        stationLimits[furniture] = limit;
+                        return true;
+                    }
+                    if (const auto keyword = form->As<RE::BGSKeyword>()) {
+                        keywordLimits[keyword] = limit;
+                        return true;
+                    }
                 }
-                stationLimits[furniture] = limit;
-                return true;
+                logger::error("Station '{}' must resolve to furniture or a keyword.", name);
+                return false;
             };
             if (const auto group = PresetHelpers::formGroups.find(name); group != PresetHelpers::formGroups.end()) {
                 for (const auto id : group->second)
@@ -98,14 +103,17 @@ namespace Cooking {
             } else if (!assign(FormReader::GetFormFromString(name)))
                 return false;
         }
-        if (stationLimits.empty()) {
+        if (stationLimits.empty() && keywordLimits.empty()) {
             logger::error("Station configuration is missing or empty.");
             return false;
         }
         return true;
     }
     bool Config::Supports(RE::TESBoundObject* food) const { return std::ranges::contains(foods, food); }
-    bool Config::SupportsStation(RE::TESObjectREFR* station) const {
-        return stationLimits.contains(station->GetBaseObject());
+    std::uint32_t Config::GetStationLimit(RE::TESFurniture* furniture) const {
+        if (const auto found = stationLimits.find(furniture); found != stationLimits.end()) return found->second;
+        for (const auto keyword : furniture->GetKeywords())
+            if (const auto found = keywordLimits.find(keyword); found != keywordLimits.end()) return found->second;
+        return 0;
     }
 }

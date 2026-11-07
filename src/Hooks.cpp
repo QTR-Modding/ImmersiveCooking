@@ -60,8 +60,6 @@ namespace Cooking::Hooks {
             FullMessage();
             return false;
         }
-        if (recipe->benchKeyword != config.cookingKeyword && recipe->benchKeyword != config.ovenKeyword)
-            return func(recipe);
         const auto output = recipe->createdItem ? recipe->createdItem->As<RE::TESBoundObject>() : nullptr;
         if (!config.Supports(output)) return func(recipe);
         if (craft) return func(recipe);

@@ -32,16 +32,17 @@ namespace Cooking {
     std::wstring FormatTime(float hours);
     std::int32_t CountItems(RE::TESObjectREFR* owner, RE::TESBoundObject* item);
 
-    class Jobs : public RE::BSTEventSink<RE::TESContainerChangedEvent> {
+    std::size_t CountBatches(const RE::TESObjectREFR* station);
+    bool IsFull(RE::TESObjectREFR* station);
+
+    class Manager : public RE::BSTEventSink<RE::TESContainerChangedEvent> {
     public:
-        static Jobs& Get();
+        static Manager& Get();
         bool Initialize();
         void OnGameLoaded();
-        std::size_t Count(const RE::TESObjectREFR* station) const;
-        bool Full(const RE::TESObjectREFR* station, std::uint32_t limit) const;
-        std::optional<Job> Prepare(const RE::TESObjectREFR* station);
+        std::optional<Job> Prepare(const RE::TESObjectREFR* station) const;
         void Commit(Job job);
-        void Discard(Job job);
+        void Discard(Job job) const;
         void AddIngredient(Job& job, RE::TESBoundObject* item, std::int32_t count);
         void Save(SKSE::SerializationInterface* serialization);
         void Load(SKSE::SerializationInterface* serialization);

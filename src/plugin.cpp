@@ -1,5 +1,5 @@
 #include "Hooks.h"
-#include "Jobs.h"
+#include "Manager.h"
 #include "Serialization.h"
 #include "CLibUtilsQTR/Logging.hpp"
 
@@ -13,12 +13,12 @@ namespace {
                 logger::error("CookingTakesTime.esp or configured foods could not be loaded.");
                 return;
             }
-            if (!Cooking::Jobs::Get().Initialize()) return;
+            if (!Cooking::Manager::Get().Initialize()) return;
             configured = Cooking::Hooks::Install();
-            if (configured) RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink(&Cooking::Jobs::Get());
+            if (configured) RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink(&Cooking::Manager::Get());
         } else if (message->type == SKSE::MessagingInterface::kPostLoadGame ||
                    message->type == SKSE::MessagingInterface::kNewGame) {
-            if (configured) Cooking::Jobs::Get().OnGameLoaded();
+            if (configured) Cooking::Manager::Get().OnGameLoaded();
         }
     }
 }

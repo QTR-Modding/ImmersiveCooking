@@ -1,4 +1,4 @@
-#include "Jobs.h"
+#include "Manager.h"
 
 
 std::wstring Cooking::FormatTime(const float hours) {
@@ -17,7 +17,7 @@ std::wstring Cooking::FormatTime(const float hours) {
     return text;
 }
 
-std::wstring Cooking::Jobs::BuildLore(const RE::FormID fake) const {
+std::wstring Cooking::Manager::BuildLore(const RE::FormID fake) const {
     RE::NiPointer<RE::TESObjectREFR> chest;
     {
         std::shared_lock lock(mutex);
@@ -59,7 +59,7 @@ extern "C" __declspec(dllexport) const wchar_t* OnDynamicTranslationRequest(cons
         if (const auto station = RE::CrosshairPickData::GetSingleton()->GetActiveTarget().get()) {
             if (const auto furniture = station->GetBaseObject()->As<RE::TESFurniture>()) {
                 if (const auto limit = Cooking::config.GetStationLimit(furniture))
-                    text = std::format(L"{}/{}", Cooking::Jobs::Get().Count(station.get()), limit);
+                    text = std::format(L"{}/{}", Cooking::CountBatches(station.get()), limit);
             }
         }
         return text.c_str();
@@ -74,7 +74,7 @@ extern "C" __declspec(dllexport) const wchar_t* OnDynamicTranslationRequest(cons
     if (list) {
         if (const auto selected = list->GetSelectedItem()) {
             if (const auto item = selected->data.objDesc->object) {
-                text = Cooking::Jobs::Get().BuildLore(item->GetFormID());
+                text = Cooking::Manager::Get().BuildLore(item->GetFormID());
             }
         }
     }

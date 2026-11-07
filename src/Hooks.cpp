@@ -1,15 +1,12 @@
 #include "Hooks.h"
-#include "Jobs.h"
+#include "Manager.h"
 
 void Cooking::Hooks::FullMessage() { RE::SendHUDMessage::ShowHUDMessage("This cooking station is full."); }
 bool Cooking::Hooks::ActivatePotHook::thunk(RE::TESFurniture* furniture, RE::TESObjectREFR* target, RE::TESObjectREFR* actor,
                             std::uint8_t arg, RE::TESBoundObject* object, std::int32_t count) {
-    if (actor->IsPlayerRef()) {
-        const auto limit = config.GetStationLimit(furniture);
-        if (limit && Jobs::Get().Full(target, limit)) {
-            FullMessage();
-            return false;
-        }
+    if (actor->IsPlayerRef() && IsFull(target)) {
+        FullMessage();
+        return false;
     }
     return func(furniture, target, actor, arg, object, count);
 }
@@ -43,16 +40,16 @@ RE::ObjectRefHandle* Cooking::Hooks::RemoveIngredientHook::thunk(RE::PlayerChara
     const bool consuming = craft && !to && reason == RE::ITEM_REMOVE_REASON::kRemove;
     const auto before = consuming ? CountItems(player, item) : 0;
     const auto returned = func(player, result, item, count, reason, extra, to, drop, rotate);
-    if (consuming) Jobs::Get().AddIngredient(craft->job, item, before - CountItems(player, item));
+    if (consuming) Manager::Get().AddIngredient(craft->job, item, before - CountItems(player, item));
     return returned;
 }
 bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* recipe) {
-    auto& manager = Jobs::Get();
+    auto& manager = Manager::Get();
     const auto station = RE::PlayerCharacter::GetSingleton()->GetOccupiedFurniture().get();
     if (!station) return func(recipe);
     const auto limit = config.GetStationLimit(station->GetBaseObject()->As<RE::TESFurniture>());
     if (!limit) return func(recipe);
-    if (manager.Full(station.get(), limit)) {
+    if (CountBatches(station.get()) >= limit) {
         FullMessage();
         return false;
     }
@@ -64,7 +61,7 @@ bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* rec
         RE::SendHUDMessage::ShowHUDMessage("Cooking storage could not be prepared.");
         return false;
     }
-    craft = CraftContext{std::move(*prepared), output, false};
+    craft = CraftContext{.job = std::move(*prepared), .output = output, .received = false};
     const auto success = func(recipe);
     auto finished = std::move(*craft);
     craft.reset();
@@ -76,7 +73,7 @@ bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* rec
     manager.Storage()->Rename(finished.job.fake, std::format("{} (Cooking)", output->GetName()).c_str());
     manager.Storage()->Refresh(chest->GetFormID());
     manager.Commit(std::move(finished.job));
-    if (manager.Full(station.get(), limit)) SKSE::GetTaskInterface()->AddTask(RE::CraftingMenu::QuitMenu);
+    if (CountBatches(station.get()) >= limit) SKSE::GetTaskInterface()->AddTask(RE::CraftingMenu::QuitMenu);
     return true;
 }
 bool Cooking::Hooks::Install() {

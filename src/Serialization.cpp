@@ -1,7 +1,7 @@
 #include "Serialization.h"
-#include "Jobs.h"
+#include "Manager.h"
 
-void Cooking::Jobs::Save(SKSE::SerializationInterface* stream) {
+void Cooking::Manager::Save(SKSE::SerializationInterface* stream) {
     std::shared_lock lock(mutex);
     if (!stream->OpenRecord(Serialization::recordType, Serialization::recordVersion)) return;
     const auto count = static_cast<std::uint32_t>(jobs.size());
@@ -19,7 +19,7 @@ void Cooking::Jobs::Save(SKSE::SerializationInterface* stream) {
         }
     }
 }
-void Cooking::Jobs::Load(SKSE::SerializationInterface* stream) {
+void Cooking::Manager::Load(SKSE::SerializationInterface* stream) {
     Reset();
     std::uint32_t type, version, length;
     while (stream->GetNextRecordInfo(type, version, length)) {
@@ -52,7 +52,7 @@ void Cooking::Jobs::Load(SKSE::SerializationInterface* stream) {
                     return;
                 if (stream->ResolveFormID(id, resolved)) {
                     if (const auto item = RE::TESForm::LookupByID<RE::TESBoundObject>(resolved)) {
-                        job.ingredients.push_back({item, amount});
+                        job.ingredients.push_back({.item = item, .count = amount});
                         continue;
                     }
                 }
@@ -69,7 +69,7 @@ void Cooking::Jobs::Load(SKSE::SerializationInterface* stream) {
 void Cooking::Serialization::Install() {
     const auto stream = SKSE::GetSerializationInterface();
     stream->SetUniqueID('TCOO');
-    stream->SetSaveCallback([](auto* value) { Jobs::Get().Save(value); });
-    stream->SetLoadCallback([](auto* value) { Jobs::Get().Load(value); });
-    stream->SetRevertCallback([](auto*) { Jobs::Get().Reset(); });
+    stream->SetSaveCallback([](auto* value) { Manager::Get().Save(value); });
+    stream->SetLoadCallback([](auto* value) { Manager::Get().Load(value); });
+    stream->SetRevertCallback([](auto*) { Manager::Get().Reset(); });
 }

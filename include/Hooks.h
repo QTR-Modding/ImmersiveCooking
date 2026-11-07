@@ -1,5 +1,5 @@
 #pragma once
-#include "Jobs.h"
+#include "Manager.h"
 
 namespace Cooking::Hooks {
     inline std::optional<CraftContext> craft;

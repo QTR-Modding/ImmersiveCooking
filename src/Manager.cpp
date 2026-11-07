@@ -1,4 +1,4 @@
-#include "Jobs.h"
+#include "Manager.h"
 
 std::int32_t Cooking::CountItems(RE::TESObjectREFR* owner, RE::TESBoundObject* item) {
     const auto counts =
@@ -7,12 +7,12 @@ std::int32_t Cooking::CountItems(RE::TESObjectREFR* owner, RE::TESBoundObject* i
     return found == counts.end() ? 0 : found->second;
 }
 
-Cooking::Jobs& Cooking::Jobs::Get() {
-    static Jobs value;
+Cooking::Manager& Cooking::Manager::Get() {
+    static Manager value;
     return value;
 }
 
-bool Cooking::Jobs::Initialize() {
+bool Cooking::Manager::Initialize() {
     aot = AoT_API::RequestAPI();
     if (!aot) logger::warn("AoT progress API is unavailable; cooking times will not be displayed.");
     storage = ContainerizeAPI::RequestAPI();
@@ -20,19 +20,27 @@ bool Cooking::Jobs::Initialize() {
     return storage != nullptr;
 }
 
-std::size_t Cooking::Jobs::Count(const RE::TESObjectREFR* station) const {
-    const auto pot = storage->GetChest(station->GetFormID());
-    std::shared_lock lock(mutex);
-    return std::ranges::count_if(jobs, [&](const auto& entry) {
-        return entry.second.pot == pot;
-    });
+std::size_t Cooking::CountBatches(const RE::TESObjectREFR* station) {
+    const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(
+        Manager::Get().Storage()->GetChest(station->GetFormID()));
+    if (!chest) return 0;
+    const auto changes = chest->GetInventoryChanges(true);
+    if (!changes || !changes->entryList) return 0;
+    std::size_t count = 0;
+    for (const auto entry : *changes->entryList) {
+        if (!entry || !entry->object || entry->countDelta <= 0) continue;
+        const auto batch = entry->object->As<RE::TESObjectMISC>();
+        if (batch && batch->HasKeyword(config.loreKeyword)) count += entry->countDelta;
+    }
+    return count;
 }
 
-bool Cooking::Jobs::Full(const RE::TESObjectREFR* station, const std::uint32_t limit) const {
-    return Count(station) >= limit;
+bool Cooking::IsFull(RE::TESObjectREFR* station) {
+    const auto limit = config.GetStationLimit(station->GetBaseObject()->As<RE::TESFurniture>());
+    return limit && CountBatches(station) >= limit;
 }
 
-std::optional<Cooking::Job> Cooking::Jobs::Prepare(const RE::TESObjectREFR* station) {
+std::optional<Cooking::Job> Cooking::Manager::Prepare(const RE::TESObjectREFR* station) const {
     if (!storage->Initialize(station->GetFormID(), 0, nullptr)) return std::nullopt;
     const auto pot = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(station->GetFormID()));
     if (!pot) return std::nullopt;
@@ -47,10 +55,10 @@ std::optional<Cooking::Job> Cooking::Jobs::Prepare(const RE::TESObjectREFR* stat
         logger::error("Initialized cooking batch has no storage.");
         return std::nullopt;
     }
-    return Job{fake, pot->GetFormID(), chest->CreateRefHandle(), {}};
+    return Job{.fake = fake, .pot = pot->GetFormID(), .chest = chest->CreateRefHandle(), .ingredients = {}};
 }
 
-void Cooking::Jobs::UpdateModel(const Job& job) {
+void Cooking::Manager::UpdateModel(const Job& job) {
     const auto chest = job.chest.get();
     const auto batch = RE::TESForm::LookupByID<RE::TESObjectMISC>(job.fake);
     batch->AddKeyword(config.loreKeyword);
@@ -63,14 +71,14 @@ void Cooking::Jobs::UpdateModel(const Job& job) {
     }
 }
 
-void Cooking::Jobs::Commit(Job job) {
+void Cooking::Manager::Commit(Job job) {
     UpdateModel(job);
     const auto fake = job.fake;
     std::unique_lock lock(mutex);
     jobs.emplace(fake, std::move(job));
 }
 
-void Cooking::Jobs::Discard(Job job) {
+void Cooking::Manager::Discard(Job job) const {
     const auto chest = job.chest.get();
     if (!chest) return;
     for (const auto& [item, entry] : chest->GetInventory())
@@ -83,16 +91,16 @@ void Cooking::Jobs::Discard(Job job) {
         logger::error("Unused cooking batch {:08X} could not be deregistered.", job.fake);
 }
 
-void Cooking::Jobs::AddIngredient(Job& job, RE::TESBoundObject* item, const std::int32_t count) {
+void Cooking::Manager::AddIngredient(Job& job, RE::TESBoundObject* item, const std::int32_t count) {
     if (count <= 0) return;
     const auto found = std::ranges::find(job.ingredients, item, &Ingredient::item);
     if (found == job.ingredients.end())
-        job.ingredients.push_back({item, count});
+        job.ingredients.push_back({.item = item, .count = count});
     else
         found->count += count;
 }
 
-void Cooking::Jobs::QueueSettlement(RE::FormID fake, bool cancelled) {
+void Cooking::Manager::QueueSettlement(RE::FormID fake, bool cancelled) {
     {
         std::unique_lock lock(mutex);
         if (!jobs.contains(fake) || !settling.insert(fake).second) return;
@@ -100,7 +108,7 @@ void Cooking::Jobs::QueueSettlement(RE::FormID fake, bool cancelled) {
     SKSE::GetTaskInterface()->AddTask([fake, cancelled] { Get().Settle(fake, cancelled); });
 }
 
-void Cooking::Jobs::Settle(RE::FormID fake, bool cancelled) {
+void Cooking::Manager::Settle(RE::FormID fake, bool cancelled) {
     Job job;
     {
         std::shared_lock lock(mutex);
@@ -150,7 +158,7 @@ void Cooking::Jobs::Settle(RE::FormID fake, bool cancelled) {
     if (!storage->Refresh(job.pot)) logger::warn("Cooking station {:08X} could not be refreshed.", job.pot);
 }
 
-RE::BSEventNotifyControl Cooking::Jobs::ProcessEvent(const RE::TESContainerChangedEvent* event,
+RE::BSEventNotifyControl Cooking::Manager::ProcessEvent(const RE::TESContainerChangedEvent* event,
                                                      RE::BSTEventSource<RE::TESContainerChangedEvent>*) {
     if (!event) return RE::BSEventNotifyControl::kContinue;
     if (event->baseObj == config.ready->GetFormID() && event->newContainer) {
@@ -169,7 +177,7 @@ RE::BSEventNotifyControl Cooking::Jobs::ProcessEvent(const RE::TESContainerChang
     return RE::BSEventNotifyControl::kContinue;
 }
 
-RE::TESBoundObject* Cooking::Jobs::FindCurrentBatch(const Job& job) const {
+RE::TESBoundObject* Cooking::Manager::FindCurrentBatch(const Job& job) const {
     const auto chest = job.chest.get();
     if (!chest) return nullptr;
     const auto pot = RE::TESForm::LookupByID<RE::TESObjectREFR>(job.pot);
@@ -181,7 +189,7 @@ RE::TESBoundObject* Cooking::Jobs::FindCurrentBatch(const Job& job) const {
     return nullptr;
 }
 
-void Cooking::Jobs::OnGameLoaded() {
+void Cooking::Manager::OnGameLoaded() {
     std::vector<RE::FormID> completed, cancelled;
     const auto player = RE::PlayerCharacter::GetSingleton();
     std::unique_lock lock(mutex);
@@ -207,7 +215,7 @@ void Cooking::Jobs::OnGameLoaded() {
     for (const auto fake : completed) QueueSettlement(fake, false);
 }
 
-void Cooking::Jobs::Reset() {
+void Cooking::Manager::Reset() {
     std::unique_lock lock(mutex);
     jobs.clear();
     settling.clear();

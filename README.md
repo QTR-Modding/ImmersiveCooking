@@ -1,20 +1,23 @@
 # Cooking Takes Time
 
-Use a cooking pot's normal crafting menu. Supported food is placed in a Cooking Batch inside the pot until Alchemy of Time finishes its timer. Take a pending batch to cancel it and recover the consumed ingredient forms and quantities. Finished food appears directly in the pot's Containerize storage.
+Use a cooking pot's or Hearthfire oven's normal crafting menu. Supported food is placed in a Cooking Batch inside the station until Alchemy of Time finishes its timer. Take a pending batch to cancel it and recover the consumed ingredient forms and quantities. Finished food appears directly in the station's Containerize storage.
 
-The first version supports cooked beef and tomato soup. Other recipes retain normal crafting. Each pot permits two active batches by default; configure supported furniture and its limits in the `[Stations]` section of `SKSE/Plugins/CookingTakesTime.ini`. A full pot cannot start another craft, but its storage remains available.
+The bundled presets cover all 94 official cooking recipes in the supplied vanilla/DLC/Creation Club recipe inventory: 79 cooking-pot recipes and 15 oven recipes. They have 93 distinct outputs because two salmon recipes produce the same Salmon Steak. Missing optional Creation Club items are skipped. Mod-added recipes retain normal crafting until their outputs are added to a food group. Each station permits two active batches by default; configure supported furniture and its limits in the `[Stations]` section of `SKSE/Plugins/CookingTakesTime.ini`. A full station cannot start another craft, but its storage remains available.
 
 The `[Stations]` section accepts formgroup names, furniture or keyword EditorIDs, and plugin-qualified FormIDs. Later assignments to the same form replace earlier limits:
 
 ```ini
 [Stations]
 CookingTakesTimePots=2
+CookingTakesTimeOvens=2
 0x68ADB~Skyrim.esm=4
 ```
 
-Here, every pot in `CookingTakesTimePots` allows two pending batches, except furniture `0x68ADB~Skyrim.esm`, which allows four. A keyword entry applies to furniture carrying that keyword. Furniture entries take priority; otherwise the first matching keyword on the furniture supplies its limit. Each placed pot has its own limit. Furniture with no match keeps normal crafting. Added furniture also needs a matching Containerize storage preset.
+Here, every pot in `CookingTakesTimePots` and every oven in `CookingTakesTimeOvens` allows two pending batches, except furniture `0x68ADB~Skyrim.esm`, which allows four. A keyword entry applies to furniture carrying that keyword. Furniture entries take priority; otherwise the first matching keyword on the furniture supplies its limit. Each placed station has its own limit. Furniture with no match keeps normal crafting. Added furniture also needs a matching Containerize storage preset.
 
-The `[CookingTimes]` section maps food groups to cooking times in game hours, for example `Beef=0.06`. Set the matching numeric triggers in `SKSE/Plugins/AlchemyOfTime/MISC/custom/CookingTakesTime.yml` to the same times. Edit the matching text files under `SKSE/Plugins/CookingTakesTime/formGroups` to change the foods. Each line is an EditorID or plugin-qualified FormID. If a food appears in multiple groups, the first configured group supplies its time. Restart Skyrim after changing this configuration.
+The `[CookingTimes]` section maps food form groups to cooking times **in game hours**. The ten default groups (`Minutes005` through `Minutes180`) cover preparation and cooking durations of 5, 10, 15, 20, 30, 45, 60, 90, 120 and 180 in-game minutes. `Minutes030=0.5`, for example, means 30 in-game minutes. Each group's TXT file under `SKSE/Plugins/CookingTakesTime/formGroups` contains output EditorIDs or plugin-qualified FormIDs (not recipe IDs). The older `Beef` and `Soup` group files are retained for existing custom configurations but are not used by the new defaults. If a food appears in multiple configured groups, the first configured group supplies its time.
+
+The matching numeric trigger durations in `SKSE/Plugins/AlchemyOfTime/MISC/custom/CookingTakesTime.yml` **must be changed alongside any INI time change**. Add cooking furniture base FormIDs to the appropriate `SKSE/Plugins/Containerize/formGroups/CookingTakesTimePots.txt` or `CookingTakesTimeOvens.txt` and their station limits to `[Stations]` if needed. Restart Skyrim after changing these files.
 
 ## Requirements
 

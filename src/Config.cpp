@@ -37,6 +37,8 @@ namespace Cooking {
         loreKeyword = RE::BGSKeyword::CreateKeyword("LoreBox_CookingTakesTime");
         const auto bench = FormReader::GetFormFromString("CraftingCookpot");
         cookingKeyword = bench ? bench->As<RE::BGSKeyword>() : nullptr;
+        const auto ovenBench = FormReader::GetFormFromString("BYOHCraftingOven");
+        ovenKeyword = ovenBench ? ovenBench->As<RE::BGSKeyword>() : nullptr;
         PresetHelpers::TXT_Helpers::GatherForms("Data/SKSE/Plugins/Containerize/formGroups");
         PresetHelpers::TXT_Helpers::GatherForms("Data/SKSE/Plugins/CookingTakesTime/formGroups");
         if (!LoadStations(ini)) return false;
@@ -72,7 +74,7 @@ namespace Cooking {
                 foods.push_back(food);
             }
         }
-        return batch && timer && ready && cookingKeyword && loreKeyword && !foods.empty();
+        return batch && timer && ready && cookingKeyword && ovenKeyword && loreKeyword && !foods.empty();
     }
     bool Config::LoadStations(const CSimpleIniA& ini) {
         for (const auto entry : GetEntries(ini, "Stations")) {

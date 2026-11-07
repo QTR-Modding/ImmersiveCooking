@@ -4,7 +4,7 @@
 namespace Cooking::Hooks {
     namespace {
         std::optional<CraftContext> craft;
-        void FullMessage() { RE::SendHUDMessage::ShowHUDMessage("This cooking pot is full."); }
+        void FullMessage() { RE::SendHUDMessage::ShowHUDMessage("This cooking station is full."); }
     }
     bool ActivatePotHook::thunk(RE::TESFurniture* furniture, RE::TESObjectREFR* target, RE::TESObjectREFR* actor,
                                 std::uint8_t arg, RE::TESBoundObject* object, std::int32_t count) {
@@ -60,7 +60,8 @@ namespace Cooking::Hooks {
             FullMessage();
             return false;
         }
-        if (recipe->benchKeyword != config.cookingKeyword) return func(recipe);
+        if (recipe->benchKeyword != config.cookingKeyword && recipe->benchKeyword != config.ovenKeyword)
+            return func(recipe);
         const auto output = recipe->createdItem ? recipe->createdItem->As<RE::TESBoundObject>() : nullptr;
         if (!config.Supports(output)) return func(recipe);
         if (craft) return func(recipe);

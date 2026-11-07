@@ -6,4 +6,4 @@ Requires Containerize, and Alchemy of Time.
 
 ## Configuration
 
-`SKSE/Plugins/CookingTakesTime.ini` sets station limits and crafting times (in-game hours). Output form groups live in `SKSE/Plugins/CookingTakesTime/formGroups/`. Time values must match the triggers in Alchemy of Time's `CookingTakesTime.yml`.
+`SKSE/Plugins/CookingTakesTime.ini` sets station limits and crafting times (in-game hours). Defaults allow one batch per standalone pot, three for the two-pot spit rig, and four for ovens and campfires. Output form groups live in `SKSE/Plugins/CookingTakesTime/formGroups/`. Time values must match the triggers in Alchemy of Time's `CookingTakesTime.yml`.

@@ -1,5 +1,5 @@
-FoodHorkerStew
-DLC2FoodHorkerAshYamStew
-Survival_FoodHotHorkerStew
-Survival_DLC2FoodHotHorkerAshYamStew
-FoodCheeseWheel02A
+0x0F4315~Skyrim.esm
+0x03CD5B~Dragonborn.esm
+0x0009E8~ccqdrsse001-survivalmode.esl
+0x0009E5~ccqdrsse001-survivalmode.esl
+0x064B34~Skyrim.esm

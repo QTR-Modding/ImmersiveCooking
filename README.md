@@ -2,7 +2,7 @@
 
 Adds configurable delays to supported crafting recipes. Finished items go to the station's storage; retrieving an unfinished batch cancels it and refunds ingredients.
 
-Requires SKSE, Containerize, and Alchemy of Time.
+Requires Containerize, and Alchemy of Time.
 
 ## Configuration
 

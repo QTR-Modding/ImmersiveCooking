@@ -80,7 +80,7 @@ namespace Cooking::Hooks {
         manager.Storage()->Rename(finished.job.fake, std::format("{} (Cooking)", output->GetName()).c_str());
         manager.Storage()->Refresh(chest->GetFormID());
         manager.Commit(std::move(finished.job));
-        if (manager.Full(station.get(), limit)) RE::CraftingMenu::QuitMenu();
+        if (manager.Full(station.get(), limit)) SKSE::GetTaskInterface()->AddTask(RE::CraftingMenu::QuitMenu);
         return true;
     }
     bool Install() {

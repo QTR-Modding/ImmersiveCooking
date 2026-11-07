@@ -2,12 +2,12 @@
 
 #include <charconv>
 
-#include <ClibUtil/string.hpp>
+#include <ClibUtil/distribution.hpp>
 #include "CLibUtilsQTR/PresetHelpers/PresetHelpersTXT.hpp"
 namespace Cooking {
     Config config;
     namespace {
-        constexpr auto configPath = "Data/SKSE/Plugins/CookingTakesTime.ini";
+        constexpr auto presetsPath = "Data/SKSE/Plugins/CookingTakesTime/presets";
         std::vector<const CSimpleIniA::TKeyVal::value_type*> GetEntries(const CSimpleIniA& ini, const char* section) {
             std::vector<const CSimpleIniA::TKeyVal::value_type*> entries;
             if (const auto values = ini.GetSection(section)) {
@@ -20,13 +20,18 @@ namespace Cooking {
     }
     bool Config::Load() {
         const auto data = RE::TESDataHandler::GetSingleton();
-        const auto configFile = std::filesystem::absolute(configPath).string();
+        if (!std::filesystem::is_directory(presetsPath)) {
+            logger::error("Cooking preset folder '{}' is missing.", presetsPath);
+            return false;
+        }
         CSimpleIniA ini;
         ini.SetUnicode();
         ini.SetMultiKey();
-        if (ini.LoadFile(configFile.c_str()) < 0) {
-            logger::error("Could not read cooking configuration '{}'.", configPath);
-            return false;
+        for (const auto& file : clib_util::distribution::get_configs(presetsPath)) {
+            if (ini.LoadFile(file.c_str()) < 0) {
+                logger::error("Could not read cooking preset '{}'.", file);
+                return false;
+            }
         }
         constexpr RE::FormID batchID = 0x800;
         constexpr RE::FormID timerID = 0x801;

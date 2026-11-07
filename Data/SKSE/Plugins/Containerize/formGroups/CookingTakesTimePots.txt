@@ -2,3 +2,5 @@
 0x104110~Skyrim.esm
 0x1010B3~Skyrim.esm
 0x68ADB~Skyrim.esm
+0x10BFE3~Skyrim.esm
+0x804~ccQDRSSE002-Firewood.esl

@@ -1,1 +1,3 @@
 0x00283F~HearthFires.esm
+0x87E~ccEEJSSE001-Hstead.esm
+0x835~ccEEJSSE002-Tower.esl

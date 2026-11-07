@@ -131,9 +131,12 @@ namespace Cooking {
         if (cancelled)
             for (const auto& ingredient : job.ingredients)
                 player->AddObjectToContainer(ingredient.item, nullptr, ingredient.count, nullptr);
-        std::unique_lock lock(mutex);
-        jobs.erase(fake);
-        settling.erase(fake);
+        {
+            std::unique_lock lock(mutex);
+            jobs.erase(fake);
+            settling.erase(fake);
+        }
+        if (!storage->Refresh(job.pot)) logger::warn("Cooking station {:08X} could not be refreshed.", job.pot);
     }
     RE::BSEventNotifyControl Jobs::ProcessEvent(const RE::TESContainerChangedEvent* event,
                                                 RE::BSTEventSource<RE::TESContainerChangedEvent>*) {

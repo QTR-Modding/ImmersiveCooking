@@ -22,7 +22,7 @@ namespace Cooking {
         std::shared_lock lock(mutex);
         return std::ranges::count_if(jobs, [&](const auto& entry) {
                    return entry.second.pot == pot;
-               }) >= config.maxJobs;
+               }) >= config.stationLimits.at(station->GetBaseObject());
     }
     std::optional<Job> Jobs::Prepare(RE::TESObjectREFR* station) {
         if (!storage->Initialize(station->GetFormID(), 0, nullptr)) return std::nullopt;

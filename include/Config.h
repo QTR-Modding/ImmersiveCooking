@@ -8,8 +8,9 @@ namespace Cooking {
         RE::BGSKeyword* cookingKeyword{};
         RE::BGSKeyword* loreKeyword{};
         std::vector<RE::TESBoundObject*> foods;
-        std::uint32_t maxJobs{2};
+        std::unordered_map<RE::TESBoundObject*, std::uint32_t> stationLimits;
         bool Load();
+        bool LoadStations();
         bool Supports(RE::TESBoundObject* food) const;
         bool SupportsStation(RE::TESObjectREFR* station) const;
     };

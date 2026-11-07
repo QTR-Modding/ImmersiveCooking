@@ -64,7 +64,7 @@ namespace Cooking {
         return batch && timer && ready && cookingKeyword && loreKeyword && !foods.empty();
     }
     bool Config::LoadStations() {
-        const auto path = std::filesystem::absolute("Data/SKSE/Plugins/CookingTakesTime/Stations.ini").string();
+        const auto path = std::filesystem::absolute(configPath).string();
         char buffer[8192]{};
         const auto size = GetPrivateProfileSectionA("Stations", buffer, sizeof(buffer), path.c_str());
         if (size == sizeof(buffer) - 2) {

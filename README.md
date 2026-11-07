@@ -2,9 +2,9 @@
 
 Use a cooking pot's normal crafting menu. Supported food is placed in a Cooking Batch inside the pot until Alchemy of Time finishes its timer. Take a pending batch to cancel it and recover the consumed ingredient forms and quantities. Finished food appears directly in the pot's Containerize storage.
 
-The first version supports cooked beef and tomato soup. Other recipes retain normal crafting. Each pot permits two active batches by default; configure supported furniture and its limits in `SKSE/Plugins/CookingTakesTime/Stations.ini`. A full pot cannot start another craft, but its storage remains available.
+The first version supports cooked beef and tomato soup. Other recipes retain normal crafting. Each pot permits two active batches by default; configure supported furniture and its limits in the `[Stations]` section of `SKSE/Plugins/CookingTakesTime.ini`. A full pot cannot start another craft, but its storage remains available.
 
-The station config accepts formgroups, furniture EditorIDs and plugin-qualified FormIDs. Later entries override earlier limits, including entries from overlapping groups:
+The `[Stations]` section accepts formgroups, furniture EditorIDs and plugin-qualified FormIDs. Later entries override earlier limits, including entries from overlapping groups:
 
 ```ini
 [Stations]

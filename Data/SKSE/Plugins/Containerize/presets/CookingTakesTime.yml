@@ -7,14 +7,14 @@ containers:
 - FormEditorID: CookingTakesTimePots
   skyprompt:
     labels:
-      open: Check food
+      open: $CookingTakesTimeCheckFood
   initial_items:
   - FormEditorID: 0x803~CookingTakesTime.esp
     count: 1
 - FormEditorID: CookingTakesTimeOvens
   skyprompt:
     labels:
-      open: Check food
+      open: $CookingTakesTimeCheckFood
   initial_items:
   - FormEditorID: 0x803~CookingTakesTime.esp
     count: 1

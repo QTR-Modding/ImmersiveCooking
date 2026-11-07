@@ -59,9 +59,18 @@ namespace Cooking {
     }
 }
 
-extern "C" __declspec(dllexport) const wchar_t* OnDynamicTranslationRequest(std::string_view) {
+extern "C" __declspec(dllexport) const wchar_t* OnDynamicTranslationRequest(std::string_view key) {
     thread_local std::wstring text;
     text.clear();
+    if (key == "CookingTakesTimeSlots") {
+        if (const auto station = RE::CrosshairPickData::GetSingleton()->target.get()) {
+            if (const auto furniture = station->GetBaseObject()->As<RE::TESFurniture>()) {
+                if (const auto limit = Cooking::config.GetStationLimit(furniture))
+                    text = std::format(L"{}/{}", Cooking::Jobs::Get().Count(station.get()), limit);
+            }
+        }
+        return text.c_str();
+    }
     const auto ui = RE::UI::GetSingleton();
     RE::ItemList* list = nullptr;
     if (const auto container = ui->GetMenu<RE::ContainerMenu>()) {

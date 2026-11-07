@@ -17,12 +17,15 @@ namespace Cooking {
         if (!storage) logger::error("Containerize lifecycle API is required.");
         return storage != nullptr;
     }
-    bool Jobs::Full(RE::TESObjectREFR* station, std::uint32_t limit) const {
+    std::size_t Jobs::Count(RE::TESObjectREFR* station) const {
         const auto pot = storage->GetChest(station->GetFormID());
         std::shared_lock lock(mutex);
         return std::ranges::count_if(jobs, [&](const auto& entry) {
                    return entry.second.pot == pot;
-               }) >= limit;
+               });
+    }
+    bool Jobs::Full(RE::TESObjectREFR* station, std::uint32_t limit) const {
+        return Count(station) >= limit;
     }
     std::optional<Job> Jobs::Prepare(RE::TESObjectREFR* station) {
         if (!storage->Initialize(station->GetFormID(), 0, nullptr)) return std::nullopt;

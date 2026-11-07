@@ -1,7 +1,7 @@
-0x0009DC~HearthFires.esm
-0x000884~ccbgssse001-fish.esm
-0x000883~ccbgssse001-fish.esm
-0x000885~ccbgssse001-fish.esm
-0x00088E~ccbgssse001-fish.esm
-0x00089A~ccbgssse001-fish.esm
-0x064B3E~Skyrim.esm
+BYOHFoodGarlicBread01
+ccBGSSSE001_FoodLyretailAnthiasCooked
+ccBGSSSE001_FoodGoldfishCooked
+ccBGSSSE001_FoodPygmySunfishCooked
+ccBGSSSE001_FoodAnglerLarvaeCooked
+ccBGSSSE001_FoodJuvenileMudcrabCooked
+FoodLeeksGrilled

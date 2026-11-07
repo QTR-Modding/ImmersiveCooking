@@ -1,0 +1,2 @@
+0x0F4320~Skyrim.esm
+0x000A08~ccqdrsse001-survivalmode.esl

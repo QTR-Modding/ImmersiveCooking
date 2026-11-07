@@ -1,9 +1,0 @@
-0x0EBA01~Skyrim.esm
-0x0722C7~Skyrim.esm
-0x07224C~Skyrim.esm
-0x0009DB~HearthFires.esm
-0x064B43~Skyrim.esm
-0x003537~HearthFires.esm
-0x065C97~Skyrim.esm
-0x03CF72~Dragonborn.esm
-0x0009E6~ccqdrsse001-survivalmode.esl

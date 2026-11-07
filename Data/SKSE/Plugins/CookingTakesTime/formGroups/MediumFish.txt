@@ -2,9 +2,12 @@
 0x000882~ccbgssse001-fish.esm
 0x00087A~ccbgssse001-fish.esm
 0x00087E~ccbgssse001-fish.esm
+0x00088C~ccbgssse001-fish.esm
+0x00087B~ccbgssse001-fish.esm
 0x00087D~ccbgssse001-fish.esm
 0x00088A~ccbgssse001-fish.esm
 0x00087F~ccbgssse001-fish.esm
 0x000887~ccbgssse001-fish.esm
+0x00087C~ccbgssse001-fish.esm
 0x00088D~ccbgssse001-fish.esm
 0x064B3C~Skyrim.esm

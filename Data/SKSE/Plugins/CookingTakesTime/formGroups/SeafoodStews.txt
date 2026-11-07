@@ -1,5 +1,2 @@
-0x0722BB~Skyrim.esm
-0x0722B0~Skyrim.esm
-0x07224E~Skyrim.esm
 0x000F76~ccbgssse001-fish.esm
 0x000F77~ccbgssse001-fish.esm

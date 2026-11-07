@@ -1,0 +1,3 @@
+0x011801~HearthFires.esm
+0x0117FF~HearthFires.esm
+0x003533~HearthFires.esm

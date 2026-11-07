@@ -1,9 +1,0 @@
-0x00353F~HearthFires.esm
-0x00088F~ccbgssse001-fish.esm
-0x000888~ccbgssse001-fish.esm
-0x000886~ccbgssse001-fish.esm
-0x000881~ccbgssse001-fish.esm
-0x00088C~ccbgssse001-fish.esm
-0x00087B~ccbgssse001-fish.esm
-0x00087C~ccbgssse001-fish.esm
-0x064B39~Skyrim.esm

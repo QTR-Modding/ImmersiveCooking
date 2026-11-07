@@ -1,0 +1,4 @@
+0x000F02~ccbgssse001-fish.esm
+0x000F04~ccbgssse001-fish.esm
+0x000F0C~ccbgssse001-fish.esm
+0x000F0A~ccbgssse001-fish.esm

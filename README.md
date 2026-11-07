@@ -2,7 +2,7 @@
 
 Use a cooking pot's or Hearthfire oven's normal crafting menu. Supported food is placed in a Cooking Batch inside the station until Alchemy of Time finishes its timer. Take a pending batch to cancel it and recover the consumed ingredient forms and quantities. Finished food appears directly in the station's Containerize storage.
 
-The bundled presets cover all 94 official cooking recipes in the supplied vanilla/DLC/Creation Club recipe inventory: 79 cooking-pot recipes and 15 oven recipes. They have 93 distinct outputs because two salmon recipes produce the same Salmon Steak. Missing optional Creation Club items are skipped. Mod-added recipes retain normal crafting until their outputs are added to a food group. Each station permits two active batches by default; configure supported furniture and its limits in the `[Stations]` section of `SKSE/Plugins/CookingTakesTime.ini`. A full station cannot start another craft, but its storage remains available.
+The bundled presets cover 94 official Skyrim/DLC/Creation Club cooking recipes: 79 cooking-pot recipes and 15 oven recipes. They have 93 distinct outputs because two salmon recipes produce the same Salmon Steak. Missing optional Creation Club items are skipped. Mod-added recipes retain normal crafting until their outputs are added to a food group. Each station permits two active batches by default; configure supported furniture and its limits in the `[Stations]` section of `SKSE/Plugins/CookingTakesTime.ini`. A full station cannot start another craft, but its storage remains available.
 
 The `[Stations]` section accepts formgroup names, furniture or keyword EditorIDs, and plugin-qualified FormIDs. Later assignments to the same form replace earlier limits:
 

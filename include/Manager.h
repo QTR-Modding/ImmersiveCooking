@@ -1,11 +1,10 @@
 #pragma once
-#include <map>
 #include <shared_mutex>
 #include <unordered_set>
-
 #include "AlchemyOfTime/API.h"
 #include "Config.h"
 #include "Containerize/API.h"
+#include <REX/REX/Singleton.h>
 
 namespace Cooking {
     struct Ingredient {
@@ -35,9 +34,9 @@ namespace Cooking {
     std::size_t CountBatches(const RE::TESObjectREFR* station);
     bool IsFull(RE::TESObjectREFR* station);
 
-    class Manager : public RE::BSTEventSink<RE::TESContainerChangedEvent> {
+    class Manager : public REX::Singleton<Manager>,
+    public RE::BSTEventSink<RE::TESContainerChangedEvent> {
     public:
-        static Manager& Get();
         bool Initialize();
         void OnGameLoaded();
         std::optional<Job> Prepare(const RE::TESObjectREFR* station) const;

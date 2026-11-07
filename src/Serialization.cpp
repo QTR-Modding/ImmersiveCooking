@@ -69,7 +69,7 @@ void Cooking::Manager::Load(SKSE::SerializationInterface* stream) {
 void Cooking::Serialization::Install() {
     const auto stream = SKSE::GetSerializationInterface();
     stream->SetUniqueID('TCOO');
-    stream->SetSaveCallback([](auto* value) { Manager::Get().Save(value); });
-    stream->SetLoadCallback([](auto* value) { Manager::Get().Load(value); });
-    stream->SetRevertCallback([](auto*) { Manager::Get().Reset(); });
+    stream->SetSaveCallback([](auto* value) { Manager::GetSingleton()->Save(value); });
+    stream->SetLoadCallback([](auto* value) { Manager::GetSingleton()->Load(value); });
+    stream->SetRevertCallback([](auto*) { Manager::GetSingleton()->Reset(); });
 }

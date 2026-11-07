@@ -74,7 +74,7 @@ extern "C" __declspec(dllexport) const wchar_t* OnDynamicTranslationRequest(cons
     if (list) {
         if (const auto selected = list->GetSelectedItem()) {
             if (const auto item = selected->data.objDesc->object) {
-                text = Cooking::Manager::Get().BuildLore(item->GetFormID());
+                text = Cooking::Manager::GetSingleton()->BuildLore(item->GetFormID());
             }
         }
     }

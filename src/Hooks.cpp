@@ -40,11 +40,11 @@ RE::ObjectRefHandle* Cooking::Hooks::RemoveIngredientHook::thunk(RE::PlayerChara
     const bool consuming = craft && !to && reason == RE::ITEM_REMOVE_REASON::kRemove;
     const auto before = consuming ? CountItems(player, item) : 0;
     const auto returned = func(player, result, item, count, reason, extra, to, drop, rotate);
-    if (consuming) Manager::Get().AddIngredient(craft->job, item, before - CountItems(player, item));
+    if (consuming) Manager::GetSingleton()->AddIngredient(craft->job, item, before - CountItems(player, item));
     return returned;
 }
 bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* recipe) {
-    auto& manager = Manager::Get();
+    auto manager = Manager::GetSingleton();
     const auto station = RE::PlayerCharacter::GetSingleton()->GetOccupiedFurniture().get();
     if (!station) return func(recipe);
     const auto limit = config.GetStationLimit(station->GetBaseObject()->As<RE::TESFurniture>());
@@ -56,7 +56,7 @@ bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* rec
     const auto output = recipe->createdItem ? recipe->createdItem->As<RE::TESBoundObject>() : nullptr;
     if (!config.Supports(output)) return func(recipe);
     if (craft) return func(recipe);
-    const auto prepared = manager.Prepare(station.get());
+    const auto prepared = manager->Prepare(station.get());
     if (!prepared) {
         RE::SendHUDMessage::ShowHUDMessage("Cooking storage could not be prepared.");
         return false;
@@ -66,13 +66,13 @@ bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* rec
     auto finished = std::move(*craft);
     craft.reset();
     if (!success || !finished.received) {
-        manager.Discard(std::move(finished.job));
+        manager->Discard(std::move(finished.job));
         return success;
     }
     const auto chest = finished.job.chest.get();
-    manager.Storage()->Rename(finished.job.fake, std::format("{} (Cooking)", output->GetName()).c_str());
-    manager.Storage()->Refresh(chest->GetFormID());
-    manager.Commit(std::move(finished.job));
+    manager->Storage()->Rename(finished.job.fake, std::format("{} (Cooking)", output->GetName()).c_str());
+    manager->Storage()->Refresh(chest->GetFormID());
+    manager->Commit(std::move(finished.job));
     if (CountBatches(station.get()) >= limit) SKSE::GetTaskInterface()->AddTask(RE::CraftingMenu::QuitMenu);
     return true;
 }

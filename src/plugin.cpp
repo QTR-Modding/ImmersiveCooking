@@ -13,12 +13,12 @@ namespace {
                 logger::error("CookingTakesTime.esp or configured foods could not be loaded.");
                 return;
             }
-            if (!Cooking::Manager::Get().Initialize()) return;
+            if (!Cooking::Manager::GetSingleton()->Initialize()) return;
             configured = Cooking::Hooks::Install();
-            if (configured) RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink(&Cooking::Manager::Get());
+            if (configured) RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink(Cooking::Manager::GetSingleton());
         } else if (message->type == SKSE::MessagingInterface::kPostLoadGame ||
                    message->type == SKSE::MessagingInterface::kNewGame) {
-            if (configured) Cooking::Manager::Get().OnGameLoaded();
+            if (configured) Cooking::Manager::GetSingleton()->OnGameLoaded();
         }
     }
 }

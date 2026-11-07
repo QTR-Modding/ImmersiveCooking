@@ -7,11 +7,6 @@ std::int32_t Cooking::CountItems(RE::TESObjectREFR* owner, RE::TESBoundObject* i
     return found == counts.end() ? 0 : found->second;
 }
 
-Cooking::Manager& Cooking::Manager::Get() {
-    static Manager value;
-    return value;
-}
-
 bool Cooking::Manager::Initialize() {
     aot = AoT_API::RequestAPI();
     if (!aot) logger::warn("AoT progress API is unavailable; cooking times will not be displayed.");
@@ -22,7 +17,7 @@ bool Cooking::Manager::Initialize() {
 
 std::size_t Cooking::CountBatches(const RE::TESObjectREFR* station) {
     const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(
-        Manager::Get().Storage()->GetChest(station->GetFormID()));
+        Manager::GetSingleton()->Storage()->GetChest(station->GetFormID()));
     if (!chest) return 0;
     const auto changes = chest->GetInventoryChanges(true);
     if (!changes || !changes->entryList) return 0;
@@ -105,7 +100,7 @@ void Cooking::Manager::QueueSettlement(RE::FormID fake, bool cancelled) {
         std::unique_lock lock(mutex);
         if (!jobs.contains(fake) || !settling.insert(fake).second) return;
     }
-    SKSE::GetTaskInterface()->AddTask([fake, cancelled] { Get().Settle(fake, cancelled); });
+    SKSE::GetTaskInterface()->AddTask([fake, cancelled] { Manager::GetSingleton()->Settle(fake, cancelled); });
 }
 
 void Cooking::Manager::Settle(RE::FormID fake, bool cancelled) {

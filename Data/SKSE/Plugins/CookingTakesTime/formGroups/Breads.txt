@@ -1,0 +1,3 @@
+0x065C97~Skyrim.esm
+0x0009DB~HearthFires.esm
+0x003537~HearthFires.esm

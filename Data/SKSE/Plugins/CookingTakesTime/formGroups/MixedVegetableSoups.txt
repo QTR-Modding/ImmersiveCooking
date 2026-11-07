@@ -1,0 +1,4 @@
+0x0F431B~Skyrim.esm
+0x0F431E~Skyrim.esm
+0x0009E0~ccqdrsse001-survivalmode.esl
+0x0009E4~ccqdrsse001-survivalmode.esl

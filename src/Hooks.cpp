@@ -4,7 +4,7 @@
 namespace Cooking::Hooks {
     namespace {
         std::optional<CraftContext> craft;
-        void FullMessage() { RE::SendHUDMessage::ShowHUDMessage("This cooking pot is full."); }
+        void FullMessage() { RE::SendHUDMessage::ShowHUDMessage("This cooking station is full."); }
     }
     bool ActivatePotHook::thunk(RE::TESFurniture* furniture, RE::TESObjectREFR* target, RE::TESObjectREFR* actor,
                                 std::uint8_t arg, RE::TESBoundObject* object, std::int32_t count) {

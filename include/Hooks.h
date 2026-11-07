@@ -1,5 +1,9 @@
 #pragma once
+#include "Jobs.h"
+
 namespace Cooking::Hooks {
+    inline std::optional<CraftContext> craft;
+    void FullMessage();
     bool Install();
 
     struct CreateFoodHook {
@@ -15,10 +19,10 @@ namespace Cooking::Hooks {
 
     struct RemoveIngredientHook {
         static RE::ObjectRefHandle* thunk(RE::PlayerCharacter* player, RE::ObjectRefHandle& result,
-                                         RE::TESBoundObject* item, std::int32_t count,
-                                         RE::ITEM_REMOVE_REASON reason, RE::ExtraDataList* extra,
-                                         RE::TESObjectREFR* to, const RE::NiPoint3* drop,
-                                         const RE::NiPoint3* rotate);
+                                          RE::TESBoundObject* item, std::int32_t count,
+                                          RE::ITEM_REMOVE_REASON reason, RE::ExtraDataList* extra,
+                                          RE::TESObjectREFR* to, const RE::NiPoint3* drop,
+                                          const RE::NiPoint3* rotate);
         static inline REL::Relocation<decltype(thunk)> func;
     };
 

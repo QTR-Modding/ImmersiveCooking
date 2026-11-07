@@ -1,9 +1,12 @@
 #include "Hooks.h"
 #include "Jobs.h"
 #include "Serialization.h"
-#include "logger.h"
+#include "CLibUtilsQTR/Logging.hpp"
+
+
 namespace {
-    bool configured{};
+    inline bool configured{};
+    // ReSharper disable once CppParameterMayBeConstPtrOrRef
     void OnMessage(SKSE::MessagingInterface::Message* message) {
         if (message->type == SKSE::MessagingInterface::kDataLoaded) {
             if (!Cooking::config.Load()) {
@@ -19,9 +22,11 @@ namespace {
         }
     }
 }
+
+
 SKSEPluginLoad(const SKSE::LoadInterface* skse) {
     SKSE::Init(skse);
-    SetupLog();
+    clib_utilsQTR::SetupLog();
     Cooking::Serialization::Install();
     return SKSE::GetMessagingInterface()->RegisterListener(OnMessage);
 }

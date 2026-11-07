@@ -8,11 +8,26 @@ namespace Cooking {
     Config config;
     namespace {
         constexpr auto configPath = "Data/SKSE/Plugins/CookingTakesTime.ini";
-        constexpr auto potGroup = "CookingTakesTimePots";
+        std::vector<const CSimpleIniA::TKeyVal::value_type*> GetEntries(const CSimpleIniA& ini, const char* section) {
+            std::vector<const CSimpleIniA::TKeyVal::value_type*> entries;
+            if (const auto values = ini.GetSection(section)) {
+                entries.reserve(values->size());
+                for (const auto& entry : *values) entries.push_back(&entry);
+                std::ranges::sort(entries, {}, [](const auto entry) { return entry->first.nOrder; });
+            }
+            return entries;
+        }
     }
     bool Config::Load() {
         const auto data = RE::TESDataHandler::GetSingleton();
         const auto configFile = std::filesystem::absolute(configPath).string();
+        CSimpleIniA ini;
+        ini.SetUnicode();
+        ini.SetMultiKey();
+        if (ini.LoadFile(configFile.c_str()) < 0) {
+            logger::error("Could not read cooking configuration '{}'.", configPath);
+            return false;
+        }
         constexpr RE::FormID batchID = 0x800;
         constexpr RE::FormID timerID = 0x801;
         constexpr RE::FormID readyID = 0x802;
@@ -22,32 +37,22 @@ namespace Cooking {
         loreKeyword = RE::BGSKeyword::CreateKeyword("LoreBox_CookingTakesTime");
         const auto bench = FormReader::GetFormFromString("CraftingCookpot");
         cookingKeyword = bench ? bench->As<RE::BGSKeyword>() : nullptr;
-        maxJobs = std::max(1u, GetPrivateProfileIntA("General", "MaxJobsPerPot", 2, configFile.c_str()));
         PresetHelpers::TXT_Helpers::GatherForms("Data/SKSE/Plugins/Containerize/formGroups");
-        if (!PresetHelpers::formGroups.contains(potGroup) ||
-            PresetHelpers::formGroups.at(potGroup).empty()) {
-            logger::error("CookingTakesTimePots form group is missing or empty.");
-            return false;
-        }
         PresetHelpers::TXT_Helpers::GatherForms("Data/SKSE/Plugins/CookingTakesTime/formGroups");
-        char buffer[8192]{};
-        GetPrivateProfileSectionA("CookingTimes", buffer, sizeof(buffer), configFile.c_str());
+        if (!LoadStations(ini)) return false;
         std::unordered_set<RE::FormID> assigned;
-        for (auto line = buffer; *line; line += std::strlen(line) + 1) {
-            const std::string_view entry(line);
-            const auto separator = entry.find('=');
-            if (separator == entry.npos) continue;
-            const auto group = PresetHelpers::formGroups.find(std::string(entry.substr(0, separator)));
+        for (const auto entry : GetEntries(ini, "CookingTimes")) {
+            const auto group = PresetHelpers::formGroups.find(entry->first.pItem);
             if (group == PresetHelpers::formGroups.end()) {
-                logger::error("Cooking form group '{}' does not exist.", entry.substr(0, separator));
+                logger::error("Cooking form group '{}' does not exist.", entry->first.pItem);
                 return false;
             }
-            const auto amount = entry.substr(separator + 1);
+            const std::string_view amount(entry->second);
             float hours{};
             const auto parsed = std::from_chars(amount.data(), amount.data() + amount.size(), hours);
             if (parsed.ec != std::errc{} || parsed.ptr != amount.data() + amount.size() || !std::isfinite(hours) ||
                 hours <= 0) {
-                logger::error("Cooking time for '{}' must be a positive finite number.", entry.substr(0, separator));
+                logger::error("Cooking time for '{}' must be a positive finite number.", entry->first.pItem);
                 return false;
             }
             auto editorID = std::format("AoT_NKW_{}", hours);
@@ -69,8 +74,47 @@ namespace Cooking {
         }
         return batch && timer && ready && cookingKeyword && loreKeyword && !foods.empty();
     }
+    bool Config::LoadStations(const CSimpleIniA& ini) {
+        for (const auto entry : GetEntries(ini, "Stations")) {
+            const std::string name(entry->first.pItem);
+            const std::string_view amount(entry->second);
+            std::uint32_t limit{};
+            const auto parsed = std::from_chars(amount.data(), amount.data() + amount.size(), limit);
+            if (parsed.ec != std::errc{} || parsed.ptr != amount.data() + amount.size() || limit == 0) {
+                logger::error("Station limit for '{}' must be a positive integer.", name);
+                return false;
+            }
+            const auto assign = [&](RE::TESForm* form) {
+                if (form) {
+                    if (const auto furniture = form->As<RE::TESFurniture>()) {
+                        stationLimits[furniture] = limit;
+                        return true;
+                    }
+                    if (const auto keyword = form->As<RE::BGSKeyword>()) {
+                        keywordLimits[keyword] = limit;
+                        return true;
+                    }
+                }
+                logger::error("Station '{}' must resolve to furniture or a keyword.", name);
+                return false;
+            };
+            if (const auto group = PresetHelpers::formGroups.find(name); group != PresetHelpers::formGroups.end()) {
+                for (const auto id : group->second)
+                    if (!assign(FormReader::GetFormByID(id))) return false;
+            } else if (!assign(FormReader::GetFormFromString(name)))
+                return false;
+        }
+        if (stationLimits.empty() && keywordLimits.empty()) {
+            logger::error("Station configuration is missing or empty.");
+            return false;
+        }
+        return true;
+    }
     bool Config::Supports(RE::TESBoundObject* food) const { return std::ranges::contains(foods, food); }
-    bool Config::SupportsStation(RE::TESObjectREFR* station) const {
-        return PresetHelpers::formGroups.at(potGroup).contains(station->GetBaseObject()->GetFormID());
+    std::uint32_t Config::GetStationLimit(RE::TESFurniture* furniture) const {
+        if (const auto found = stationLimits.find(furniture); found != stationLimits.end()) return found->second;
+        for (const auto keyword : furniture->GetKeywords())
+            if (const auto found = keywordLimits.find(keyword); found != keywordLimits.end()) return found->second;
+        return 0;
     }
 }

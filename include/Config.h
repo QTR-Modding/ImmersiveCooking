@@ -1,4 +1,5 @@
 #pragma once
+#include <ClibUtil/detail/SimpleIni.h>
 namespace Cooking {
     inline constexpr auto pluginFile = "CookingTakesTime.esp";
     struct Config {
@@ -8,10 +9,12 @@ namespace Cooking {
         RE::BGSKeyword* cookingKeyword{};
         RE::BGSKeyword* loreKeyword{};
         std::vector<RE::TESBoundObject*> foods;
-        std::uint32_t maxJobs{2};
+        std::unordered_map<RE::TESFurniture*, std::uint32_t> stationLimits;
+        std::unordered_map<RE::BGSKeyword*, std::uint32_t> keywordLimits;
         bool Load();
+        bool LoadStations(const CSimpleIniA& ini);
         bool Supports(RE::TESBoundObject* food) const;
-        bool SupportsStation(RE::TESObjectREFR* station) const;
+        std::uint32_t GetStationLimit(RE::TESFurniture* furniture) const;
     };
     extern Config config;
 }

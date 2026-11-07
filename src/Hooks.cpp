@@ -42,7 +42,7 @@ RE::ObjectRefHandle* Cooking::Hooks::RemoveIngredientHook::thunk(RE::PlayerChara
                                                const RE::NiPoint3* rotate) {
     const bool consuming = craft && !to && reason == RE::ITEM_REMOVE_REASON::kRemove;
     const auto before = consuming ? CountItems(player, item) : 0;
-    auto returned = func(player, result, item, count, reason, extra, to, drop, rotate);
+    const auto returned = func(player, result, item, count, reason, extra, to, drop, rotate);
     if (consuming) Jobs::Get().AddIngredient(craft->job, item, before - CountItems(player, item));
     return returned;
 }
@@ -59,7 +59,7 @@ bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* rec
     const auto output = recipe->createdItem ? recipe->createdItem->As<RE::TESBoundObject>() : nullptr;
     if (!config.Supports(output)) return func(recipe);
     if (craft) return func(recipe);
-    auto prepared = manager.Prepare(station.get());
+    const auto prepared = manager.Prepare(station.get());
     if (!prepared) {
         RE::SendHUDMessage::ShowHUDMessage("Cooking storage could not be prepared.");
         return false;
@@ -87,7 +87,7 @@ bool Cooking::Hooks::Install() {
     }
     constexpr auto craftOffsetSE = 0x3A;
     constexpr auto craftOffsetAE = 0x43;
-    REL::Relocation<std::uintptr_t> site{RELOCATION_ID(50476, 51369), REL::Relocate(craftOffsetSE, craftOffsetAE)};
+    REL::Relocation site{RELOCATION_ID(50476, 51369), REL::Relocate(craftOffsetSE, craftOffsetAE)};
     constexpr auto callOpcode = std::byte{0xE8};
     if (*reinterpret_cast<const std::byte*>(site.address()) != callOpcode) {
         logger::error("Crafting callsite has been replaced by another hook.");
@@ -99,10 +99,10 @@ bool Cooking::Hooks::Install() {
     constexpr std::size_t activateIndex = 0x37;
     SKSE::AllocTrampoline(trampolineSize);
     CreateFoodHook::func = site.write_call<5>(CreateFoodHook::thunk);
-    REL::Relocation<std::uintptr_t> playerTable{RE::VTABLE_PlayerCharacter[0]};
+    REL::Relocation playerTable{RE::VTABLE_PlayerCharacter[0]};
     AddOutputHook::func = playerTable.write_vfunc(addObjectToContainerIndex, AddOutputHook::thunk);
     RemoveIngredientHook::func = playerTable.write_vfunc(removeItemIndex, RemoveIngredientHook::thunk);
-    REL::Relocation<std::uintptr_t> furnitureTable{RE::VTABLE_TESFurniture[0]};
+    REL::Relocation furnitureTable{RE::VTABLE_TESFurniture[0]};
     ActivatePotHook::func = furnitureTable.write_vfunc(activateIndex, ActivatePotHook::thunk);
     return true;
 }

@@ -80,11 +80,6 @@ bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* rec
     return true;
 }
 bool Cooking::Hooks::Install() {
-    const auto version = REL::Module::get().version();
-    if (version != SKSE::RUNTIME_SSE_1_5_97 && version != SKSE::RUNTIME_SSE_1_6_1170) {
-        logger::error("Cooking Takes Time supports Skyrim 1.5.97 and 1.6.1170.");
-        return false;
-    }
     constexpr auto craftOffsetSE = 0x3A;
     constexpr auto craftOffsetAE = 0x43;
     REL::Relocation site{RELOCATION_ID(50476, 51369), REL::Relocate(craftOffsetSE, craftOffsetAE)};

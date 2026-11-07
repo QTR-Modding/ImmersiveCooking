@@ -6,31 +6,40 @@
 #include "AlchemyOfTime/API.h"
 #include "Config.h"
 #include "Containerize/API.h"
+
 namespace Cooking {
     struct Ingredient {
         RE::TESBoundObject* item{};
         std::int32_t count{};
     };
+
     struct Job {
         RE::FormID fake{};
         RE::FormID pot{};
         RE::ObjectRefHandle chest;
         std::vector<Ingredient> ingredients;
     };
+
     struct CraftContext {
         Job job;
         RE::TESBoundObject* output{};
         bool received{};
     };
+
+    constexpr auto titleColor = L"#E9954A";
+    constexpr auto rowColor = L"#FFCC80";
+    constexpr auto separatorColor = L"#9AA0A6";
+    std::wstring FormatTime(float hours);
     std::int32_t CountItems(RE::TESObjectREFR* owner, RE::TESBoundObject* item);
+
     class Jobs : public RE::BSTEventSink<RE::TESContainerChangedEvent> {
     public:
         static Jobs& Get();
         bool Initialize();
         void OnGameLoaded();
-        std::size_t Count(RE::TESObjectREFR* station) const;
-        bool Full(RE::TESObjectREFR* station, std::uint32_t limit) const;
-        std::optional<Job> Prepare(RE::TESObjectREFR* station);
+        std::size_t Count(const RE::TESObjectREFR* station) const;
+        bool Full(const RE::TESObjectREFR* station, std::uint32_t limit) const;
+        std::optional<Job> Prepare(const RE::TESObjectREFR* station);
         void Commit(Job job);
         void Discard(Job job);
         void AddIngredient(Job& job, RE::TESBoundObject* item, std::int32_t count);

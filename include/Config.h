@@ -1,7 +1,9 @@
 #pragma once
 #include <ClibUtil/detail/SimpleIni.h>
+
 namespace Cooking {
     inline constexpr auto pluginFile = "CookingTakesTime.esp";
+
     struct Config {
         RE::TESBoundObject* batch{};
         RE::TESBoundObject* timer{};
@@ -15,5 +17,8 @@ namespace Cooking {
         bool Supports(RE::TESBoundObject* food) const;
         std::uint32_t GetStationLimit(RE::TESFurniture* furniture) const;
     };
-    extern Config config;
+
+    inline Config config;
+    constexpr auto presetsPath = "Data/SKSE/Plugins/CookingTakesTime/presets";
+    std::vector<const CSimpleIniA::TKeyVal::value_type*> GetEntries(const CSimpleIniA& ini, const char* section);
 }

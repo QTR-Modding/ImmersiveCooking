@@ -28,6 +28,7 @@ namespace Cooking {
         static Jobs& Get();
         bool Initialize();
         void OnGameLoaded();
+        std::size_t Count(RE::TESObjectREFR* station) const;
         bool Full(RE::TESObjectREFR* station, std::uint32_t limit) const;
         std::optional<Job> Prepare(RE::TESObjectREFR* station);
         void Commit(Job job);

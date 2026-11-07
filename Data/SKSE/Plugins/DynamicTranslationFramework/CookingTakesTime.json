@@ -1,4 +1,4 @@
 {
     "skse": "CookingTakesTime",
-    "strings": ["LoreBox_CookingTakesTime"]
+    "strings": ["LoreBox_CookingTakesTime", "CookingTakesTimeSlots"]
 }

@@ -5,10 +5,20 @@ containers:
   - FormEditorID: 0x801~CookingTakesTime.esp
     count: 1
 - FormEditorID: CookingTakesTimePots
+  skyprompt:
+    attach: true
+    labels:
+      open: $CookingTakesTimeCheckFood
+      rename: ''
   initial_items:
   - FormEditorID: 0x803~CookingTakesTime.esp
     count: 1
 - FormEditorID: CookingTakesTimeOvens
+  skyprompt:
+    attach: true
+    labels:
+      open: $CookingTakesTimeCheckFood
+      rename: ''
   initial_items:
   - FormEditorID: 0x803~CookingTakesTime.esp
     count: 1

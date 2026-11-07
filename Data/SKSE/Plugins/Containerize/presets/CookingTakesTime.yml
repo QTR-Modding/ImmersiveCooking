@@ -5,10 +5,16 @@ containers:
   - FormEditorID: 0x801~CookingTakesTime.esp
     count: 1
 - FormEditorID: CookingTakesTimePots
+  skyprompt:
+    labels:
+      open: Check food
   initial_items:
   - FormEditorID: 0x803~CookingTakesTime.esp
     count: 1
 - FormEditorID: CookingTakesTimeOvens
+  skyprompt:
+    labels:
+      open: Check food
   initial_items:
   - FormEditorID: 0x803~CookingTakesTime.esp
     count: 1

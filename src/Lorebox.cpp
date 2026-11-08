@@ -18,7 +18,6 @@ std::wstring Cooking::FormatTime(const float hours) {
 }
 
 std::wstring Cooking::Manager::BuildLore(const RE::FormID fake) const {
-    if (!storage) return {};
     const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(fake));
     if (!chest) return {};
 

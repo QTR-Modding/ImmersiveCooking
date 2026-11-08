@@ -110,8 +110,6 @@ bool Cooking::Config::LoadStations(const CSimpleIniA& ini) {
     return true;
 }
 
-bool Cooking::Config::Supports(RE::TESBoundObject* food) const { return foods.contains(food); }
-
 std::uint32_t Cooking::Config::GetStationLimit(RE::TESFurniture* furniture) const {
     if (const auto found = stationLimits.find(furniture); found != stationLimits.end()) return found->second;
     for (const auto keyword : furniture->GetKeywords())

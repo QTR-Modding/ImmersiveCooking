@@ -16,7 +16,6 @@ namespace Cooking {
         std::unordered_map<RE::BGSKeyword*, std::uint32_t> keywordLimits;
         bool Load();
         bool LoadStations(const CSimpleIniA& ini);
-        bool Supports(RE::TESBoundObject* food) const;
         std::uint32_t GetStationLimit(RE::TESFurniture* furniture) const;
     };
 

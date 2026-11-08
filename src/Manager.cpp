@@ -153,12 +153,14 @@ void Cooking::Manager::Settle(RE::FormID fake, bool cancelled) {
         std::shared_lock lock(mutex);
         if (!settling.contains(fake)) return;
     }
+    const SKSE::stl::scope_exit cleanup{[this, fake] {
+        std::unique_lock lock(mutex);
+        settling.erase(fake);
+    }};
     const auto chestID = storage->GetChest(fake);
     const auto batch_chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(chestID);
     if (!batch_chest) {
         logger::error("Cooking storage {:08X} is unavailable.", fake);
-        std::unique_lock lock(mutex);
-        settling.erase(fake);
         return;
     }
     const auto player = RE::PlayerCharacter::GetSingleton();
@@ -166,16 +168,9 @@ void Cooking::Manager::Settle(RE::FormID fake, bool cancelled) {
         const auto item = RE::TESForm::LookupByID<RE::TESBoundObject>(fake);
         cancelled = item && CountItems(player, item) > 0;
     }
-    const auto ready_count = cancelled ? 0 : CountItems(batch_chest, config.ready);
-    if (!cancelled && ready_count <= 0) {
-        std::unique_lock lock(mutex);
-        settling.erase(fake);
-        return;
-    }
+    if (!cancelled && CountItems(batch_chest, config.ready) <= 0) return;
     if (!RemoveIngredientContainer(batch_chest, FindIngredients(batch_chest), !cancelled)) {
         logger::error("Cooking ingredients for batch {:08X} could not be deregistered.", fake);
-        std::unique_lock lock(mutex);
-        settling.erase(fake);
         return;
     }
     for (const auto& [item, entry] : batch_chest->GetInventory()) {
@@ -183,17 +178,8 @@ void Cooking::Manager::Settle(RE::FormID fake, bool cancelled) {
             (cancelled || item == config.timer || item == config.ready))
             batch_chest->RemoveItem(item, entry.first, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
     }
-    if (!DeRegisterBatch(fake, batch_chest)) {
-        if (ready_count > 0) batch_chest->AddObjectToContainer(config.ready, nullptr, ready_count, nullptr);
+    if (!DeRegisterBatch(fake, batch_chest))
         logger::error("Cooking batch {:08X} could not be deregistered.", fake);
-        std::unique_lock lock(mutex);
-        settling.erase(fake);
-        return;
-    }
-    {
-        std::unique_lock lock(mutex);
-        settling.erase(fake);
-    }
 }
 
 RE::BSEventNotifyControl Cooking::Manager::ProcessEvent(const RE::TESContainerChangedEvent* event,

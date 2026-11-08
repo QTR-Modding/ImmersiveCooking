@@ -63,6 +63,10 @@ bool Cooking::RemoveIngredientContainer(RE::TESObjectREFR* chest, RE::TESBoundOb
         for (const auto& [object, entry] : ingredients->GetInventory())
             if (entry.first > 0 && object != config.ingredients)
                 ingredients->RemoveItem(object, entry.first, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
+    } else {
+        const auto player = RE::PlayerCharacter::GetSingleton();
+        chest->RemoveItem(item, 1, RE::ITEM_REMOVE_REASON::kRemove, nullptr, player);
+        chest = player;
     }
     if (!storage->DeRegister(item->GetFormID())) return false;
     chest->RemoveItem(config.ingredients, 1, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
@@ -150,8 +154,8 @@ void Cooking::Manager::Settle(RE::FormID fake, bool cancelled) {
         if (!settling.contains(fake)) return;
     }
     const auto chestID = storage->GetChest(fake);
-    const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(chestID);
-    if (!chest) {
+    const auto batch_chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(chestID);
+    if (!batch_chest) {
         logger::error("Cooking storage {:08X} is unavailable.", fake);
         std::unique_lock lock(mutex);
         settling.erase(fake);
@@ -162,21 +166,25 @@ void Cooking::Manager::Settle(RE::FormID fake, bool cancelled) {
         const auto item = RE::TESForm::LookupByID<RE::TESBoundObject>(fake);
         cancelled = item && CountItems(player, item) > 0;
     }
-    const auto ready_count = cancelled ? 0 : CountItems(chest, config.ready);
+    const auto ready_count = cancelled ? 0 : CountItems(batch_chest, config.ready);
     if (!cancelled && ready_count <= 0) {
         std::unique_lock lock(mutex);
         settling.erase(fake);
         return;
     }
-    const auto ingredients = FindIngredients(chest);
-    // Once unpacked, the ingredients in this chest must survive a repeated cleanup.
-    for (const auto& [item, entry] : chest->GetInventory()) {
-        if (entry.first > 0 && item != config.batch && !IsIngredientContainer(item) &&
-            ((cancelled && ingredients) || item == config.timer || item == config.ready))
-            chest->RemoveItem(item, entry.first, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
+    if (!RemoveIngredientContainer(batch_chest, FindIngredients(batch_chest), !cancelled)) {
+        logger::error("Cooking ingredients for batch {:08X} could not be deregistered.", fake);
+        std::unique_lock lock(mutex);
+        settling.erase(fake);
+        return;
     }
-    if (!RemoveIngredientContainer(chest, ingredients, !cancelled) || !DeRegisterBatch(fake, chest)) {
-        if (ready_count > 0) chest->AddObjectToContainer(config.ready, nullptr, ready_count, nullptr);
+    for (const auto& [item, entry] : batch_chest->GetInventory()) {
+        if (entry.first > 0 && item != config.batch &&
+            (cancelled || item == config.timer || item == config.ready))
+            batch_chest->RemoveItem(item, entry.first, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
+    }
+    if (!DeRegisterBatch(fake, batch_chest)) {
+        if (ready_count > 0) batch_chest->AddObjectToContainer(config.ready, nullptr, ready_count, nullptr);
         logger::error("Cooking batch {:08X} could not be deregistered.", fake);
         std::unique_lock lock(mutex);
         settling.erase(fake);
@@ -190,10 +198,10 @@ void Cooking::Manager::Settle(RE::FormID fake, bool cancelled) {
 
 RE::BSEventNotifyControl Cooking::Manager::ProcessEvent(const RE::TESContainerChangedEvent* event,
                                                         RE::BSTEventSource<RE::TESContainerChangedEvent>*) {
-    if (!event) return RE::BSEventNotifyControl::kContinue;
-    if (event->baseObj == config.ready->GetFormID() && event->newContainer) {
+    if (!event || !event->newContainer) return RE::BSEventNotifyControl::kContinue;
+    if (event->baseObj == config.ready->GetFormID()) {
         QueueSettlement(storage->GetLinkedForm(event->newContainer), false);
-    } else if (event->newContainer == RE::PlayerCharacter::GetSingleton()->GetFormID()) {
+    } else if (event->newContainer == player_refid) {
         QueueSettlement(event->baseObj, true);
     }
     return RE::BSEventNotifyControl::kContinue;

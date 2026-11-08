@@ -4,3 +4,5 @@
 
 namespace logger = SKSE::log;
 using namespace std::literals;
+
+constexpr RE::FormID player_refid = 20;

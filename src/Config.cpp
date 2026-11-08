@@ -35,11 +35,11 @@ bool Cooking::Config::Load() {
     timer = data->LookupForm<RE::TESObjectMISC>(timerID, pluginFile);
     ready = data->LookupForm<RE::TESObjectMISC>(readyID, pluginFile);
     loreKeyword = RE::BGSKeyword::CreateKeyword("LoreBox_CookingTakesTime");
+    if (batch && loreKeyword) batch->As<RE::TESObjectMISC>()->AddKeyword(loreKeyword);
     ingredients = data->LookupForm<RE::TESObjectMISC>(ingredientsID, pluginFile);
     PresetHelpers::TXT_Helpers::GatherForms("Data/SKSE/Plugins/Containerize/formGroups");
     PresetHelpers::TXT_Helpers::GatherForms("Data/SKSE/Plugins/CookingTakesTime/formGroups");
     if (!LoadStations(ini)) return false;
-    std::unordered_set<RE::FormID> assigned;
     for (const auto entry : GetEntries(ini, "CookingTimes")) {
         const auto group = PresetHelpers::formGroups.find(entry->first.pItem);
         if (group == PresetHelpers::formGroups.end()) {
@@ -66,9 +66,8 @@ bool Cooking::Config::Load() {
         for (const auto id : group->second) {
             const auto food = FormReader::GetFormByID<RE::TESBoundObject>(id);
             const auto keywords = food ? food->As<RE::BGSKeywordForm>() : nullptr;
-            if (!keywords || !assigned.insert(id).second) continue;
+            if (!keywords || !foods.insert(food).second) continue;
             keywords->AddKeyword(keyword);
-            foods.push_back(food);
         }
     }
     return batch && timer && ready && ingredients && loreKeyword && !foods.empty();
@@ -111,7 +110,7 @@ bool Cooking::Config::LoadStations(const CSimpleIniA& ini) {
     return true;
 }
 
-bool Cooking::Config::Supports(RE::TESBoundObject* food) const { return std::ranges::contains(foods, food); }
+bool Cooking::Config::Supports(RE::TESBoundObject* food) const { return foods.contains(food); }
 
 std::uint32_t Cooking::Config::GetStationLimit(RE::TESFurniture* furniture) const {
     if (const auto found = stationLimits.find(furniture); found != stationLimits.end()) return found->second;

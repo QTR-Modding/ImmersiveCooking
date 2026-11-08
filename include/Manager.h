@@ -1,6 +1,5 @@
 #pragma once
 #include <shared_mutex>
-#include <unordered_set>
 #include "AlchemyOfTime/API.h"
 #include "Config.h"
 #include "Containerize/API.h"
@@ -25,7 +24,7 @@ namespace Cooking {
     bool IsBatchItem(const RE::TESBoundObject* item);
     bool IsIngredientContainer(const RE::TESBoundObject* item);
     RE::TESBoundObject* FindIngredients(RE::TESObjectREFR* chest);
-    bool RemoveIngredientContainer(RE::TESObjectREFR* chest, bool consume);
+    bool RemoveIngredientContainer(RE::TESObjectREFR* chest, RE::TESBoundObject* item, bool consume);
 
     class Manager : public REX::Singleton<Manager>,
     public RE::BSTEventSink<RE::TESContainerChangedEvent> {

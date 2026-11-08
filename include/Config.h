@@ -1,4 +1,5 @@
 #pragma once
+#include <unordered_set>
 #include <ClibUtil/detail/SimpleIni.h>
 
 namespace Cooking {
@@ -10,7 +11,7 @@ namespace Cooking {
         RE::TESBoundObject* ready{};
         RE::TESObjectMISC* ingredients{};
         RE::BGSKeyword* loreKeyword{};
-        std::vector<RE::TESBoundObject*> foods;
+        std::unordered_set<RE::TESBoundObject*> foods;
         std::unordered_map<RE::TESFurniture*, std::uint32_t> stationLimits;
         std::unordered_map<RE::BGSKeyword*, std::uint32_t> keywordLimits;
         bool Load();

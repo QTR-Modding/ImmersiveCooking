@@ -1,10 +1,9 @@
 #include "Manager.h"
 
 std::int32_t Cooking::CountItems(RE::TESObjectREFR* owner, RE::TESBoundObject* item) {
-    const auto counts =
-        owner->GetInventoryCounts([item](const RE::TESBoundObject& candidate) { return &candidate == item; });
-    const auto found = counts.find(item);
-    return found == counts.end() ? 0 : found->second;
+    if (const auto changes = owner->GetInventoryChanges())
+        return changes->GetItemCount(item);
+    return 0;
 }
 
 bool Cooking::Manager::Initialize() {
@@ -35,12 +34,12 @@ bool Cooking::IsFull(RE::TESObjectREFR* station) {
 }
 
 bool Cooking::IsBatchItem(const RE::TESBoundObject* item) {
-    if (!item->Is(RE::FormType::Misc)) return false;
-    const auto storage = Manager::GetSingleton()->Storage();
-    return storage->GetRealID(storage->GetChest(item->GetFormID())) == config.batch->GetFormID();
+    const auto batch = item->As<RE::TESObjectMISC>();
+    return batch && batch->HasKeyword(config.loreKeyword);
 }
 
 bool Cooking::IsIngredientContainer(const RE::TESBoundObject* item) {
+    if (!item->Is(RE::FormType::Misc)) return false;
     const auto storage = Manager::GetSingleton()->Storage();
     return storage->GetRealID(storage->GetChest(item->GetFormID())) == config.ingredients->GetFormID();
 }
@@ -55,8 +54,7 @@ RE::TESBoundObject* Cooking::FindIngredients(RE::TESObjectREFR* chest) {
     return nullptr;
 }
 
-bool Cooking::RemoveIngredientContainer(RE::TESObjectREFR* chest, const bool consume) {
-    const auto item = FindIngredients(chest);
+bool Cooking::RemoveIngredientContainer(RE::TESObjectREFR* chest, RE::TESBoundObject* item, const bool consume) {
     if (!item) return true;
     const auto storage = Manager::GetSingleton()->Storage();
     if (consume) {
@@ -102,7 +100,6 @@ void Cooking::Manager::UpdateModel(const RE::FormID fake) const {
         logger::error("Cooking batch {:08X} has no item or storage.", fake);
         return;
     }
-    batch->AddKeyword(config.loreKeyword);
     for (const auto& [item, count] : chest->GetInventoryCounts()) {
         if (count <= 0 || item == config.batch || item == config.timer || item == config.ready ||
             IsIngredientContainer(item)) continue;
@@ -124,7 +121,7 @@ bool Cooking::Manager::DeRegisterBatch(const RE::FormID fake, RE::TESObjectREFR*
 void Cooking::Manager::Discard(const RE::FormID fake) const {
     const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(fake));
     if (!chest) return;
-    if (!RemoveIngredientContainer(chest, true)) {
+    if (!RemoveIngredientContainer(chest, FindIngredients(chest), true)) {
         logger::error("Unused cooking ingredients could not be deregistered.");
         return;
     }
@@ -176,7 +173,7 @@ void Cooking::Manager::Settle(RE::FormID fake, bool cancelled) {
             ((cancelled && ingredients) || item == config.timer || item == config.ready))
             chest->RemoveItem(item, entry.first, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
     }
-    if (!RemoveIngredientContainer(chest, !cancelled) || !DeRegisterBatch(fake, chest)) {
+    if (!RemoveIngredientContainer(chest, ingredients, !cancelled) || !DeRegisterBatch(fake, chest)) {
         if (ready_count > 0) chest->AddObjectToContainer(config.ready, nullptr, ready_count, nullptr);
         logger::error("Cooking batch {:08X} could not be deregistered.", fake);
         std::unique_lock lock(mutex);

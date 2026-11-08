@@ -1,4 +1,5 @@
 #include "Manager.h"
+#include "NPC.h"
 
 std::int32_t Cooking::CountItems(RE::TESObjectREFR* owner, RE::TESBoundObject* item) {
     if (const auto changes = owner->GetInventoryChanges())
@@ -73,12 +74,13 @@ bool Cooking::RemoveIngredientContainer(RE::TESObjectREFR* chest, RE::TESBoundOb
     return true;
 }
 
-std::optional<Cooking::CraftContext> Cooking::Manager::Prepare(const RE::TESObjectREFR* station) const {
+std::optional<Cooking::CraftContext> Cooking::Manager::Prepare(const RE::TESObjectREFR* station, RE::TESForm* owner) const {
     if (!storage->Initialize(station->GetFormID(), 0, nullptr)) return std::nullopt;
     const auto pot = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(station->GetFormID()));
     if (!pot) return std::nullopt;
-    pot->AddObjectToContainer(config.batch, nullptr, 1, nullptr);
-    const auto fake = storage->Initialize(config.batch->GetFormID(), pot->GetFormID(), nullptr);
+    const auto instance = CreateOwnership(owner);
+    pot->AddObjectToContainer(config.batch, instance, 1, nullptr);
+    const auto fake = storage->Initialize(config.batch->GetFormID(), pot->GetFormID(), instance);
     if (!fake) {
         pot->RemoveItem(config.batch, 1, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
         return std::nullopt;
@@ -95,6 +97,22 @@ std::optional<Cooking::CraftContext> Cooking::Manager::Prepare(const RE::TESObje
         return std::nullopt;
     }
     return CraftContext{.fake = fake, .ingredientsChest = ingredientsChest->CreateRefHandle()};
+}
+
+RE::ExtraDataList* Cooking::CreateOwnership(RE::TESForm* owner) {
+    if (!owner) {
+        return nullptr;
+    }
+    const auto instance = RE::ExtraDataList::Create();
+    instance->SetOwner(owner);
+    return instance;
+}
+
+void Cooking::Manager::RefreshBatch(const CraftContext& batch) const {
+    const auto ingredientsChest = batch.ingredientsChest.get();
+    storage->Rename(batch.fake, std::format("{} (Cooking)", batch.output->GetName()).c_str());
+    storage->Refresh(ingredientsChest->GetFormID());
+    UpdateModel(storage->GetChest(batch.fake));
 }
 
 void Cooking::Manager::UpdateModel(const RE::FormID chestID) const {
@@ -174,19 +192,42 @@ void Cooking::Manager::Settle(RE::FormID fake, bool cancelled) {
         return;
     }
     for (const auto& [item, entry] : batch_chest->GetInventory()) {
-        if (entry.first > 0 && item != config.batch &&
-            (cancelled || item == config.timer || item == config.ready))
+        if (entry.first > 0 && item != config.batch && (cancelled || item == config.timer)) {
             batch_chest->RemoveItem(item, entry.first, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
+        }
     }
-    if (!DeRegisterBatch(fake, batch_chest))
+    if (!DeRegisterBatch(fake, batch_chest)) {
         logger::error("Cooking batch {:08X} could not be deregistered.", fake);
+    }
+}
+
+void Cooking::Manager::FinishReadyTransfer(RE::TESObjectREFR* destination, const std::int32_t count) {
+    destination->RemoveItem(config.ready, count, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
+    const auto station = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetLinkedForm(destination->GetFormID()));
+    if (station) {
+        if (const auto actor = NPC::FindUser(station).get()) {
+            NPC::UpdateNPC(actor.get(), station);
+        }
+    }
 }
 
 RE::BSEventNotifyControl Cooking::Manager::ProcessEvent(const RE::TESContainerChangedEvent* event,
                                                         RE::BSTEventSource<RE::TESContainerChangedEvent>*) {
     if (!event || !event->newContainer) return RE::BSEventNotifyControl::kContinue;
     if (event->baseObj == config.ready->GetFormID()) {
-        QueueSettlement(storage->GetLinkedForm(event->newContainer), false);
+        const auto linked = storage->GetLinkedForm(event->newContainer);
+        const auto batch = RE::TESForm::LookupByID<RE::TESBoundObject>(linked);
+        if (batch && IsBatchItem(batch)) {
+            QueueSettlement(linked, false);
+        } else if (const auto destination = RE::TESForm::LookupByID<RE::TESObjectREFR>(event->newContainer)) {
+            const auto handle = destination->CreateRefHandle();
+            const auto count = event->itemCount;
+            SKSE::GetTaskInterface()->AddTask([handle, count] {
+                if (const auto destination = handle.get()) {
+                    GetSingleton()->FinishReadyTransfer(destination.get(), count);
+                }
+            });
+        }
     } else if (event->newContainer == player_refid) {
         QueueSettlement(event->baseObj, true);
     }

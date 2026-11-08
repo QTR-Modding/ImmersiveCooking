@@ -18,6 +18,7 @@ namespace Cooking {
     constexpr auto separatorColor = L"#9AA0A6";
     std::wstring FormatTime(float hours);
     std::int32_t CountItems(RE::TESObjectREFR* owner, RE::TESBoundObject* item);
+    RE::ExtraDataList* CreateOwnership(RE::TESForm* owner);
 
     std::size_t CountBatches(const RE::TESObjectREFR* station);
     bool IsFull(RE::TESObjectREFR* station);
@@ -27,16 +28,20 @@ namespace Cooking {
     bool RemoveIngredientContainer(RE::TESObjectREFR* chest, RE::TESBoundObject* item, bool consume);
 
     class Manager : public REX::Singleton<Manager>,
-                    public RE::BSTEventSink<RE::TESContainerChangedEvent> {
+                    public RE::BSTEventSink<RE::TESContainerChangedEvent>,
+                    public RE::BSTEventSink<RE::TESFurnitureEvent> {
     public:
         bool Initialize();
         void OnGameLoaded();
-        std::optional<CraftContext> Prepare(const RE::TESObjectREFR* station) const;
+        std::optional<CraftContext> Prepare(const RE::TESObjectREFR* station, RE::TESForm* owner = nullptr) const;
+        void RefreshBatch(const CraftContext& batch) const;
         void UpdateModel(RE::FormID chestID) const;
         void Discard(RE::FormID fake) const;
         void Reset();
         RE::BSEventNotifyControl ProcessEvent(const RE::TESContainerChangedEvent* event,
                                               RE::BSTEventSource<RE::TESContainerChangedEvent>*) override;
+        RE::BSEventNotifyControl ProcessEvent(const RE::TESFurnitureEvent* event,
+                                              RE::BSTEventSource<RE::TESFurnitureEvent>*) override;
         const ContainerizeAPI::Interface* Storage() const { return storage; }
         std::wstring BuildLore(RE::FormID fake) const;
 
@@ -44,6 +49,7 @@ namespace Cooking {
         bool DeRegisterBatch(RE::FormID fake, RE::TESObjectREFR* chest) const;
         void Settle(RE::FormID fake, bool cancelled);
         void QueueSettlement(RE::FormID fake, bool cancelled);
+        void FinishReadyTransfer(RE::TESObjectREFR* destination, std::int32_t count);
         const ContainerizeAPI::Interface* storage{};
         const AoT_API::Interface* aot{};
         std::unordered_set<RE::FormID> settling;

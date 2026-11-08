@@ -78,10 +78,7 @@ bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* rec
         manager->Discard(finished.fake);
         return success;
     }
-    const auto ingredientsChest = finished.ingredientsChest.get();
-    manager->Storage()->Rename(finished.fake, std::format("{} (Cooking)", output->GetName()).c_str());
-    manager->Storage()->Refresh(ingredientsChest->GetFormID());
-    manager->UpdateModel(manager->Storage()->GetChest(finished.fake));
+    manager->RefreshBatch(finished);
     if (CountBatches(station.get()) >= limit) SKSE::GetTaskInterface()->AddTask(RE::CraftingMenu::QuitMenu);
     return true;
 }

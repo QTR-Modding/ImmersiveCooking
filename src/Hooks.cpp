@@ -2,19 +2,23 @@
 #include "Manager.h"
 
 void Cooking::Hooks::FullMessage() { RE::SendHUDMessage::ShowHUDMessage("This cooking station is full."); }
-bool Cooking::Hooks::ActivatePotHook::thunk(RE::TESFurniture* furniture, RE::TESObjectREFR* target, RE::TESObjectREFR* actor,
-                            std::uint8_t arg, RE::TESBoundObject* object, std::int32_t count) {
+
+bool Cooking::Hooks::ActivatePotHook::thunk(RE::TESFurniture* furniture, RE::TESObjectREFR* target,
+                                            RE::TESObjectREFR* actor,
+                                            std::uint8_t arg, RE::TESBoundObject* object, std::int32_t count) {
     if (actor->IsPlayerRef() && IsFull(target)) {
         FullMessage();
         return false;
     }
     return func(furniture, target, actor, arg, object, count);
 }
-void Cooking::Hooks::AddOutputHook::thunk(RE::PlayerCharacter* player, RE::TESBoundObject* item, RE::ExtraDataList* extra,
-                          std::int32_t count, RE::TESObjectREFR* from) {
+
+void Cooking::Hooks::AddOutputHook::thunk(RE::PlayerCharacter* player, RE::TESBoundObject* item,
+                                          RE::ExtraDataList* extra,
+                                          std::int32_t count, RE::TESObjectREFR* from) {
     if (craft && !craft->received && item == craft->output) {
         if (const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(
-                Manager::GetSingleton()->Storage()->GetChest(craft->fake))) {
+            Manager::GetSingleton()->Storage()->GetChest(craft->fake))) {
             const auto before = CountItems(chest, item);
             craft->received = true;
             chest->AddObjectToContainer(item, extra, count, from);
@@ -33,17 +37,21 @@ void Cooking::Hooks::AddOutputHook::thunk(RE::PlayerCharacter* player, RE::TESBo
     }
     func(player, item, extra, count, from);
 }
-RE::ObjectRefHandle* Cooking::Hooks::RemoveIngredientHook::thunk(RE::PlayerCharacter* player, RE::ObjectRefHandle& result,
-                                               RE::TESBoundObject* item, std::int32_t count,
-                                               RE::ITEM_REMOVE_REASON reason, RE::ExtraDataList* extra,
-                                               RE::TESObjectREFR* to, const RE::NiPoint3* drop,
-                                               const RE::NiPoint3* rotate) {
+
+RE::ObjectRefHandle* Cooking::Hooks::RemoveIngredientHook::thunk(RE::PlayerCharacter* player,
+                                                                 RE::ObjectRefHandle& result,
+                                                                 RE::TESBoundObject* item, std::int32_t count,
+                                                                 RE::ITEM_REMOVE_REASON reason,
+                                                                 RE::ExtraDataList* extra,
+                                                                 RE::TESObjectREFR* to, const RE::NiPoint3* drop,
+                                                                 const RE::NiPoint3* rotate) {
     const auto ingredientsChest = craft && !to && reason == RE::ITEM_REMOVE_REASON::kRemove
                                       ? craft->ingredientsChest.get()
                                       : nullptr;
     if (ingredientsChest) to = ingredientsChest.get();
     return func(player, result, item, count, reason, extra, to, drop, rotate);
 }
+
 bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* recipe) {
     auto manager = Manager::GetSingleton();
     const auto station = RE::PlayerCharacter::GetSingleton()->GetOccupiedFurniture().get();
@@ -78,6 +86,7 @@ bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* rec
     if (CountBatches(station.get()) >= limit) SKSE::GetTaskInterface()->AddTask(RE::CraftingMenu::QuitMenu);
     return true;
 }
+
 bool Cooking::Hooks::Install() {
     constexpr auto craftOffsetSE = 0x3A;
     constexpr auto craftOffsetAE = 0x43;

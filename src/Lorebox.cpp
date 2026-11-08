@@ -39,7 +39,8 @@ std::wstring Cooking::Manager::BuildLore(const RE::FormID fake) const {
     std::wstring text;
     for (const auto& [item, count] : chest->GetInventoryCounts()) {
         if (count <= 0 || item == config.batch || item == config.timer || item == config.ready ||
-            IsIngredientContainer(item)) continue;
+            IsIngredientContainer(item))
+            continue;
         if (!text.empty()) text += std::format(L"<br><font color=\"{}\">-</font><br>", separatorColor);
         const auto name = SKSE::stl::utf8_to_utf16(item->GetName()).value_or(L"");
         text += std::format(L"<font color=\"{}\">{}x {}{}</font>", rowColor, count, name, timing);

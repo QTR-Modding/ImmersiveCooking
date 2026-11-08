@@ -102,7 +102,8 @@ void Cooking::Manager::UpdateModel(const RE::FormID fake) const {
     }
     for (const auto& [item, count] : chest->GetInventoryCounts()) {
         if (count <= 0 || item == config.batch || item == config.timer || item == config.ready ||
-            IsIngredientContainer(item)) continue;
+            IsIngredientContainer(item))
+            continue;
         if (const auto model = item->As<RE::TESModelTextureSwap>()) {
             batch->As<RE::TESModelTextureSwap>()->CopyComponent(model);
             return;
@@ -139,7 +140,7 @@ void Cooking::Manager::QueueSettlement(RE::FormID fake, bool cancelled) {
         std::unique_lock lock(mutex);
         if (!settling.insert(fake).second) return;
     }
-    SKSE::GetTaskInterface()->AddTask([fake, cancelled] { Manager::GetSingleton()->Settle(fake, cancelled); });
+    SKSE::GetTaskInterface()->AddTask([fake, cancelled] { GetSingleton()->Settle(fake, cancelled); });
 }
 
 void Cooking::Manager::Settle(RE::FormID fake, bool cancelled) {
@@ -187,7 +188,7 @@ void Cooking::Manager::Settle(RE::FormID fake, bool cancelled) {
 }
 
 RE::BSEventNotifyControl Cooking::Manager::ProcessEvent(const RE::TESContainerChangedEvent* event,
-                                                     RE::BSTEventSource<RE::TESContainerChangedEvent>*) {
+                                                        RE::BSTEventSource<RE::TESContainerChangedEvent>*) {
     if (!event) return RE::BSEventNotifyControl::kContinue;
     if (event->baseObj == config.ready->GetFormID() && event->newContainer) {
         QueueSettlement(storage->GetLinkedForm(event->newContainer), false);

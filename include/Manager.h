@@ -27,7 +27,7 @@ namespace Cooking {
     bool RemoveIngredientContainer(RE::TESObjectREFR* chest, RE::TESBoundObject* item, bool consume);
 
     class Manager : public REX::Singleton<Manager>,
-    public RE::BSTEventSink<RE::TESContainerChangedEvent> {
+                    public RE::BSTEventSink<RE::TESContainerChangedEvent> {
     public:
         bool Initialize();
         void OnGameLoaded();

@@ -137,6 +137,7 @@ void Cooking::NPC::UpdateNPC(RE::Actor* actor, RE::TESObjectREFR* station) {
         return;
     }
     manager->RefreshBatch(*batch);
+    storage->Refresh(storage->GetChest(station->GetFormID()));
 }
 
 RE::BSEventNotifyControl Cooking::Manager::ProcessEvent(const RE::TESFurnitureEvent* event,

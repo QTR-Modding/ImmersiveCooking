@@ -93,8 +93,9 @@ std::optional<Cooking::CraftContext> Cooking::Manager::Prepare(const RE::TESObje
     return CraftContext{.fake = fake, .ingredientsChest = ingredientsChest->CreateRefHandle()};
 }
 
-void Cooking::Manager::UpdateModel(const RE::FormID fake) const {
-    const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(fake));
+void Cooking::Manager::UpdateModel(const RE::FormID chestID) const {
+    const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(chestID);
+    const auto fake = storage->GetLinkedForm(chestID);
     const auto batch = RE::TESForm::LookupByID<RE::TESObjectMISC>(fake);
     if (!batch || !chest) {
         logger::error("Cooking batch {:08X} has no item or storage.", fake);
@@ -201,7 +202,7 @@ RE::BSEventNotifyControl Cooking::Manager::ProcessEvent(const RE::TESContainerCh
 void Cooking::Manager::OnGameLoaded() {
     std::vector<RE::FormID> chests(storage->GetChests(config.batch->GetFormID(), {}));
     storage->GetChests(config.batch->GetFormID(), chests);
-    for (const auto chestID : chests) UpdateModel(storage->GetLinkedForm(chestID));
+    for (const auto chestID : chests) UpdateModel(chestID);
 }
 
 void Cooking::Manager::Reset() {

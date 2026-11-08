@@ -52,6 +52,7 @@ std::wstring Cooking::Manager::BuildLore(const RE::FormID fake) const {
 extern "C" __declspec(dllexport) const wchar_t* OnDynamicTranslationRequest(const std::string_view key) {
     thread_local std::wstring text;
     text.clear();
+    if (!Cooking::Manager::GetSingleton()->Storage()) return text.c_str();
     if (key == "CookingTakesTimeSlots") {
         if (const auto station = RE::CrosshairPickData::GetSingleton()->GetActiveTarget().get()) {
             if (const auto furniture = station->GetBaseObject()->As<RE::TESFurniture>()) {

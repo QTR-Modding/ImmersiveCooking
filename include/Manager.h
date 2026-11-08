@@ -32,7 +32,7 @@ namespace Cooking {
         bool Initialize();
         void OnGameLoaded();
         std::optional<CraftContext> Prepare(const RE::TESObjectREFR* station) const;
-        void UpdateModel(RE::FormID fake) const;
+        void UpdateModel(RE::FormID chestID) const;
         void Discard(RE::FormID fake) const;
         void Reset();
         RE::BSEventNotifyControl ProcessEvent(const RE::TESContainerChangedEvent* event,

@@ -1,5 +1,6 @@
 #include "Hooks.h"
 #include "Manager.h"
+#include "NPC.h"
 
 void Cooking::Hooks::FullMessage() { RE::SendHUDMessage::ShowHUDMessage("This cooking station is full."); }
 
@@ -35,7 +36,11 @@ void Cooking::Hooks::AddOutputHook::thunk(RE::PlayerCharacter* player, RE::TESBo
             return;
         }
     }
+    const auto owner = extra ? extra->GetOwner() : nullptr;
     func(player, item, extra, count, from);
+    if (owner && from) {
+        NPC::ReportTheft(from, item, count, owner);
+    }
 }
 
 RE::ObjectRefHandle* Cooking::Hooks::RemoveIngredientHook::thunk(RE::PlayerCharacter* player,

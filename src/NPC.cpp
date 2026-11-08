@@ -57,6 +57,30 @@ void Cooking::NPC::CollectFood(RE::Actor* actor, RE::TESObjectREFR* chest, RE::T
     }
 }
 
+void Cooking::NPC::ReportTheft(RE::TESObjectREFR* from, RE::TESBoundObject* item, std::int32_t count,
+                                RE::TESForm* owner) {
+    const auto storage = Manager::GetSingleton()->Storage();
+    const auto station = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetLinkedForm(from->GetFormID()));
+    if (!station) {
+        return;
+    }
+    const auto furniture = station->GetBaseObject()->As<RE::TESFurniture>();
+    if (!furniture || !config.GetStationLimit(furniture)) {
+        return;
+    }
+    const auto value = item->GetGoldValue();
+    if (RE::PlayerCharacter::GetSingleton()->IsAllowedToTakeItem(owner, value)) {
+        return;
+    }
+    const auto handle = station->GetHandle();
+    SKSE::GetTaskInterface()->AddTask([handle, owner, count, total = value * count] {
+        if (const auto target = handle.get()) {
+            // Cancellation can delete the batch form before this task runs.
+            RE::PlayerCharacter::GetSingleton()->StealAlarm(target.get(), nullptr, count, total, owner, true);
+        }
+    });
+}
+
 RE::ActorHandle Cooking::NPC::FindUser(RE::TESObjectREFR* station) {
     if (const auto markers = station->extraList.GetByType<RE::ExtraUsedMarkers>()) {
         for (const auto& marker : markers->usedMarkers) {

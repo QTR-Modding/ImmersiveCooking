@@ -13,11 +13,12 @@ bool Cooking::Hooks::ActivatePotHook::thunk(RE::TESFurniture* furniture, RE::TES
 void Cooking::Hooks::AddOutputHook::thunk(RE::PlayerCharacter* player, RE::TESBoundObject* item, RE::ExtraDataList* extra,
                           std::int32_t count, RE::TESObjectREFR* from) {
     if (craft && !craft->received && item == craft->output) {
-        if (const auto chest = craft->job.chest.get()) {
-            const auto before = CountItems(chest.get(), item);
+        if (const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(
+                Manager::GetSingleton()->Storage()->GetChest(craft->fake))) {
+            const auto before = CountItems(chest, item);
             craft->received = true;
             chest->AddObjectToContainer(item, extra, count, from);
-            const auto accepted = std::clamp(CountItems(chest.get(), item) - before, 0, count);
+            const auto accepted = std::clamp(CountItems(chest, item) - before, 0, count);
             if (accepted != count) {
                 if (accepted > 0)
                     chest->RemoveItem(item, accepted, RE::ITEM_REMOVE_REASON::kRemove, nullptr, player);
@@ -37,11 +38,11 @@ RE::ObjectRefHandle* Cooking::Hooks::RemoveIngredientHook::thunk(RE::PlayerChara
                                                RE::ITEM_REMOVE_REASON reason, RE::ExtraDataList* extra,
                                                RE::TESObjectREFR* to, const RE::NiPoint3* drop,
                                                const RE::NiPoint3* rotate) {
-    const bool consuming = craft && !to && reason == RE::ITEM_REMOVE_REASON::kRemove;
-    const auto before = consuming ? CountItems(player, item) : 0;
-    const auto returned = func(player, result, item, count, reason, extra, to, drop, rotate);
-    if (consuming) Manager::GetSingleton()->AddIngredient(craft->job, item, before - CountItems(player, item));
-    return returned;
+    const auto ingredientsChest = craft && !to && reason == RE::ITEM_REMOVE_REASON::kRemove
+                                      ? craft->ingredientsChest.get()
+                                      : nullptr;
+    if (ingredientsChest) to = ingredientsChest.get();
+    return func(player, result, item, count, reason, extra, to, drop, rotate);
 }
 bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* recipe) {
     auto manager = Manager::GetSingleton();
@@ -61,18 +62,19 @@ bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* rec
         RE::SendHUDMessage::ShowHUDMessage("Cooking storage could not be prepared.");
         return false;
     }
-    craft = CraftContext{.job = std::move(*prepared), .output = output, .received = false};
+    craft = std::move(*prepared);
+    craft->output = output;
     const auto success = func(recipe);
     auto finished = std::move(*craft);
     craft.reset();
     if (!success || !finished.received) {
-        manager->Discard(std::move(finished.job));
+        manager->Discard(finished.fake);
         return success;
     }
-    const auto chest = finished.job.chest.get();
-    manager->Storage()->Rename(finished.job.fake, std::format("{} (Cooking)", output->GetName()).c_str());
-    manager->Storage()->Refresh(chest->GetFormID());
-    manager->Commit(std::move(finished.job));
+    const auto ingredientsChest = finished.ingredientsChest.get();
+    manager->Storage()->Rename(finished.fake, std::format("{} (Cooking)", output->GetName()).c_str());
+    manager->Storage()->Refresh(ingredientsChest->GetFormID());
+    manager->UpdateModel(finished.fake);
     if (CountBatches(station.get()) >= limit) SKSE::GetTaskInterface()->AddTask(RE::CraftingMenu::QuitMenu);
     return true;
 }

@@ -30,10 +30,12 @@ bool Cooking::Config::Load() {
     constexpr RE::FormID batchID = 0x800;
     constexpr RE::FormID timerID = 0x801;
     constexpr RE::FormID readyID = 0x802;
+    constexpr RE::FormID ingredientsID = 0x804;
     batch = data->LookupForm<RE::TESObjectMISC>(batchID, pluginFile);
     timer = data->LookupForm<RE::TESObjectMISC>(timerID, pluginFile);
     ready = data->LookupForm<RE::TESObjectMISC>(readyID, pluginFile);
     loreKeyword = RE::BGSKeyword::CreateKeyword("LoreBox_CookingTakesTime");
+    ingredients = data->LookupForm<RE::TESObjectMISC>(ingredientsID, pluginFile);
     PresetHelpers::TXT_Helpers::GatherForms("Data/SKSE/Plugins/Containerize/formGroups");
     PresetHelpers::TXT_Helpers::GatherForms("Data/SKSE/Plugins/CookingTakesTime/formGroups");
     if (!LoadStations(ini)) return false;
@@ -69,7 +71,7 @@ bool Cooking::Config::Load() {
             foods.push_back(food);
         }
     }
-    return batch && timer && ready && loreKeyword && !foods.empty();
+    return batch && timer && ready && ingredients && loreKeyword && !foods.empty();
 }
 
 bool Cooking::Config::LoadStations(const CSimpleIniA& ini) {

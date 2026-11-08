@@ -24,8 +24,7 @@ std::size_t Cooking::CountBatches(const RE::TESObjectREFR* station) {
     std::size_t count = 0;
     for (const auto entry : *changes->entryList) {
         if (!entry || !entry->object || entry->countDelta <= 0) continue;
-        const auto batch = entry->object->As<RE::TESObjectMISC>();
-        if (batch && batch->HasKeyword(config.loreKeyword)) count += entry->countDelta;
+        if (IsBatchItem(entry->object)) count += entry->countDelta;
     }
     return count;
 }
@@ -35,7 +34,44 @@ bool Cooking::IsFull(RE::TESObjectREFR* station) {
     return limit && CountBatches(station) >= limit;
 }
 
-std::optional<Cooking::Job> Cooking::Manager::Prepare(const RE::TESObjectREFR* station) const {
+bool Cooking::IsBatchItem(const RE::TESBoundObject* item) {
+    if (!item->Is(RE::FormType::Misc)) return false;
+    const auto storage = Manager::GetSingleton()->Storage();
+    return storage->GetRealID(storage->GetChest(item->GetFormID())) == config.batch->GetFormID();
+}
+
+bool Cooking::IsIngredientContainer(const RE::TESBoundObject* item) {
+    const auto storage = Manager::GetSingleton()->Storage();
+    return storage->GetRealID(storage->GetChest(item->GetFormID())) == config.ingredients->GetFormID();
+}
+
+RE::TESBoundObject* Cooking::FindIngredients(RE::TESObjectREFR* chest) {
+    const auto changes = chest->GetInventoryChanges(true);
+    if (!changes || !changes->entryList) return nullptr;
+    for (const auto entry : *changes->entryList)
+        if (entry && entry->object && entry->countDelta > 0 && entry->object != config.ingredients &&
+            IsIngredientContainer(entry->object))
+            return entry->object;
+    return nullptr;
+}
+
+bool Cooking::RemoveIngredientContainer(RE::TESObjectREFR* chest, const bool consume) {
+    const auto item = FindIngredients(chest);
+    if (!item) return true;
+    const auto storage = Manager::GetSingleton()->Storage();
+    if (consume) {
+        const auto ingredients = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(item->GetFormID()));
+        if (!ingredients) return false;
+        for (const auto& [object, entry] : ingredients->GetInventory())
+            if (entry.first > 0 && object != config.ingredients)
+                ingredients->RemoveItem(object, entry.first, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
+    }
+    if (!storage->DeRegister(item->GetFormID())) return false;
+    chest->RemoveItem(config.ingredients, 1, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
+    return true;
+}
+
+std::optional<Cooking::CraftContext> Cooking::Manager::Prepare(const RE::TESObjectREFR* station) const {
     if (!storage->Initialize(station->GetFormID(), 0, nullptr)) return std::nullopt;
     const auto pot = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(station->GetFormID()));
     if (!pot) return std::nullopt;
@@ -50,15 +86,26 @@ std::optional<Cooking::Job> Cooking::Manager::Prepare(const RE::TESObjectREFR* s
         logger::error("Initialized cooking batch has no storage.");
         return std::nullopt;
     }
-    return Job{.fake = fake, .pot = pot->GetFormID(), .chest = chest->CreateRefHandle(), .ingredients = {}};
+    const auto ingredientsFake = storage->Initialize(config.ingredients->GetFormID(), chest->GetFormID(), nullptr);
+    const auto ingredientsChest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(ingredientsFake));
+    if (!ingredientsChest) {
+        Discard(fake);
+        return std::nullopt;
+    }
+    return CraftContext{.fake = fake, .ingredientsChest = ingredientsChest->CreateRefHandle()};
 }
 
-void Cooking::Manager::UpdateModel(const Job& job) {
-    const auto chest = job.chest.get();
-    const auto batch = RE::TESForm::LookupByID<RE::TESObjectMISC>(job.fake);
+void Cooking::Manager::UpdateModel(const RE::FormID fake) const {
+    const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(fake));
+    const auto batch = RE::TESForm::LookupByID<RE::TESObjectMISC>(fake);
+    if (!batch || !chest) {
+        logger::error("Cooking batch {:08X} has no item or storage.", fake);
+        return;
+    }
     batch->AddKeyword(config.loreKeyword);
     for (const auto& [item, count] : chest->GetInventoryCounts()) {
-        if (count <= 0 || item == config.batch || item == config.timer || item == config.ready) continue;
+        if (count <= 0 || item == config.batch || item == config.timer || item == config.ready ||
+            IsIngredientContainer(item)) continue;
         if (const auto model = item->As<RE::TESModelTextureSwap>()) {
             batch->As<RE::TESModelTextureSwap>()->CopyComponent(model);
             return;
@@ -66,53 +113,49 @@ void Cooking::Manager::UpdateModel(const Job& job) {
     }
 }
 
-void Cooking::Manager::Commit(Job job) {
-    UpdateModel(job);
-    const auto fake = job.fake;
-    std::unique_lock lock(mutex);
-    jobs.emplace(fake, std::move(job));
+bool Cooking::Manager::DeRegisterBatch(const RE::FormID fake, RE::TESObjectREFR* chest) const {
+    chest->RemoveItem(config.batch, 1, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
+    if (storage->DeRegister(fake)) return true;
+    if (storage->GetChest(fake) == chest->GetFormID())
+        chest->AddObjectToContainer(config.batch, nullptr, 1, nullptr);
+    return false;
 }
 
-void Cooking::Manager::Discard(Job job) const {
-    const auto chest = job.chest.get();
+void Cooking::Manager::Discard(const RE::FormID fake) const {
+    const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(fake));
     if (!chest) return;
+    if (!RemoveIngredientContainer(chest, true)) {
+        logger::error("Unused cooking ingredients could not be deregistered.");
+        return;
+    }
     for (const auto& [item, entry] : chest->GetInventory())
         if (entry.first > 0 && item != config.batch)
             chest->RemoveItem(item, entry.first, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
-    const auto pot = RE::TESForm::LookupByID<RE::TESObjectREFR>(job.pot);
-    if (storage->DeRegister(job.fake)) {
-        if (pot) pot->RemoveItem(config.batch, 1, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
-    } else
-        logger::error("Unused cooking batch {:08X} could not be deregistered.", job.fake);
-}
-
-void Cooking::Manager::AddIngredient(Job& job, RE::TESBoundObject* item, const std::int32_t count) {
-    if (count <= 0) return;
-    const auto found = std::ranges::find(job.ingredients, item, &Ingredient::item);
-    if (found == job.ingredients.end())
-        job.ingredients.push_back({.item = item, .count = count});
-    else
-        found->count += count;
+    if (!DeRegisterBatch(fake, chest))
+        logger::error("Unused cooking batch {:08X} could not be deregistered.", fake);
 }
 
 void Cooking::Manager::QueueSettlement(RE::FormID fake, bool cancelled) {
+    const auto item = RE::TESForm::LookupByID<RE::TESBoundObject>(fake);
+    if (!item || !IsBatchItem(item)) return;
     {
         std::unique_lock lock(mutex);
-        if (!jobs.contains(fake) || !settling.insert(fake).second) return;
+        if (!settling.insert(fake).second) return;
     }
     SKSE::GetTaskInterface()->AddTask([fake, cancelled] { Manager::GetSingleton()->Settle(fake, cancelled); });
 }
 
 void Cooking::Manager::Settle(RE::FormID fake, bool cancelled) {
-    Job job;
     {
         std::shared_lock lock(mutex);
-        if (!jobs.contains(fake)) return;
-        job = jobs.at(fake);
+        if (!settling.contains(fake)) return;
     }
-    const auto chest = job.chest.get();
+    const auto chestID = storage->GetChest(fake);
+    const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(chestID);
     if (!chest) {
         logger::error("Cooking storage {:08X} is unavailable.", fake);
+        std::unique_lock lock(mutex);
+        settling.erase(fake);
         return;
     }
     const auto player = RE::PlayerCharacter::GetSingleton();
@@ -120,98 +163,50 @@ void Cooking::Manager::Settle(RE::FormID fake, bool cancelled) {
         const auto item = RE::TESForm::LookupByID<RE::TESBoundObject>(fake);
         cancelled = item && CountItems(player, item) > 0;
     }
-    auto destination = cancelled
-                           ? player
-                           : RE::TESForm::LookupByID<RE::TESObjectREFR>(job.pot);
-    if (!destination) destination = player;
-    const auto ready_count = cancelled ? 0 : CountItems(chest.get(), config.ready);
+    const auto ready_count = cancelled ? 0 : CountItems(chest, config.ready);
     if (!cancelled && ready_count <= 0) {
         std::unique_lock lock(mutex);
         settling.erase(fake);
         return;
     }
+    const auto ingredients = FindIngredients(chest);
+    // Once unpacked, the ingredients in this chest must survive a repeated cleanup.
     for (const auto& [item, entry] : chest->GetInventory()) {
-        if (entry.first > 0 && item != config.batch && (cancelled || item == config.timer || item == config.ready))
+        if (entry.first > 0 && item != config.batch && !IsIngredientContainer(item) &&
+            ((cancelled && ingredients) || item == config.timer || item == config.ready))
             chest->RemoveItem(item, entry.first, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
     }
-    if (!storage->DeRegister(fake)) {
+    if (!RemoveIngredientContainer(chest, !cancelled) || !DeRegisterBatch(fake, chest)) {
         if (ready_count > 0) chest->AddObjectToContainer(config.ready, nullptr, ready_count, nullptr);
-        logger::error("Cooking batch {:08X} could not be deregistered; its job is retained.", fake);
+        logger::error("Cooking batch {:08X} could not be deregistered.", fake);
         std::unique_lock lock(mutex);
         settling.erase(fake);
         return;
     }
-    destination->RemoveItem(config.batch, 1, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
-    if (cancelled)
-        for (const auto& ingredient : job.ingredients)
-            player->AddObjectToContainer(ingredient.item, nullptr, ingredient.count, nullptr);
     {
         std::unique_lock lock(mutex);
-        jobs.erase(fake);
         settling.erase(fake);
     }
-    if (!storage->Refresh(job.pot)) logger::warn("Cooking station {:08X} could not be refreshed.", job.pot);
 }
 
 RE::BSEventNotifyControl Cooking::Manager::ProcessEvent(const RE::TESContainerChangedEvent* event,
                                                      RE::BSTEventSource<RE::TESContainerChangedEvent>*) {
     if (!event) return RE::BSEventNotifyControl::kContinue;
     if (event->baseObj == config.ready->GetFormID() && event->newContainer) {
-        std::vector<RE::FormID> finished;
-        {
-            std::shared_lock lock(mutex);
-            for (const auto& [fake, job] : jobs) {
-                const auto chest = job.chest.get();
-                if (chest && chest->GetFormID() == event->newContainer) finished.push_back(fake);
-            }
-        }
-        for (const auto fake : finished) QueueSettlement(fake, false);
+        QueueSettlement(storage->GetLinkedForm(event->newContainer), false);
     } else if (event->newContainer == RE::PlayerCharacter::GetSingleton()->GetFormID()) {
         QueueSettlement(event->baseObj, true);
     }
     return RE::BSEventNotifyControl::kContinue;
 }
 
-RE::TESBoundObject* Cooking::Manager::FindCurrentBatch(const Job& job) const {
-    const auto chest = job.chest.get();
-    if (!chest) return nullptr;
-    const auto pot = RE::TESForm::LookupByID<RE::TESObjectREFR>(job.pot);
-    for (const auto owner : {pot, static_cast<RE::TESObjectREFR*>(RE::PlayerCharacter::GetSingleton())}) {
-        if (!owner) continue;
-        for (const auto& [item, count] : owner->GetInventoryCounts())
-            if (count > 0 && storage->GetChest(item->GetFormID()) == chest->GetFormID()) return item;
-    }
-    return nullptr;
-}
-
 void Cooking::Manager::OnGameLoaded() {
-    std::vector<RE::FormID> completed, cancelled;
-    const auto player = RE::PlayerCharacter::GetSingleton();
-    std::unique_lock lock(mutex);
-    auto savedJobs = std::exchange(jobs, {});
-    for (auto& [savedFake, job] : savedJobs) {
-        const auto item = FindCurrentBatch(job);
-        if (!item) {
-            logger::error("Saved cooking batch {:08X} could not be found in its pot or player inventory.",
-                          savedFake);
-            jobs.emplace(savedFake, std::move(job));
-            continue;
-        }
-        job.fake = item->GetFormID();
-        UpdateModel(job);
-        if (CountItems(player, item) > 0)
-            cancelled.push_back(job.fake);
-        else if (CountItems(job.chest.get().get(), config.ready) > 0)
-            completed.push_back(job.fake);
-        jobs.emplace(job.fake, std::move(job));
-    }
-    lock.unlock();
-    for (const auto fake : cancelled) QueueSettlement(fake, true);
-    for (const auto fake : completed) QueueSettlement(fake, false);
+    std::vector<RE::FormID> chests(storage->GetChests(config.batch->GetFormID(), {}));
+    storage->GetChests(config.batch->GetFormID(), chests);
+    for (const auto chestID : chests) UpdateModel(storage->GetLinkedForm(chestID));
 }
 
 void Cooking::Manager::Reset() {
     std::unique_lock lock(mutex);
-    jobs.clear();
     settling.clear();
 }

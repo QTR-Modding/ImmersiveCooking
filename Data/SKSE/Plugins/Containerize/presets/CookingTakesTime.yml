@@ -4,6 +4,10 @@ containers:
   initial_items:
   - FormEditorID: 0x801~CookingTakesTime.esp
     count: 1
+  - FormEditorID: 0x804~CookingTakesTime.esp
+    count: 1
+- FormEditorID: 0x804~CookingTakesTime.esp
+  token_mode: true
 - FormEditorID: CookingTakesTimePots
   skyprompt:
     attach: true

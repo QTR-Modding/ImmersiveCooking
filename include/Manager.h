@@ -7,20 +7,9 @@
 #include <REX/REX/Singleton.h>
 
 namespace Cooking {
-    struct Ingredient {
-        RE::TESBoundObject* item{};
-        std::int32_t count{};
-    };
-
-    struct Job {
-        RE::FormID fake{};
-        RE::FormID pot{};
-        RE::ObjectRefHandle chest;
-        std::vector<Ingredient> ingredients;
-    };
-
     struct CraftContext {
-        Job job;
+        RE::FormID fake{};
+        RE::ObjectRefHandle ingredientsChest;
         RE::TESBoundObject* output{};
         bool received{};
     };
@@ -33,18 +22,19 @@ namespace Cooking {
 
     std::size_t CountBatches(const RE::TESObjectREFR* station);
     bool IsFull(RE::TESObjectREFR* station);
+    bool IsBatchItem(const RE::TESBoundObject* item);
+    bool IsIngredientContainer(const RE::TESBoundObject* item);
+    RE::TESBoundObject* FindIngredients(RE::TESObjectREFR* chest);
+    bool RemoveIngredientContainer(RE::TESObjectREFR* chest, bool consume);
 
     class Manager : public REX::Singleton<Manager>,
     public RE::BSTEventSink<RE::TESContainerChangedEvent> {
     public:
         bool Initialize();
         void OnGameLoaded();
-        std::optional<Job> Prepare(const RE::TESObjectREFR* station) const;
-        void Commit(Job job);
-        void Discard(Job job) const;
-        void AddIngredient(Job& job, RE::TESBoundObject* item, std::int32_t count);
-        void Save(SKSE::SerializationInterface* serialization);
-        void Load(SKSE::SerializationInterface* serialization);
+        std::optional<CraftContext> Prepare(const RE::TESObjectREFR* station) const;
+        void UpdateModel(RE::FormID fake) const;
+        void Discard(RE::FormID fake) const;
         void Reset();
         RE::BSEventNotifyControl ProcessEvent(const RE::TESContainerChangedEvent* event,
                                               RE::BSTEventSource<RE::TESContainerChangedEvent>*) override;
@@ -52,13 +42,11 @@ namespace Cooking {
         std::wstring BuildLore(RE::FormID fake) const;
 
     private:
-        RE::TESBoundObject* FindCurrentBatch(const Job& job) const;
-        static void UpdateModel(const Job& job);
+        bool DeRegisterBatch(RE::FormID fake, RE::TESObjectREFR* chest) const;
         void Settle(RE::FormID fake, bool cancelled);
         void QueueSettlement(RE::FormID fake, bool cancelled);
         const ContainerizeAPI::Interface* storage{};
         const AoT_API::Interface* aot{};
-        std::map<RE::FormID, Job> jobs;
         std::unordered_set<RE::FormID> settling;
         mutable std::shared_mutex mutex;
     };

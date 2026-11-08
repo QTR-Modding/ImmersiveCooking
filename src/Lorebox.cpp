@@ -18,13 +18,8 @@ std::wstring Cooking::FormatTime(const float hours) {
 }
 
 std::wstring Cooking::Manager::BuildLore(const RE::FormID fake) const {
-    RE::NiPointer<RE::TESObjectREFR> chest;
-    {
-        std::shared_lock lock(mutex);
-        const auto job = jobs.find(fake);
-        if (job == jobs.end()) return {};
-        chest = job->second.chest.get();
-    }
+    if (!storage) return {};
+    const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(fake));
     if (!chest) return {};
 
     std::wstring timing;
@@ -43,7 +38,8 @@ std::wstring Cooking::Manager::BuildLore(const RE::FormID fake) const {
     }
     std::wstring text;
     for (const auto& [item, count] : chest->GetInventoryCounts()) {
-        if (count <= 0 || item == config.batch || item == config.timer || item == config.ready) continue;
+        if (count <= 0 || item == config.batch || item == config.timer || item == config.ready ||
+            IsIngredientContainer(item)) continue;
         if (!text.empty()) text += std::format(L"<br><font color=\"{}\">-</font><br>", separatorColor);
         const auto name = SKSE::stl::utf8_to_utf16(item->GetName()).value_or(L"");
         text += std::format(L"<font color=\"{}\">{}x {}{}</font>", rowColor, count, name, timing);

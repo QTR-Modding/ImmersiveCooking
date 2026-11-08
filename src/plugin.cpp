@@ -1,6 +1,5 @@
 #include "Hooks.h"
 #include "Manager.h"
-#include "Serialization.h"
 #include "CLibUtilsQTR/Logging.hpp"
 
 
@@ -16,8 +15,11 @@ namespace {
             if (!Cooking::Manager::GetSingleton()->Initialize()) return;
             configured = Cooking::Hooks::Install();
             if (configured) RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink(Cooking::Manager::GetSingleton());
+        } else if (message->type == SKSE::MessagingInterface::kPreLoadGame) {
+            Cooking::Manager::GetSingleton()->Reset();
         } else if (message->type == SKSE::MessagingInterface::kPostLoadGame ||
                    message->type == SKSE::MessagingInterface::kNewGame) {
+            if (message->type == SKSE::MessagingInterface::kNewGame) Cooking::Manager::GetSingleton()->Reset();
             if (configured) Cooking::Manager::GetSingleton()->OnGameLoaded();
         }
     }
@@ -27,6 +29,5 @@ namespace {
 SKSEPluginLoad(const SKSE::LoadInterface* skse) {
     SKSE::Init(skse);
     clib_utilsQTR::SetupLog();
-    Cooking::Serialization::Install();
     return SKSE::GetMessagingInterface()->RegisterListener(OnMessage);
 }

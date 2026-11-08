@@ -27,7 +27,7 @@ namespace {
 
 
 SKSEPluginLoad(const SKSE::LoadInterface* skse) {
-    SKSE::Init(skse);
+    SKSE::Init(skse, false);
     clib_utilsQTR::SetupLog();
     return SKSE::GetMessagingInterface()->RegisterListener(OnMessage);
 }

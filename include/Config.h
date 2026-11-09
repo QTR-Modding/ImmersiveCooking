@@ -12,6 +12,7 @@ namespace Cooking {
         RE::TESBoundObject* pause{};
         RE::TESObjectMISC* ingredients{};
         RE::BGSKeyword* loreKeyword{};
+        std::string promptTheme;
         std::unordered_set<RE::TESBoundObject*> foods;
         std::unordered_map<RE::TESBoundObject*, std::uint32_t> stationLimits;
         std::unordered_map<RE::BGSKeyword*, std::uint32_t> keywordLimits;

@@ -27,6 +27,11 @@ bool Cooking::Config::Load() {
             return false;
         }
     }
+    CSimpleIniA::TNamesDepend themes;
+    if (ini.GetAllValues("SkyPrompt", "Theme", themes)) {
+        themes.sort(CSimpleIniA::Entry::LoadOrder());
+        promptTheme = themes.back().pItem;
+    }
     constexpr RE::FormID batchID = 0x800;
     constexpr RE::FormID timerID = 0x801;
     constexpr RE::FormID readyID = 0x802;

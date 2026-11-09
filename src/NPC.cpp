@@ -48,22 +48,15 @@ void Cooking::NPC::CollectFood(RE::Actor* actor, RE::TESObjectREFR* chest, RE::T
 
 void Cooking::NPC::ReportTheft(RE::TESObjectREFR* from, RE::TESBoundObject* item, std::int32_t count,
                                 RE::TESForm* owner) {
-    const auto storage = Manager::GetSingleton()->Storage();
-    const auto station = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetLinkedForm(from->GetFormID()));
-    if (!station) {
-        return;
-    }
-    const auto furniture = station->GetBaseObject()->As<RE::TESFurniture>();
-    if (!furniture || !config.GetStationLimit(furniture)) {
-        return;
-    }
-    if (!owner) {
-        const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(item->GetFormID()));
-        if (!chest) {
+    auto target = from;
+    if (from != returningIngredients) {
+        const auto storage = Manager::GetSingleton()->Storage();
+        target = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetLinkedForm(from->GetFormID()));
+        if (!target) {
             return;
         }
-        owner = chest->GetOwner();
-        if (!owner) {
+        const auto furniture = target->GetBaseObject()->As<RE::TESFurniture>();
+        if (!furniture || !config.GetStationLimit(furniture)) {
             return;
         }
     }
@@ -71,11 +64,10 @@ void Cooking::NPC::ReportTheft(RE::TESObjectREFR* from, RE::TESBoundObject* item
     if (RE::PlayerCharacter::GetSingleton()->IsAllowedToTakeItem(owner, value)) {
         return;
     }
-    const auto handle = station->GetHandle();
-    SKSE::GetTaskInterface()->AddTask([handle, owner, count, total = value * count] {
+    const auto handle = target->GetHandle();
+    SKSE::GetTaskInterface()->AddTask([handle, owner, item, count, total = value * count] {
         if (const auto target = handle.get()) {
-            // Cancellation can delete the batch form before this task runs.
-            RE::PlayerCharacter::GetSingleton()->StealAlarm(target.get(), nullptr, count, total, owner, true);
+            RE::PlayerCharacter::GetSingleton()->StealAlarm(target.get(), item, count, total, owner, true);
         }
     });
 }

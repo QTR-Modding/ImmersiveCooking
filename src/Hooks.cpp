@@ -36,9 +36,12 @@ void Cooking::Hooks::AddOutputHook::thunk(RE::PlayerCharacter* player, RE::TESBo
             return;
         }
     }
-    const auto owner = extra ? extra->GetOwner() : nullptr;
+    auto owner = extra ? extra->GetOwner() : nullptr;
+    if (!owner && from && from == NPC::returningIngredients) {
+        owner = from->GetOwner();
+    }
     func(player, item, extra, count, from);
-    if (from && (owner || IsBatchItem(item))) {
+    if (from && owner && !IsBatchItem(item) && item != config.ingredients) {
         NPC::ReportTheft(from, item, count, owner);
     }
 }

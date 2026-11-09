@@ -58,9 +58,13 @@ RE::TESBoundObject* Cooking::FindIngredients(RE::TESObjectREFR* chest) {
 bool Cooking::RemoveIngredientContainer(RE::TESObjectREFR* chest, RE::TESBoundObject* item, const bool consume) {
     if (!item) return true;
     const auto storage = Manager::GetSingleton()->Storage();
+    const auto ingredients = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(item->GetFormID()));
+    if (!ingredients) {
+        return false;
+    }
+    const auto previous = NPC::returningIngredients;
+    const SKSE::stl::scope_exit cleanup{[previous] { NPC::returningIngredients = previous; }};
     if (consume) {
-        const auto ingredients = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(item->GetFormID()));
-        if (!ingredients) return false;
         for (const auto& [object, entry] : ingredients->GetInventory())
             if (entry.first > 0 && object != config.ingredients)
                 ingredients->RemoveItem(object, entry.first, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
@@ -68,6 +72,7 @@ bool Cooking::RemoveIngredientContainer(RE::TESObjectREFR* chest, RE::TESBoundOb
         const auto player = RE::PlayerCharacter::GetSingleton();
         chest->RemoveItem(item, 1, RE::ITEM_REMOVE_REASON::kRemove, nullptr, player);
         chest = player;
+        NPC::returningIngredients = ingredients;
     }
     if (!storage->DeRegister(item->GetFormID())) return false;
     chest->RemoveItem(config.ingredients, 1, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);

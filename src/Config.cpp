@@ -36,11 +36,11 @@ bool Cooking::Config::Load() {
     constexpr RE::FormID timerID = 0x801;
     constexpr RE::FormID readyID = 0x802;
     constexpr RE::FormID ingredientsID = 0x804;
-    constexpr RE::FormID pauseID = 0x806;
+    constexpr RE::FormID coolingID = 0x806;
     batch = data->LookupForm<RE::TESObjectMISC>(batchID, pluginFile);
     timer = data->LookupForm<RE::TESObjectMISC>(timerID, pluginFile);
     ready = data->LookupForm<RE::TESObjectMISC>(readyID, pluginFile);
-    pause = data->LookupForm<RE::TESObjectMISC>(pauseID, pluginFile);
+    cooling = data->LookupForm<RE::TESObjectMISC>(coolingID, pluginFile);
     loreKeyword = RE::BGSKeyword::CreateKeyword("LoreBox_CookingTakesTime");
     if (batch && loreKeyword) batch->As<RE::TESObjectMISC>()->AddKeyword(loreKeyword);
     ingredients = data->LookupForm<RE::TESObjectMISC>(ingredientsID, pluginFile);
@@ -77,7 +77,7 @@ bool Cooking::Config::Load() {
             keywords->AddKeyword(keyword);
         }
     }
-    return batch && timer && ready && pause && ingredients && loreKeyword && !foods.empty();
+    return batch && timer && ready && cooling && ingredients && loreKeyword && !foods.empty();
 }
 
 bool Cooking::Config::LoadStations(const CSimpleIniA& ini) {

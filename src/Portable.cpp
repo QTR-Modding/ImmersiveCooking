@@ -62,11 +62,11 @@ void Cooking::Portable::UpdateHeat(RE::TESObjectREFR* pot) const {
         if (!batch) {
             continue;
         }
-        const auto paused = CountItems(batch, config.pause);
-        if (heated && paused > 0) {
-            batch->RemoveItem(config.pause, paused, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
-        } else if (!heated && paused == 0) {
-            batch->AddObjectToContainer(config.pause, nullptr, 1, nullptr);
+        const auto cooling = CountItems(batch, config.cooling);
+        if (heated && cooling > 0) {
+            batch->RemoveItem(config.cooling, cooling, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
+        } else if (!heated && cooling == 0) {
+            batch->AddObjectToContainer(config.cooling, nullptr, 1, nullptr);
         }
     }
 }

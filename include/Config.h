@@ -9,7 +9,7 @@ namespace Cooking {
         RE::TESBoundObject* batch{};
         RE::TESBoundObject* timer{};
         RE::TESBoundObject* ready{};
-        RE::TESBoundObject* pause{};
+        RE::TESBoundObject* cooling{};
         RE::TESObjectMISC* ingredients{};
         RE::BGSKeyword* loreKeyword{};
         std::string promptTheme;

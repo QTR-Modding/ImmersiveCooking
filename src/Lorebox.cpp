@@ -22,9 +22,11 @@ std::wstring Cooking::Manager::BuildLore(const RE::FormID fake) const {
     if (!chest) return {};
 
     std::wstring timing;
+    bool inactive = false;
     std::array<AoT_API::Progress, 1> progress;
     if (aot && aot->GetProgress(chest->GetFormID(), config.timer->GetFormID(), progress)) {
         const auto& p = progress.front();
+        inactive = p.slope <= 0.f;
         if (std::isfinite(p.totalDuration)) {
             const auto now = RE::Calendar::GetSingleton()->GetHoursPassed();
             const auto elapsed = p.elapsed + (now - p.startTime) * p.slope;
@@ -37,15 +39,15 @@ std::wstring Cooking::Manager::BuildLore(const RE::FormID fake) const {
     }
     std::wstring text;
     for (const auto& [item, count] : chest->GetInventoryCounts()) {
-        if (count <= 0 || item == config.batch || item == config.timer || item == config.ready || item == config.pause ||
+        if (count <= 0 || item == config.batch || item == config.timer || item == config.ready || item == config.cooling ||
             IsIngredientContainer(item))
             continue;
         if (!text.empty()) text += std::format(L"<br><font color=\"{}\">-</font><br>", separatorColor);
         const auto name = SKSE::stl::utf8_to_utf16(item->GetName()).value_or(L"");
-        text += std::format(L"<font color=\"{}\">{}x {}{}</font>", rowColor, count, name, timing);
+        text += std::format(L"<font color=\"{}\">{}x {}{}</font>", inactive ? separatorColor : rowColor, count, name, timing);
     }
     if (text.empty()) return {};
-    return std::format(L"<b><font color=\"{}\">Cooking Takes Time</font></b><br>{}", titleColor, text);
+    return std::format(L"<b><font color=\"{}\">Cooking Takes Time</font></b><br>{}", inactive ? separatorColor : titleColor, text);
 }
 
 extern "C" __declspec(dllexport) const wchar_t* OnDynamicTranslationRequest(const std::string_view key) {

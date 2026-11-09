@@ -103,7 +103,7 @@ std::optional<Cooking::CraftContext> Cooking::Manager::Prepare(const RE::TESObje
     }
     if (station->GetBaseObject()->Is(RE::FormType::Misc) &&
         !Portable::GetSingleton()->HasHeat(station)) {
-        chest->AddObjectToContainer(config.pause, nullptr, 1, nullptr);
+        chest->AddObjectToContainer(config.cooling, nullptr, 1, nullptr);
     }
     if (owner) {
         chest->SetOwner(owner);
@@ -128,7 +128,7 @@ void Cooking::Manager::UpdateModel(const RE::FormID chestID) const {
         return;
     }
     for (const auto& [item, count] : chest->GetInventoryCounts()) {
-        if (count <= 0 || item == config.batch || item == config.timer || item == config.ready || item == config.pause ||
+        if (count <= 0 || item == config.batch || item == config.timer || item == config.ready || item == config.cooling ||
             IsIngredientContainer(item))
             continue;
         if (const auto model = item->As<RE::TESModelTextureSwap>()) {
@@ -196,7 +196,7 @@ void Cooking::Manager::Settle(RE::FormID fake, bool cancelled) {
         return;
     }
     for (const auto& [item, entry] : batch_chest->GetInventory()) {
-        if (entry.first > 0 && item != config.batch && (cancelled || item == config.timer || item == config.pause)) {
+        if (entry.first > 0 && item != config.batch && (cancelled || item == config.timer || item == config.cooling)) {
             batch_chest->RemoveItem(item, entry.first, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
         }
     }

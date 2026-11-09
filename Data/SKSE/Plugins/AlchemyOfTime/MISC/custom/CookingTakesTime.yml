@@ -7,7 +7,7 @@ ownerLists:
   finalFormEditorID: 0x802~CookingTakesTime.esp
   timeModulators:
   - FormEditorID: 0x806~CookingTakesTime.esp
-    magnitude: 0
+    magnitude: -0.5
   - FormEditorID: 12.000005
   - FormEditorID: 5.9999986
   - FormEditorID: 4

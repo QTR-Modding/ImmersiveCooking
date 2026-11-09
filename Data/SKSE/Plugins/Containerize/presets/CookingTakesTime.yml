@@ -26,9 +26,7 @@ containers:
   initial_items:
   - FormEditorID: 0x803~CookingTakesTime.esp
     count: 1
-- FormEditorID:
-  - 0x318FA~Skyrim.esm
-  - 0x318FB~Skyrim.esm
+- FormEditorID: CookingTakesTimeCookware
   skyprompt:
     attach: true
     labels:

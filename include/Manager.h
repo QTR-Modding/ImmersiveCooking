@@ -18,7 +18,6 @@ namespace Cooking {
     constexpr auto separatorColor = L"#9AA0A6";
     std::wstring FormatTime(float hours);
     std::int32_t CountItems(RE::TESObjectREFR* owner, RE::TESBoundObject* item);
-    RE::ExtraDataList* CreateOwnership(RE::TESForm* owner);
 
     std::size_t CountBatches(const RE::TESObjectREFR* station);
     bool IsFull(RE::TESObjectREFR* station);

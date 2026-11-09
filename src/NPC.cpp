@@ -33,17 +33,6 @@ RE::BGSConstructibleObject* Cooking::NPC::SelectRecipe(RE::Actor* actor, RE::TES
     return nullptr;
 }
 
-void Cooking::NPC::AddOwnedItem(RE::TESObjectREFR* inventory, RE::TESBoundObject* item,
-                               std::int32_t count, RE::TESNPC* owner) {
-    while (count > 0) {
-        const auto stackCount = std::min<std::int32_t>(count, std::numeric_limits<std::int16_t>::max());
-        const auto instance = CreateOwnership(owner);
-        instance->SetCount(static_cast<std::uint16_t>(stackCount));
-        inventory->AddObjectToContainer(item, instance, stackCount, nullptr);
-        count -= stackCount;
-    }
-}
-
 void Cooking::NPC::CollectFood(RE::Actor* actor, RE::TESObjectREFR* chest, RE::TESNPC* owner) {
     for (const auto& [item, entry] : chest->GetInventory()) {
         if (entry.first <= 0 || IsBatchItem(item) || !entry.second->extraLists) {
@@ -67,6 +56,16 @@ void Cooking::NPC::ReportTheft(RE::TESObjectREFR* from, RE::TESBoundObject* item
     const auto furniture = station->GetBaseObject()->As<RE::TESFurniture>();
     if (!furniture || !config.GetStationLimit(furniture)) {
         return;
+    }
+    if (!owner) {
+        const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(item->GetFormID()));
+        if (!chest) {
+            return;
+        }
+        owner = chest->GetOwner();
+        if (!owner) {
+            return;
+        }
     }
     const auto value = item->GetGoldValue();
     if (RE::PlayerCharacter::GetSingleton()->IsAllowedToTakeItem(owner, value)) {
@@ -127,10 +126,10 @@ void Cooking::NPC::UpdateNPC(RE::Actor* actor, RE::TESObjectREFR* station) {
     const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(batch->fake));
     const auto ingredients = batch->ingredientsChest.get();
     for (const auto entry : std::span(recipe->requiredItems.containerObjects, recipe->requiredItems.numContainerObjects)) {
-        AddOwnedItem(ingredients.get(), entry->obj, std::abs(entry->count), owner);
+        ingredients->AddObjectToContainer(entry->obj, nullptr, std::abs(entry->count), nullptr);
     }
     batch->output = recipe->createdItem->As<RE::TESBoundObject>();
-    AddOwnedItem(chest, batch->output, recipe->data.numConstructed, owner);
+    chest->AddObjectToContainer(batch->output, nullptr, recipe->data.numConstructed, nullptr);
     if (CountItems(chest, batch->output) != recipe->data.numConstructed) {
         manager->Discard(batch->fake);
         logger::error("NPC cooking storage rejected recipe {:08X}.", recipe->GetFormID());

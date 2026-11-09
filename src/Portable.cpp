@@ -32,9 +32,40 @@ bool Cooking::Portable::CanCook(RE::TESObjectREFR* pot) const {
         ui->IsModalMenuOpen() || ui->IsMenuOpen(RE::DialogueMenu::MENU_NAME)) {
         return false;
     }
+    return HasHeat(pot);
+}
+
+bool Cooking::Portable::HasHeat(const RE::TESObjectREFR* pot) const {
     std::array<AoT_API::Progress, 1> progress;
     return aot->GetProgress(pot->GetFormID(), pot->GetBaseObject()->GetFormID(), progress) &&
            progress.front().triggerID != 0;
+}
+
+void Cooking::Portable::UpdateHeat(RE::TESObjectREFR* pot) const {
+    if (!pot->GetBaseObject()->Is(RE::FormType::Misc) || !config.GetStationLimit(pot->GetBaseObject())) {
+        return;
+    }
+    const auto storage = Manager::GetSingleton()->Storage();
+    const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(pot->GetFormID()));
+    if (!chest) {
+        return;
+    }
+    const auto heated = HasHeat(pot);
+    for (const auto& [item, count] : chest->GetInventoryCounts()) {
+        if (count <= 0 || !IsBatchItem(item)) {
+            continue;
+        }
+        const auto batch = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(item->GetFormID()));
+        if (!batch) {
+            continue;
+        }
+        const auto paused = CountItems(batch, config.pause);
+        if (heated && paused > 0) {
+            batch->RemoveItem(config.pause, paused, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
+        } else if (!heated && paused == 0) {
+            batch->AddObjectToContainer(config.pause, nullptr, 1, nullptr);
+        }
+    }
 }
 
 void Cooking::Portable::Hide() {
@@ -124,6 +155,9 @@ RE::BSEventNotifyControl Cooking::Portable::ProcessEvent(const SKSE::CrosshairRe
 RE::BSEventNotifyControl Cooking::Portable::ProcessEvent(const SKSE::ModCallbackEvent* event,
                                                         RE::BSTEventSource<SKSE::ModCallbackEvent>*) {
     if (event && event->eventName == AoT_API::kReferenceUpdated) {
+        if (const auto pot = event->sender ? event->sender->As<RE::TESObjectREFR>() : nullptr) {
+            UpdateHeat(pot);
+        }
         const auto target = RE::CrosshairPickData::GetSingleton()->GetActiveTarget().get();
         if (target && event->sender == target.get()) {
             UpdatePrompt(target.get());

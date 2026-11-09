@@ -3,26 +3,18 @@ ownerLists:
   stages:
   - no: 0
     name: ""
-    duration: .inf
+    duration: 1
   finalFormEditorID: 0x802~CookingTakesTime.esp
-  transformers:
-  - FormEditorID: 0.0833333
-    finalFormEditorID: 0x802~CookingTakesTime.esp
-  - FormEditorID: 0.1666667
-    finalFormEditorID: 0x802~CookingTakesTime.esp
-  - FormEditorID: 0.25
-    finalFormEditorID: 0x802~CookingTakesTime.esp
-  - FormEditorID: 0.3333333
-    finalFormEditorID: 0x802~CookingTakesTime.esp
-  - FormEditorID: 0.5
-    finalFormEditorID: 0x802~CookingTakesTime.esp
-  - FormEditorID: 0.75
-    finalFormEditorID: 0x802~CookingTakesTime.esp
-  - FormEditorID: 1
-    finalFormEditorID: 0x802~CookingTakesTime.esp
-  - FormEditorID: 1.5
-    finalFormEditorID: 0x802~CookingTakesTime.esp
+  timeModulators:
+  - FormEditorID: 0x806~CookingTakesTime.esp
+    magnitude: 0
+  - FormEditorID: 12.000005
+  - FormEditorID: 5.9999986
+  - FormEditorID: 4
+  - FormEditorID: 3.0000002
   - FormEditorID: 2
-    finalFormEditorID: 0x802~CookingTakesTime.esp
-  - FormEditorID: 3
-    finalFormEditorID: 0x802~CookingTakesTime.esp
+  - FormEditorID: 1.3333334
+  - FormEditorID: 1
+  - FormEditorID: 0.6666667
+  - FormEditorID: 0.5
+  - FormEditorID: 0.33333334

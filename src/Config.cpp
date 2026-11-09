@@ -31,9 +31,11 @@ bool Cooking::Config::Load() {
     constexpr RE::FormID timerID = 0x801;
     constexpr RE::FormID readyID = 0x802;
     constexpr RE::FormID ingredientsID = 0x804;
+    constexpr RE::FormID pauseID = 0x806;
     batch = data->LookupForm<RE::TESObjectMISC>(batchID, pluginFile);
     timer = data->LookupForm<RE::TESObjectMISC>(timerID, pluginFile);
     ready = data->LookupForm<RE::TESObjectMISC>(readyID, pluginFile);
+    pause = data->LookupForm<RE::TESObjectMISC>(pauseID, pluginFile);
     loreKeyword = RE::BGSKeyword::CreateKeyword("LoreBox_CookingTakesTime");
     if (batch && loreKeyword) batch->As<RE::TESObjectMISC>()->AddKeyword(loreKeyword);
     ingredients = data->LookupForm<RE::TESObjectMISC>(ingredientsID, pluginFile);
@@ -54,7 +56,7 @@ bool Cooking::Config::Load() {
             logger::error("Cooking time for '{}' must be a positive finite number.", entry->first.pItem);
             return false;
         }
-        auto editorID = std::format("AoT_NKW_{}", hours);
+        auto editorID = std::format("AoT_NKW_{}", 1.f / hours);
         std::ranges::replace(editorID, '.', '_');
         clib_util::string::replace_all(editorID, "-", "minus_");
         clib_util::string::replace_all(editorID, "+", "plus_");
@@ -70,7 +72,7 @@ bool Cooking::Config::Load() {
             keywords->AddKeyword(keyword);
         }
     }
-    return batch && timer && ready && ingredients && loreKeyword && !foods.empty();
+    return batch && timer && ready && pause && ingredients && loreKeyword && !foods.empty();
 }
 
 bool Cooking::Config::LoadStations(const CSimpleIniA& ini) {

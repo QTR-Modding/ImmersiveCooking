@@ -9,6 +9,7 @@ namespace Cooking {
         RE::TESBoundObject* batch{};
         RE::TESBoundObject* timer{};
         RE::TESBoundObject* ready{};
+        RE::TESBoundObject* pause{};
         RE::TESObjectMISC* ingredients{};
         RE::BGSKeyword* loreKeyword{};
         std::unordered_set<RE::TESBoundObject*> foods;

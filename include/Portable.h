@@ -12,6 +12,7 @@ namespace Cooking {
     public:
         void Initialize();
         void Reset();
+        bool HasHeat(const RE::TESObjectREFR* pot) const;
         RE::TESObjectREFRPtr GetStation(RE::TESObjectREFR* furniture) const;
         void ProcessEvent(SkyPromptAPI::PromptEvent event) const override;
         std::span<const SkyPromptAPI::Prompt> GetPrompts() const override;
@@ -24,6 +25,7 @@ namespace Cooking {
 
     private:
         bool CanCook(RE::TESObjectREFR* pot) const;
+        void UpdateHeat(RE::TESObjectREFR* pot) const;
         void UpdatePrompt(RE::TESObjectREFR* pot);
         void Hide();
         void Open(RE::TESObjectREFR* pot);

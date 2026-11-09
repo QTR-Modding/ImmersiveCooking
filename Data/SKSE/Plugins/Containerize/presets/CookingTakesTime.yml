@@ -26,3 +26,14 @@ containers:
   initial_items:
   - FormEditorID: 0x803~CookingTakesTime.esp
     count: 1
+- FormEditorID:
+  - 0x318FA~Skyrim.esm
+  - 0x318FB~Skyrim.esm
+  skyprompt:
+    attach: true
+    labels:
+      open: $CookingTakesTimeCheckFood
+      rename: ''
+  initial_items:
+  - FormEditorID: 0x803~CookingTakesTime.esp
+    count: 1

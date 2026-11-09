@@ -30,7 +30,7 @@ std::size_t Cooking::CountBatches(const RE::TESObjectREFR* station) {
 }
 
 bool Cooking::IsFull(RE::TESObjectREFR* station) {
-    const auto limit = config.GetStationLimit(station->GetBaseObject()->As<RE::TESFurniture>());
+    const auto limit = config.GetStationLimit(station->GetBaseObject());
     return limit && CountBatches(station) >= limit;
 }
 

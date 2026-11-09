@@ -12,11 +12,11 @@ namespace Cooking {
         RE::TESObjectMISC* ingredients{};
         RE::BGSKeyword* loreKeyword{};
         std::unordered_set<RE::TESBoundObject*> foods;
-        std::unordered_map<RE::TESFurniture*, std::uint32_t> stationLimits;
+        std::unordered_map<RE::TESBoundObject*, std::uint32_t> stationLimits;
         std::unordered_map<RE::BGSKeyword*, std::uint32_t> keywordLimits;
         bool Load();
         bool LoadStations(const CSimpleIniA& ini);
-        std::uint32_t GetStationLimit(RE::TESFurniture* furniture) const;
+        std::uint32_t GetStationLimit(RE::TESBoundObject* station) const;
     };
 
     inline Config config;

@@ -85,8 +85,8 @@ bool Cooking::Config::LoadStations(const CSimpleIniA& ini) {
         }
         const auto assign = [&](RE::TESForm* form) {
             if (form) {
-                if (const auto furniture = form->As<RE::TESFurniture>()) {
-                    stationLimits[furniture] = limit;
+                if (form->Is(RE::FormType::Furniture, RE::FormType::Misc)) {
+                    stationLimits[form->As<RE::TESBoundObject>()] = limit;
                     return true;
                 }
                 if (const auto keyword = form->As<RE::BGSKeyword>()) {
@@ -94,7 +94,7 @@ bool Cooking::Config::LoadStations(const CSimpleIniA& ini) {
                     return true;
                 }
             }
-            logger::error("Station '{}' must resolve to furniture or a keyword.", name);
+            logger::error("Station '{}' must resolve to furniture, cookware or a keyword.", name);
             return false;
         };
         if (const auto group = PresetHelpers::formGroups.find(name); group != PresetHelpers::formGroups.end()) {
@@ -110,9 +110,16 @@ bool Cooking::Config::LoadStations(const CSimpleIniA& ini) {
     return true;
 }
 
-std::uint32_t Cooking::Config::GetStationLimit(RE::TESFurniture* furniture) const {
-    if (const auto found = stationLimits.find(furniture); found != stationLimits.end()) return found->second;
-    for (const auto keyword : furniture->GetKeywords())
-        if (const auto found = keywordLimits.find(keyword); found != keywordLimits.end()) return found->second;
+std::uint32_t Cooking::Config::GetStationLimit(RE::TESBoundObject* station) const {
+    if (const auto found = stationLimits.find(station); found != stationLimits.end()) {
+        return found->second;
+    }
+    if (const auto keywords = station->As<RE::BGSKeywordForm>()) {
+        for (const auto keyword : keywords->GetKeywords()) {
+            if (const auto found = keywordLimits.find(keyword); found != keywordLimits.end()) {
+                return found->second;
+            }
+        }
+    }
     return 0;
 }

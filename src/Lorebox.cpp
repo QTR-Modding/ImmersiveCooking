@@ -54,9 +54,8 @@ extern "C" __declspec(dllexport) const wchar_t* OnDynamicTranslationRequest(cons
     if (!Cooking::Manager::GetSingleton()->Storage()) return text.c_str();
     if (key == "CookingTakesTimeSlots") {
         if (const auto station = RE::CrosshairPickData::GetSingleton()->GetActiveTarget().get()) {
-            if (const auto furniture = station->GetBaseObject()->As<RE::TESFurniture>()) {
-                if (const auto limit = Cooking::config.GetStationLimit(furniture))
-                    text = std::format(L"{}/{}", Cooking::CountBatches(station.get()), limit);
+            if (const auto limit = Cooking::config.GetStationLimit(station->GetBaseObject())) {
+                text = std::format(L"{}/{}", Cooking::CountBatches(station.get()), limit);
             }
         }
         return text.c_str();

@@ -1,0 +1,7 @@
+formsLists:
+- forms:
+  - 0x318FA~Skyrim.esm
+  - 0x318FB~Skyrim.esm
+  timeModulators:
+  - FormEditorID: qAoTFireMain
+    magnitude: 1

@@ -1,6 +1,7 @@
 #include "Hooks.h"
 #include "Manager.h"
 #include "NPC.h"
+#include "Portable.h"
 
 void Cooking::Hooks::FullMessage() { RE::SendHUDMessage::ShowHUDMessage("This cooking station is full."); }
 
@@ -62,9 +63,10 @@ RE::ObjectRefHandle* Cooking::Hooks::RemoveIngredientHook::thunk(RE::PlayerChara
 
 bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* recipe) {
     auto manager = Manager::GetSingleton();
-    const auto station = RE::PlayerCharacter::GetSingleton()->GetOccupiedFurniture().get();
+    const auto occupied = RE::PlayerCharacter::GetSingleton()->GetOccupiedFurniture().get();
+    const auto station = Portable::GetSingleton()->GetStation(occupied.get());
     if (!station) return func(recipe);
-    const auto limit = config.GetStationLimit(station->GetBaseObject()->As<RE::TESFurniture>());
+    const auto limit = config.GetStationLimit(station->GetBaseObject());
     if (!limit) return func(recipe);
     if (CountBatches(station.get()) >= limit) {
         FullMessage();

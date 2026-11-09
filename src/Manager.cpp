@@ -58,9 +58,13 @@ RE::TESBoundObject* Cooking::FindIngredients(RE::TESObjectREFR* chest) {
 bool Cooking::RemoveIngredientContainer(RE::TESObjectREFR* chest, RE::TESBoundObject* item, const bool consume) {
     if (!item) return true;
     const auto storage = Manager::GetSingleton()->Storage();
+    const auto ingredients = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(item->GetFormID()));
+    if (!ingredients) {
+        return false;
+    }
+    const auto previous = NPC::returningIngredients;
+    const SKSE::stl::scope_exit cleanup{[previous] { NPC::returningIngredients = previous; }};
     if (consume) {
-        const auto ingredients = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(item->GetFormID()));
-        if (!ingredients) return false;
         for (const auto& [object, entry] : ingredients->GetInventory())
             if (entry.first > 0 && object != config.ingredients)
                 ingredients->RemoveItem(object, entry.first, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
@@ -68,6 +72,7 @@ bool Cooking::RemoveIngredientContainer(RE::TESObjectREFR* chest, RE::TESBoundOb
         const auto player = RE::PlayerCharacter::GetSingleton();
         chest->RemoveItem(item, 1, RE::ITEM_REMOVE_REASON::kRemove, nullptr, player);
         chest = player;
+        NPC::returningIngredients = ingredients;
     }
     if (!storage->DeRegister(item->GetFormID())) return false;
     chest->RemoveItem(config.ingredients, 1, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
@@ -78,9 +83,8 @@ std::optional<Cooking::CraftContext> Cooking::Manager::Prepare(const RE::TESObje
     if (!storage->Initialize(station->GetFormID(), 0, nullptr)) return std::nullopt;
     const auto pot = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(station->GetFormID()));
     if (!pot) return std::nullopt;
-    const auto instance = CreateOwnership(owner);
-    pot->AddObjectToContainer(config.batch, instance, 1, nullptr);
-    const auto fake = storage->Initialize(config.batch->GetFormID(), pot->GetFormID(), instance);
+    pot->AddObjectToContainer(config.batch, nullptr, 1, nullptr);
+    const auto fake = storage->Initialize(config.batch->GetFormID(), pot->GetFormID(), nullptr);
     if (!fake) {
         pot->RemoveItem(config.batch, 1, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
         return std::nullopt;
@@ -96,16 +100,11 @@ std::optional<Cooking::CraftContext> Cooking::Manager::Prepare(const RE::TESObje
         Discard(fake);
         return std::nullopt;
     }
-    return CraftContext{.fake = fake, .ingredientsChest = ingredientsChest->CreateRefHandle()};
-}
-
-RE::ExtraDataList* Cooking::CreateOwnership(RE::TESForm* owner) {
-    if (!owner) {
-        return nullptr;
+    if (owner) {
+        chest->SetOwner(owner);
+        ingredientsChest->SetOwner(owner);
     }
-    const auto instance = RE::ExtraDataList::Create();
-    instance->SetOwner(owner);
-    return instance;
+    return CraftContext{.fake = fake, .ingredientsChest = ingredientsChest->CreateRefHandle()};
 }
 
 void Cooking::Manager::RefreshBatch(const CraftContext& batch) const {

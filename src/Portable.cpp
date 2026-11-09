@@ -1,6 +1,5 @@
 #include "Portable.h"
 #include "Manager.h"
-#include "Hooks.h"
 
 void Cooking::Portable::Initialize() {
     constexpr RE::FormID furnitureID = 0x805;
@@ -80,14 +79,6 @@ void Cooking::Portable::Open(RE::TESObjectREFR* pot) {
         return;
     }
     const auto player = RE::PlayerCharacter::GetSingleton();
-    if (player->GetOccupiedFurniture() || player->IsInCombat() || player->IsOnMount() ||
-        player->IsSwimming() || player->GetSitSleepState() != RE::SIT_SLEEP_STATE::kNormal) {
-        return;
-    }
-    if (IsFull(pot)) {
-        Hooks::FullMessage();
-        return;
-    }
     const auto furniture = player->PlaceObjectAtMe(menuFurniture, false);
     if (!furniture) {
         logger::error("Could not create the portable cooking furniture.");
@@ -95,9 +86,9 @@ void Cooking::Portable::Open(RE::TESObjectREFR* pot) {
     }
     session = {pot->GetHandle(), furniture->GetHandle()};
     Hide();
-    if (!furniture->ActivateRef(player, 0, nullptr, 1, false)) {
+    if (!furniture->ActivateRef(player, 0, nullptr, 1, false) ||
+        player->GetOccupiedFurniture() != session.furniture) {
         Finish();
-        logger::error("Could not activate the portable cooking furniture.");
     }
 }
 

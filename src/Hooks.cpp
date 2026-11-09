@@ -8,9 +8,15 @@ void Cooking::Hooks::FullMessage() { RE::SendHUDMessage::ShowHUDMessage("This co
 bool Cooking::Hooks::ActivatePotHook::thunk(RE::TESFurniture* furniture, RE::TESObjectREFR* target,
                                             RE::TESObjectREFR* actor,
                                             std::uint8_t arg, RE::TESBoundObject* object, std::int32_t count) {
-    if (actor->IsPlayerRef() && IsFull(target)) {
-        FullMessage();
-        return false;
+    if (actor->IsPlayerRef()) {
+        const auto station = Portable::GetSingleton()->GetStation(target);
+        if (!station) {
+            return false;
+        }
+        if (IsFull(station.get())) {
+            FullMessage();
+            return false;
+        }
     }
     return func(furniture, target, actor, arg, object, count);
 }

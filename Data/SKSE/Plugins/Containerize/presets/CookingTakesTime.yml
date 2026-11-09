@@ -27,6 +27,7 @@ containers:
   - FormEditorID: 0x803~CookingTakesTime.esp
     count: 1
 - FormEditorID: CookingTakesTimeCookware
+  world_storage: true
   skyprompt:
     attach: true
     labels:

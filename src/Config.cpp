@@ -67,21 +67,20 @@ bool Cooking::Config::Load() {
 }
 
 bool Cooking::Config::LoadRecipes(const CSimpleIniA& ini) {
-    for (const auto entry : GetEntries(ini, "CookingTimes")) {
+    for (const auto entry : GetEntries(ini, "CookingSpeeds")) {
         const auto group = PresetHelpers::formGroups.find(entry->first.pItem);
         if (group == PresetHelpers::formGroups.end()) {
             logger::error("Cooking form group '{}' does not exist.", entry->first.pItem);
             return false;
         }
         const std::string_view amount(entry->second);
-        float hours{};
-        const auto parsed = std::from_chars(amount.data(), amount.data() + amount.size(), hours);
-        if (parsed.ec != std::errc{} || parsed.ptr != amount.data() + amount.size() || !std::isfinite(hours) ||
-            hours <= 0) {
-            logger::error("Cooking time for '{}' must be a positive finite number.", entry->first.pItem);
+        float speed{};
+        const auto parsed = std::from_chars(amount.data(), amount.data() + amount.size(), speed);
+        if (parsed.ec != std::errc{} || parsed.ptr != amount.data() + amount.size() || !std::isfinite(speed)) {
+            logger::error("Cooking speed for '{}' must be a finite number.", entry->first.pItem);
             return false;
         }
-        auto editorID = std::format("AoT_NKW_{}", 1.f / hours);
+        auto editorID = std::format("AoT_NKW_{}", speed == 0.f ? 0.f : speed);
         std::ranges::replace(editorID, '.', '_');
         clib_util::string::replace_all(editorID, "-", "minus_");
         clib_util::string::replace_all(editorID, "+", "plus_");

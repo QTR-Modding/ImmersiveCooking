@@ -1,2 +1,5 @@
 0x318FA~Skyrim.esm
 0x318FB~Skyrim.esm
+0x12FE6~Skyrim.esm
+0x25CFE~Skyrim.esm
+0x27F12~Skyrim.esm

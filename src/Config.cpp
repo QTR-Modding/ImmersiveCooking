@@ -32,6 +32,15 @@ bool Cooking::Config::Load() {
         themes.sort(CSimpleIniA::Entry::LoadOrder());
         promptTheme = themes.back().pItem;
     }
+    for (const auto [key, color] : std::array{
+             std::pair{"TitleColor", &lorebox.title}, std::pair{"CookingColor", &lorebox.cooking},
+             std::pair{"CoolingColor", &lorebox.cooling}, std::pair{"SeparatorColor", &lorebox.separator}}) {
+        CSimpleIniA::TNamesDepend values;
+        if (ini.GetAllValues("Lorebox", key, values)) {
+            values.sort(CSimpleIniA::Entry::LoadOrder());
+            *color = SKSE::stl::utf8_to_utf16(values.back().pItem).value_or(*color);
+        }
+    }
     constexpr RE::FormID batchID = 0x800;
     constexpr RE::FormID timerID = 0x801;
     constexpr RE::FormID readyID = 0x802;

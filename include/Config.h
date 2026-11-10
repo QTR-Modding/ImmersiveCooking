@@ -5,6 +5,13 @@
 namespace Cooking {
     inline constexpr auto pluginFile = "CookingTakesTime.esp";
 
+    struct LoreboxColors {
+        std::wstring title = L"#E9954A";
+        std::wstring cooking = L"#FFCC80";
+        std::wstring cooling = L"#9AA0A6";
+        std::wstring separator = L"#9AA0A6";
+    };
+
     struct Config {
         RE::TESBoundObject* batch{};
         RE::TESBoundObject* timer{};
@@ -13,6 +20,7 @@ namespace Cooking {
         RE::TESObjectMISC* ingredients{};
         RE::BGSKeyword* loreKeyword{};
         std::string promptTheme;
+        LoreboxColors lorebox;
         std::unordered_set<RE::TESBoundObject*> foods;
         std::unordered_map<RE::TESBoundObject*, std::uint32_t> stationLimits;
         std::unordered_map<RE::BGSKeyword*, std::uint32_t> keywordLimits;

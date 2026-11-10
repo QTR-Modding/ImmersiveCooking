@@ -1,3 +1,4 @@
+0x80C~CookingTakesTime.esp
 0x000F01~ccbgssse001-fish.esm
 0x000F03~ccbgssse001-fish.esm
 0x000F0E~ccbgssse001-fish.esm

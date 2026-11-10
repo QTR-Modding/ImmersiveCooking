@@ -1,4 +1,3 @@
-0x0F431A~Skyrim.esm
-0x0F4319~Skyrim.esm
+0x816~CookingTakesTime.esp
 0x0009D6~ccqdrsse001-survivalmode.esl
 0x0009D9~ccqdrsse001-survivalmode.esl

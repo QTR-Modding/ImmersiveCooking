@@ -1,4 +1,1 @@
-0x0117FD~HearthFires.esm
-0x0117FC~HearthFires.esm
-0x0117FA~HearthFires.esm
-0x0117FB~HearthFires.esm
+0x822~CookingTakesTime.esp

@@ -1,2 +1,1 @@
-0x0F430E~Skyrim.esm
-0x0F430A~Skyrim.esm
+0x815~CookingTakesTime.esp

@@ -1,4 +1,4 @@
-0x003543~HearthFires.esm
+0x81A~CookingTakesTime.esp
 0x0009D5~ccqdrsse001-survivalmode.esl
 0x000F05~ccbgssse001-fish.esm
 0x000F0D~ccbgssse001-fish.esm

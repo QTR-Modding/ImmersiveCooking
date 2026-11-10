@@ -32,6 +32,7 @@ namespace Cooking {
         std::unordered_map<RE::BGSKeyword*, Station> keywordStations;
         bool Load();
         bool LoadRecipes(const CSimpleIniA& ini);
+        bool AddRecipe(RE::TESForm* form, RE::BGSKeyword* workbench, RE::BGSKeyword* speed);
         bool LoadStations(const CSimpleIniA& ini);
         const Station* GetStation(RE::TESBoundObject* station) const;
         void ApplyRecipes(RE::TESFurniture* furniture, RE::TESBoundObject* station) const;

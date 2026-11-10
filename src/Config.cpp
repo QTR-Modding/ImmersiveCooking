@@ -96,19 +96,35 @@ bool Cooking::Config::LoadRecipes(const CSimpleIniA& ini) {
         }
         for (const auto id : group->second) {
             const auto form = FormReader::GetFormByID(id);
-            if (!form) {
-                continue;
-            }
-            const auto recipe = form->As<RE::BGSConstructibleObject>();
-            if (!recipe || !recipe->createdItem || !recipe->createdItem->IsBoundObject()) {
-                logger::error("Cooking group '{}' must contain recipes with inventory outputs.", entry->first.pItem);
+            if (const auto list = form ? form->As<RE::BGSListForm>() : nullptr) {
+                bool valid = true;
+                list->ForEachForm([&](RE::TESForm* item) {
+                    valid = AddRecipe(item, found->second, keyword);
+                    return valid ? RE::BSContainer::ForEachResult::kContinue : RE::BSContainer::ForEachResult::kStop;
+                });
+                if (!valid) {
+                    return false;
+                }
+            } else if (!AddRecipe(form, found->second, keyword)) {
                 return false;
             }
-            recipe->benchKeyword = found->second;
-            recipes[recipe] = keyword;
         }
     }
     return !recipes.empty();
+}
+
+bool Cooking::Config::AddRecipe(RE::TESForm* form, RE::BGSKeyword* workbench, RE::BGSKeyword* speed) {
+    const auto recipe = form ? form->As<RE::BGSConstructibleObject>() : nullptr;
+    if (!recipe) {
+        return true;
+    }
+    if (!recipe->createdItem || !recipe->createdItem->IsBoundObject()) {
+        logger::error("Cooking recipe {:08X} must have an inventory output.", recipe->GetFormID());
+        return false;
+    }
+    recipe->benchKeyword = workbench;
+    recipes[recipe] = speed;
+    return true;
 }
 
 bool Cooking::Config::LoadStations(const CSimpleIniA& ini) {

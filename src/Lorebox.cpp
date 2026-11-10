@@ -22,9 +22,11 @@ std::wstring Cooking::Manager::BuildLore(const RE::FormID fake) const {
     if (!chest) return {};
 
     std::wstring timing;
+    bool inactive = false;
     std::array<AoT_API::Progress, 1> progress;
     if (aot && aot->GetProgress(chest->GetFormID(), config.timer->GetFormID(), progress)) {
         const auto& p = progress.front();
+        inactive = p.slope <= 0.f;
         if (std::isfinite(p.totalDuration)) {
             const auto now = RE::Calendar::GetSingleton()->GetHoursPassed();
             const auto elapsed = p.elapsed + (now - p.startTime) * p.slope;
@@ -37,15 +39,16 @@ std::wstring Cooking::Manager::BuildLore(const RE::FormID fake) const {
     }
     std::wstring text;
     for (const auto& [item, count] : chest->GetInventoryCounts()) {
-        if (count <= 0 || item == config.batch || item == config.timer || item == config.ready ||
+        if (count <= 0 || item == config.batch || item == config.timer || item == config.ready || item == config.cooling ||
             IsIngredientContainer(item))
             continue;
-        if (!text.empty()) text += std::format(L"<br><font color=\"{}\">-</font><br>", separatorColor);
+        if (!text.empty()) text += std::format(L"<br><font color=\"{}\">-</font><br>", config.lorebox.separator);
         const auto name = SKSE::stl::utf8_to_utf16(item->GetName()).value_or(L"");
-        text += std::format(L"<font color=\"{}\">{}x {}{}</font>", rowColor, count, name, timing);
+        text += std::format(L"<font color=\"{}\">{}x {}{}</font>", inactive ? config.lorebox.cooling : config.lorebox.cooking,
+                            count, name, timing);
     }
     if (text.empty()) return {};
-    return std::format(L"<b><font color=\"{}\">Cooking Takes Time</font></b><br>{}", titleColor, text);
+    return std::format(L"<b><font color=\"{}\">Cooking Takes Time</font></b><br>{}", config.lorebox.title, text);
 }
 
 extern "C" __declspec(dllexport) const wchar_t* OnDynamicTranslationRequest(const std::string_view key) {
@@ -54,9 +57,8 @@ extern "C" __declspec(dllexport) const wchar_t* OnDynamicTranslationRequest(cons
     if (!Cooking::Manager::GetSingleton()->Storage()) return text.c_str();
     if (key == "CookingTakesTimeSlots") {
         if (const auto station = RE::CrosshairPickData::GetSingleton()->GetActiveTarget().get()) {
-            if (const auto furniture = station->GetBaseObject()->As<RE::TESFurniture>()) {
-                if (const auto limit = Cooking::config.GetStationLimit(furniture))
-                    text = std::format(L"{}/{}", Cooking::CountBatches(station.get()), limit);
+            if (const auto limit = Cooking::config.GetStationLimit(station->GetBaseObject())) {
+                text = std::format(L"{}/{}", Cooking::CountBatches(station.get()), limit);
             }
         }
         return text.c_str();

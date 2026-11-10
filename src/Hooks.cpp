@@ -1,15 +1,22 @@
 #include "Hooks.h"
 #include "Manager.h"
 #include "NPC.h"
+#include "Portable.h"
 
 void Cooking::Hooks::FullMessage() { RE::SendHUDMessage::ShowHUDMessage("This cooking station is full."); }
 
 bool Cooking::Hooks::ActivatePotHook::thunk(RE::TESFurniture* furniture, RE::TESObjectREFR* target,
                                             RE::TESObjectREFR* actor,
                                             std::uint8_t arg, RE::TESBoundObject* object, std::int32_t count) {
-    if (actor->IsPlayerRef() && IsFull(target)) {
-        FullMessage();
-        return false;
+    if (actor->IsPlayerRef()) {
+        const auto station = Portable::GetSingleton()->GetStation(target);
+        if (!station) {
+            return false;
+        }
+        if (IsFull(station.get())) {
+            FullMessage();
+            return false;
+        }
     }
     return func(furniture, target, actor, arg, object, count);
 }
@@ -62,9 +69,10 @@ RE::ObjectRefHandle* Cooking::Hooks::RemoveIngredientHook::thunk(RE::PlayerChara
 
 bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* recipe) {
     auto manager = Manager::GetSingleton();
-    const auto station = RE::PlayerCharacter::GetSingleton()->GetOccupiedFurniture().get();
+    const auto occupied = RE::PlayerCharacter::GetSingleton()->GetOccupiedFurniture().get();
+    const auto station = Portable::GetSingleton()->GetStation(occupied.get());
     if (!station) return func(recipe);
-    const auto limit = config.GetStationLimit(station->GetBaseObject()->As<RE::TESFurniture>());
+    const auto limit = config.GetStationLimit(station->GetBaseObject());
     if (!limit) return func(recipe);
     if (CountBatches(station.get()) >= limit) {
         FullMessage();

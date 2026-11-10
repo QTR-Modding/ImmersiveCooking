@@ -13,9 +13,6 @@ namespace Cooking {
         bool received{};
     };
 
-    constexpr auto titleColor = L"#E9954A";
-    constexpr auto rowColor = L"#FFCC80";
-    constexpr auto separatorColor = L"#9AA0A6";
     std::wstring FormatTime(float hours);
     std::int32_t CountItems(RE::TESObjectREFR* owner, RE::TESBoundObject* item);
 

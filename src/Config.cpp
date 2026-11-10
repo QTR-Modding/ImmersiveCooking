@@ -27,13 +27,29 @@ bool Cooking::Config::Load() {
             return false;
         }
     }
+    CSimpleIniA::TNamesDepend themes;
+    if (ini.GetAllValues("SkyPrompt", "Theme", themes)) {
+        themes.sort(CSimpleIniA::Entry::LoadOrder());
+        promptTheme = themes.back().pItem;
+    }
+    for (const auto [key, color] : std::array{
+             std::pair{"TitleColor", &lorebox.title}, std::pair{"CookingColor", &lorebox.cooking},
+             std::pair{"CoolingColor", &lorebox.cooling}, std::pair{"SeparatorColor", &lorebox.separator}}) {
+        CSimpleIniA::TNamesDepend values;
+        if (ini.GetAllValues("Lorebox", key, values)) {
+            values.sort(CSimpleIniA::Entry::LoadOrder());
+            *color = SKSE::stl::utf8_to_utf16(values.back().pItem).value_or(*color);
+        }
+    }
     constexpr RE::FormID batchID = 0x800;
     constexpr RE::FormID timerID = 0x801;
     constexpr RE::FormID readyID = 0x802;
     constexpr RE::FormID ingredientsID = 0x804;
+    constexpr RE::FormID coolingID = 0x806;
     batch = data->LookupForm<RE::TESObjectMISC>(batchID, pluginFile);
     timer = data->LookupForm<RE::TESObjectMISC>(timerID, pluginFile);
     ready = data->LookupForm<RE::TESObjectMISC>(readyID, pluginFile);
+    cooling = data->LookupForm<RE::TESObjectMISC>(coolingID, pluginFile);
     loreKeyword = RE::BGSKeyword::CreateKeyword("LoreBox_CookingTakesTime");
     if (batch && loreKeyword) batch->As<RE::TESObjectMISC>()->AddKeyword(loreKeyword);
     ingredients = data->LookupForm<RE::TESObjectMISC>(ingredientsID, pluginFile);
@@ -54,7 +70,7 @@ bool Cooking::Config::Load() {
             logger::error("Cooking time for '{}' must be a positive finite number.", entry->first.pItem);
             return false;
         }
-        auto editorID = std::format("AoT_NKW_{}", hours);
+        auto editorID = std::format("AoT_NKW_{}", 1.f / hours);
         std::ranges::replace(editorID, '.', '_');
         clib_util::string::replace_all(editorID, "-", "minus_");
         clib_util::string::replace_all(editorID, "+", "plus_");
@@ -70,7 +86,7 @@ bool Cooking::Config::Load() {
             keywords->AddKeyword(keyword);
         }
     }
-    return batch && timer && ready && ingredients && loreKeyword && !foods.empty();
+    return batch && timer && ready && cooling && ingredients && loreKeyword && !foods.empty();
 }
 
 bool Cooking::Config::LoadStations(const CSimpleIniA& ini) {
@@ -85,8 +101,8 @@ bool Cooking::Config::LoadStations(const CSimpleIniA& ini) {
         }
         const auto assign = [&](RE::TESForm* form) {
             if (form) {
-                if (const auto furniture = form->As<RE::TESFurniture>()) {
-                    stationLimits[furniture] = limit;
+                if (form->Is(RE::FormType::Furniture, RE::FormType::Misc)) {
+                    stationLimits[form->As<RE::TESBoundObject>()] = limit;
                     return true;
                 }
                 if (const auto keyword = form->As<RE::BGSKeyword>()) {
@@ -94,7 +110,7 @@ bool Cooking::Config::LoadStations(const CSimpleIniA& ini) {
                     return true;
                 }
             }
-            logger::error("Station '{}' must resolve to furniture or a keyword.", name);
+            logger::error("Station '{}' must resolve to furniture, cookware or a keyword.", name);
             return false;
         };
         if (const auto group = PresetHelpers::formGroups.find(name); group != PresetHelpers::formGroups.end()) {
@@ -110,9 +126,16 @@ bool Cooking::Config::LoadStations(const CSimpleIniA& ini) {
     return true;
 }
 
-std::uint32_t Cooking::Config::GetStationLimit(RE::TESFurniture* furniture) const {
-    if (const auto found = stationLimits.find(furniture); found != stationLimits.end()) return found->second;
-    for (const auto keyword : furniture->GetKeywords())
-        if (const auto found = keywordLimits.find(keyword); found != keywordLimits.end()) return found->second;
+std::uint32_t Cooking::Config::GetStationLimit(RE::TESBoundObject* station) const {
+    if (const auto found = stationLimits.find(station); found != stationLimits.end()) {
+        return found->second;
+    }
+    if (const auto keywords = station->As<RE::BGSKeywordForm>()) {
+        for (const auto keyword : keywords->GetKeywords()) {
+            if (const auto found = keywordLimits.find(keyword); found != keywordLimits.end()) {
+                return found->second;
+            }
+        }
+    }
     return 0;
 }

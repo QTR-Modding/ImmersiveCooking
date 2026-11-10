@@ -1,6 +1,7 @@
 #include "Hooks.h"
 #include "Manager.h"
 #include "Portable.h"
+#include "Serialization.h"
 #include "CLibUtilsQTR/Logging.hpp"
 
 
@@ -10,7 +11,7 @@ namespace {
     void OnMessage(SKSE::MessagingInterface::Message* message) {
         if (message->type == SKSE::MessagingInterface::kDataLoaded) {
             if (!Cooking::config.Load()) {
-                logger::error("CookingTakesTime.esp or configured foods could not be loaded.");
+                logger::error("CookingTakesTime.esp or configured recipes could not be loaded.");
                 return;
             }
             if (!Cooking::Manager::GetSingleton()->Initialize()) return;
@@ -39,5 +40,6 @@ namespace {
 SKSEPluginLoad(const SKSE::LoadInterface* skse) {
     SKSE::Init(skse, false);
     clib_utilsQTR::SetupLog();
+    Cooking::Serialization::Initialize();
     return SKSE::GetMessagingInterface()->RegisterListener(OnMessage);
 }

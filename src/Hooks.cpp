@@ -78,15 +78,14 @@ bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* rec
         FullMessage();
         return false;
     }
-    const auto output = recipe->createdItem ? recipe->createdItem->As<RE::TESBoundObject>() : nullptr;
-    if (!config.foods.contains(output)) return func(recipe);
+    if (!config.recipes.contains(recipe)) return func(recipe);
     if (craft) return func(recipe);
-    craft = manager->Prepare(station.get());
+    craft = manager->Prepare(station.get(), recipe);
     if (!craft) {
         RE::SendHUDMessage::ShowHUDMessage("Cooking storage could not be prepared.");
         return false;
     }
-    craft->output = output;
+    craft->output = recipe->createdItem->As<RE::TESBoundObject>();
     const auto success = func(recipe);
     auto finished = std::move(*craft);
     craft.reset();

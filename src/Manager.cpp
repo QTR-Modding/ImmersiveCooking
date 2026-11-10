@@ -80,7 +80,9 @@ bool Cooking::RemoveIngredientContainer(RE::TESObjectREFR* chest, RE::TESBoundOb
     return true;
 }
 
-std::optional<Cooking::CraftContext> Cooking::Manager::Prepare(const RE::TESObjectREFR* station, RE::TESForm* owner) const {
+std::optional<Cooking::CraftContext> Cooking::Manager::Prepare(const RE::TESObjectREFR* station,
+                                                               const RE::BGSConstructibleObject* recipe,
+                                                               RE::TESForm* owner) {
     if (!storage->Initialize(station->GetFormID(), 0, nullptr)) return std::nullopt;
     const auto pot = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(station->GetFormID()));
     if (!pot) return std::nullopt;
@@ -100,6 +102,11 @@ std::optional<Cooking::CraftContext> Cooking::Manager::Prepare(const RE::TESObje
     if (!ingredientsChest) {
         Discard(fake);
         return std::nullopt;
+    }
+    SetSpeed(chest, recipe);
+    {
+        std::unique_lock lock(mutex);
+        batchRecipes[chest->GetFormID()] = recipe;
     }
     if (station->GetBaseObject()->Is(RE::FormType::Misc) &&
         !Portable::GetSingleton()->HasHeat(station)) {
@@ -138,15 +145,20 @@ void Cooking::Manager::UpdateModel(const RE::FormID chestID) const {
     }
 }
 
-bool Cooking::Manager::DeRegisterBatch(const RE::FormID fake, RE::TESObjectREFR* chest) const {
+bool Cooking::Manager::DeRegisterBatch(const RE::FormID fake, RE::TESObjectREFR* chest) {
+    const auto chestID = chest->GetFormID();
     chest->RemoveItem(config.batch, 1, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
-    if (storage->DeRegister(fake)) return true;
+    if (storage->DeRegister(fake)) {
+        std::unique_lock lock(mutex);
+        batchRecipes.erase(chestID);
+        return true;
+    }
     if (storage->GetChest(fake) == chest->GetFormID())
         chest->AddObjectToContainer(config.batch, nullptr, 1, nullptr);
     return false;
 }
 
-void Cooking::Manager::Discard(const RE::FormID fake) const {
+void Cooking::Manager::Discard(const RE::FormID fake) {
     const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(fake));
     if (!chest) return;
     if (!RemoveIngredientContainer(chest, FindIngredients(chest), true)) {
@@ -241,10 +253,35 @@ RE::BSEventNotifyControl Cooking::Manager::ProcessEvent(const RE::TESContainerCh
 void Cooking::Manager::OnGameLoaded() {
     std::vector<RE::FormID> chests(storage->GetChests(config.batch->GetFormID(), {}));
     storage->GetChests(config.batch->GetFormID(), chests);
-    for (const auto chestID : chests) UpdateModel(chestID);
+    for (const auto chestID : chests) {
+        const RE::BGSConstructibleObject* recipe{};
+        {
+            std::shared_lock lock(mutex);
+            if (const auto found = batchRecipes.find(chestID); found != batchRecipes.end()) {
+                recipe = found->second;
+            }
+        }
+        if (recipe) {
+            if (const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(chestID)) {
+                SetSpeed(chest, recipe);
+            }
+        }
+        UpdateModel(chestID);
+    }
 }
 
 void Cooking::Manager::Reset() {
     std::unique_lock lock(mutex);
     settling.clear();
+    batchRecipes.clear();
+}
+
+void Cooking::Manager::SetSpeed(RE::TESObjectREFR* chest, const RE::BGSConstructibleObject* recipe) const {
+    const auto configured = config.recipes.find(recipe);
+    if (configured == config.recipes.end()) {
+        return;
+    }
+    if (const auto ingredients = FindIngredients(chest)) {
+        ingredients->As<RE::BGSKeywordForm>()->AddKeyword(configured->second);
+    }
 }

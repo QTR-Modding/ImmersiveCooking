@@ -29,10 +29,13 @@ namespace Cooking {
     public:
         bool Initialize();
         void OnGameLoaded();
-        std::optional<CraftContext> Prepare(const RE::TESObjectREFR* station, RE::TESForm* owner = nullptr) const;
+        std::optional<CraftContext> Prepare(const RE::TESObjectREFR* station,
+                                            const RE::BGSConstructibleObject* recipe, RE::TESForm* owner = nullptr);
         void RefreshBatch(const CraftContext& batch) const;
         void UpdateModel(RE::FormID chestID) const;
-        void Discard(RE::FormID fake) const;
+        void Discard(RE::FormID fake);
+        void Save(SKSE::SerializationInterface* serialization) const;
+        void Load(SKSE::SerializationInterface* serialization, std::uint32_t length);
         void Reset();
         RE::BSEventNotifyControl ProcessEvent(const RE::TESContainerChangedEvent* event,
                                               RE::BSTEventSource<RE::TESContainerChangedEvent>*) override;
@@ -42,13 +45,15 @@ namespace Cooking {
         std::wstring BuildLore(RE::FormID fake) const;
 
     private:
-        bool DeRegisterBatch(RE::FormID fake, RE::TESObjectREFR* chest) const;
+        bool DeRegisterBatch(RE::FormID fake, RE::TESObjectREFR* chest);
+        void SetSpeed(RE::TESObjectREFR* chest, const RE::BGSConstructibleObject* recipe) const;
         void Settle(RE::FormID fake, bool cancelled);
         void QueueSettlement(RE::FormID fake, bool cancelled);
         void FinishReadyTransfer(RE::TESObjectREFR* destination, std::int32_t count);
         const ContainerizeAPI::Interface* storage{};
         const AoT_API::Interface* aot{};
         std::unordered_set<RE::FormID> settling;
+        std::unordered_map<RE::FormID, const RE::BGSConstructibleObject*> batchRecipes;
         mutable std::shared_mutex mutex;
     };
 }

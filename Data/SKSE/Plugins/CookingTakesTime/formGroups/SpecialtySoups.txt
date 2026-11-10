@@ -1,4 +1,3 @@
-0x821~CookingTakesTime.esp
 0x000F7F~cckrtsse001_altar.esl
 0x000F94~cckrtsse001_altar.esl
 0x000CE7~cckrtsse001_altar.esl

@@ -1,3 +1,2 @@
-0x811~CookingTakesTime.esp
 0x0008AB~ccbgssse001-fish.esm
 0x0008B6~ccbgssse001-fish.esm

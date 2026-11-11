@@ -68,7 +68,6 @@ extern "C" __declspec(dllexport) const wchar_t* OnDynamicTranslationRequest(cons
                 }
             }
         }
-        // An empty result keeps the original translation in DTF.
         return L" ";
     }
     if (key == "CookingTakesTimeSlots") {

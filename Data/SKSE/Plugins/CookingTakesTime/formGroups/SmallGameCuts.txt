@@ -1,2 +1,2 @@
-0x0722BD~Skyrim.esm
-0x0722C2~Skyrim.esm
+0x0F4311~Skyrim.esm
+0x0F430F~Skyrim.esm

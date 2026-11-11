@@ -55,22 +55,39 @@ bool Cooking::Config::Load() {
     ingredients = data->LookupForm<RE::TESObjectMISC>(ingredientsID, pluginFile);
     PresetHelpers::TXT_Helpers::GatherForms("Data/SKSE/Plugins/Containerize/formGroups");
     PresetHelpers::TXT_Helpers::GatherForms("Data/SKSE/Plugins/CookingTakesTime/formGroups");
-    if (!LoadStations(ini)) return false;
-    for (const auto entry : GetEntries(ini, "CookingTimes")) {
+    std::unordered_map<RE::BGSConstructibleObject*, RE::BGSKeyword*> workbenchKeywords;
+    if (!batch || !timer || !ready || !cooling || !ingredients || !loreKeyword ||
+        !LoadRecipes(ini, workbenchKeywords) || !LoadStations(ini)) {
+        return false;
+    }
+    for (const auto& [recipe, keyword] : workbenchKeywords) {
+        recipe->benchKeyword = keyword;
+    }
+    for (const auto furniture : data->GetFormArray<RE::TESFurniture>()) {
+        if (furniture) {
+            ApplyRecipes(furniture, furniture);
+        }
+    }
+    return true;
+}
+
+bool Cooking::Config::LoadRecipes(
+    const CSimpleIniA& ini,
+    std::unordered_map<RE::BGSConstructibleObject*, RE::BGSKeyword*>& workbenchKeywords) {
+    for (const auto entry : GetEntries(ini, "CookingSpeeds")) {
         const auto group = PresetHelpers::formGroups.find(entry->first.pItem);
         if (group == PresetHelpers::formGroups.end()) {
             logger::error("Cooking form group '{}' does not exist.", entry->first.pItem);
             return false;
         }
         const std::string_view amount(entry->second);
-        float hours{};
-        const auto parsed = std::from_chars(amount.data(), amount.data() + amount.size(), hours);
-        if (parsed.ec != std::errc{} || parsed.ptr != amount.data() + amount.size() || !std::isfinite(hours) ||
-            hours <= 0) {
-            logger::error("Cooking time for '{}' must be a positive finite number.", entry->first.pItem);
+        float speed{};
+        const auto parsed = std::from_chars(amount.data(), amount.data() + amount.size(), speed);
+        if (parsed.ec != std::errc{} || parsed.ptr != amount.data() + amount.size() || !std::isfinite(speed)) {
+            logger::error("Cooking speed for '{}' must be a finite number.", entry->first.pItem);
             return false;
         }
-        auto editorID = std::format("AoT_NKW_{}", 1.f / hours);
+        auto editorID = std::format("AoT_NKW_{}", speed == 0.f ? 0.f : speed);
         std::ranges::replace(editorID, '.', '_');
         clib_util::string::replace_all(editorID, "-", "minus_");
         clib_util::string::replace_all(editorID, "+", "plus_");
@@ -79,34 +96,64 @@ bool Cooking::Config::Load() {
             logger::error("Cooking keyword '{}' does not exist.", editorID);
             return false;
         }
+        const auto [found, inserted] = recipeGroups.try_emplace(entry->first.pItem);
+        if (inserted) {
+            found->second = RE::BGSKeyword::CreateKeyword(entry->first.pItem);
+        }
         for (const auto id : group->second) {
-            const auto food = FormReader::GetFormByID<RE::TESBoundObject>(id);
-            const auto keywords = food ? food->As<RE::BGSKeywordForm>() : nullptr;
-            if (!keywords || !foods.insert(food).second) continue;
-            keywords->AddKeyword(keyword);
+            const auto form = FormReader::GetFormByID(id);
+            if (!form) {
+                continue;
+            }
+            const auto recipe = form->As<RE::BGSConstructibleObject>();
+            if (!recipe || !recipe->createdItem || !recipe->createdItem->IsBoundObject()) {
+                logger::error("Cooking group '{}' must contain recipes with inventory outputs.", entry->first.pItem);
+                return false;
+            }
+            workbenchKeywords[recipe] = found->second;
+            recipes[recipe] = keyword;
         }
     }
-    return batch && timer && ready && cooling && ingredients && loreKeyword && !foods.empty();
+    return !recipes.empty();
 }
 
 bool Cooking::Config::LoadStations(const CSimpleIniA& ini) {
     for (const auto entry : GetEntries(ini, "Stations")) {
         const std::string name(entry->first.pItem);
-        const std::string_view amount(entry->second);
-        std::uint32_t limit{};
+        const auto fields = FormReader::split(entry->second, "|");
+        if (fields.empty() || fields.size() > 2) {
+            logger::error("Station '{}' must use capacity|recipe groups.", name);
+            return false;
+        }
+        const auto capacity = StringHelpers::trim(fields.front());
+        const std::string_view amount(capacity);
+        Station station;
+        auto& limit = station.limit;
         const auto parsed = std::from_chars(amount.data(), amount.data() + amount.size(), limit);
         if (parsed.ec != std::errc{} || parsed.ptr != amount.data() + amount.size() || limit == 0) {
             logger::error("Station limit for '{}' must be a positive integer.", name);
             return false;
         }
+        if (fields.size() == 2) {
+            if (!StringHelpers::trim(fields.back()).empty()) {
+                for (const auto& value : FormReader::split(fields.back(), ",")) {
+                    const auto group = recipeGroups.find(StringHelpers::trim(value));
+                    if (group == recipeGroups.end()) {
+                        logger::error("Station '{}' uses unknown recipe group '{}'.", name, value);
+                        return false;
+                    }
+                    station.recipes.push_back(group->second);
+                }
+            }
+        }
         const auto assign = [&](RE::TESForm* form) {
             if (form) {
                 if (form->Is(RE::FormType::Furniture, RE::FormType::Misc)) {
-                    stationLimits[form->As<RE::TESBoundObject>()] = limit;
+                    stations[form->As<RE::TESBoundObject>()] = station;
                     return true;
                 }
                 if (const auto keyword = form->As<RE::BGSKeyword>()) {
-                    keywordLimits[keyword] = limit;
+                    keywordStations[keyword] = station;
                     return true;
                 }
             }
@@ -119,23 +166,41 @@ bool Cooking::Config::LoadStations(const CSimpleIniA& ini) {
         } else if (!assign(FormReader::GetFormFromString(name)))
             return false;
     }
-    if (stationLimits.empty() && keywordLimits.empty()) {
+    if (stations.empty() && keywordStations.empty()) {
         logger::error("Station configuration is missing or empty.");
         return false;
     }
     return true;
 }
 
-std::uint32_t Cooking::Config::GetStationLimit(RE::TESBoundObject* station) const {
-    if (const auto found = stationLimits.find(station); found != stationLimits.end()) {
-        return found->second;
+const Cooking::Station* Cooking::Config::GetStation(RE::TESBoundObject* station) const {
+    if (const auto found = stations.find(station); found != stations.end()) {
+        return &found->second;
     }
     if (const auto keywords = station->As<RE::BGSKeywordForm>()) {
         for (const auto keyword : keywords->GetKeywords()) {
-            if (const auto found = keywordLimits.find(keyword); found != keywordLimits.end()) {
-                return found->second;
+            if (const auto found = keywordStations.find(keyword); found != keywordStations.end()) {
+                return &found->second;
             }
         }
     }
-    return 0;
+    return nullptr;
+}
+
+std::uint32_t Cooking::Config::GetStationLimit(RE::TESBoundObject* station) const {
+    const auto configured = GetStation(station);
+    return configured ? configured->limit : 0;
+}
+
+void Cooking::Config::ApplyRecipes(RE::TESFurniture* furniture, RE::TESBoundObject* station) const {
+    const auto configured = GetStation(station);
+    if (!configured) {
+        return;
+    }
+    for (const auto& [name, keyword] : recipeGroups) {
+        furniture->RemoveKeyword(keyword);
+    }
+    for (const auto keyword : configured->recipes) {
+        furniture->AddKeyword(keyword);
+    }
 }

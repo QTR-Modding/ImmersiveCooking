@@ -14,9 +14,8 @@ RE::BGSConstructibleObject* Cooking::NPC::SelectRecipe(RE::Actor* actor, RE::TES
     auto& candidates = it->second;
     if (inserted) {
         for (const auto recipe : RE::TESDataHandler::GetSingleton()->GetFormArray<RE::BGSConstructibleObject>()) {
-            if (recipe && recipe->createdItem && recipe->data.numConstructed &&
-                recipe->CanBeCreatedOnWorkbench(furniture, false) &&
-                config.foods.contains(recipe->createdItem->As<RE::TESBoundObject>())) {
+            if (recipe && config.recipes.contains(recipe) && recipe->data.numConstructed &&
+                recipe->CanBeCreatedOnWorkbench(furniture, false)) {
                 candidates.push_back(recipe);
             }
         }
@@ -110,7 +109,7 @@ void Cooking::NPC::UpdateNPC(RE::Actor* actor, RE::TESObjectREFR* station) {
     if (!recipe) {
         return;
     }
-    auto batch = manager->Prepare(station, owner);
+    auto batch = manager->Prepare(station, recipe, owner);
     if (!batch) {
         logger::error("Could not prepare NPC cooking storage at {:08X}.", station->GetFormID());
         return;

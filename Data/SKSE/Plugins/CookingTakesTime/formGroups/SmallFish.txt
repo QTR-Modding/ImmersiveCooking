@@ -1,8 +1,8 @@
-0x000884~ccbgssse001-fish.esm
-0x000883~ccbgssse001-fish.esm
-0x00088F~ccbgssse001-fish.esm
-0x000885~ccbgssse001-fish.esm
-0x00088E~ccbgssse001-fish.esm
-0x000888~ccbgssse001-fish.esm
-0x000886~ccbgssse001-fish.esm
-0x000881~ccbgssse001-fish.esm
+0x0008BA~ccbgssse001-fish.esm
+0x0008B9~ccbgssse001-fish.esm
+0x0008AF~ccbgssse001-fish.esm
+0x0008BB~ccbgssse001-fish.esm
+0x0008BC~ccbgssse001-fish.esm
+0x0008A7~ccbgssse001-fish.esm
+0x0008AA~ccbgssse001-fish.esm
+0x0008B7~ccbgssse001-fish.esm

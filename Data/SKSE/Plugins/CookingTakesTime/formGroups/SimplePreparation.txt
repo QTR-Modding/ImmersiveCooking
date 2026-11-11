@@ -1,3 +1,3 @@
-0x000849~ccbgssse037-curios.esl
-0x000D98~ccbgssse037-curios.esl
-0x000A6D~cckrtsse001_altar.esl
+0x000D9A~ccbgssse037-curios.esl
+0x00084A~ccbgssse037-curios.esl
+0x000F84~cckrtsse001_altar.esl

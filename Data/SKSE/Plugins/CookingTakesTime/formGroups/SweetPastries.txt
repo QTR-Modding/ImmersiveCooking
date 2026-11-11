@@ -1,4 +1,4 @@
-0x00353B~HearthFires.esm
-0x003539~HearthFires.esm
-0x00353A~HearthFires.esm
-0x064B3D~Skyrim.esm
+0x0117FD~HearthFires.esm
+0x0117FC~HearthFires.esm
+0x0117FA~HearthFires.esm
+0x0117FB~HearthFires.esm

@@ -54,7 +54,23 @@ std::wstring Cooking::Manager::BuildLore(const RE::FormID fake) const {
 extern "C" __declspec(dllexport) const wchar_t* OnDynamicTranslationRequest(const std::string_view key) {
     thread_local std::wstring text;
     text.clear();
-    if (!Cooking::Manager::GetSingleton()->Storage()) return text.c_str();
+    const auto storage = Cooking::Manager::GetSingleton()->Storage();
+    if (!storage) return text.c_str();
+    if (key == "CookingTakesTimeCheckFood") {
+        if (const auto station = RE::CrosshairPickData::GetSingleton()->GetActiveTarget().get()) {
+            const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(station->GetFormID()));
+            const auto changes = chest ? chest->GetInventoryChanges(true) : nullptr;
+            if (changes && changes->entryList) {
+                for (const auto entry : *changes->entryList) {
+                    if (entry && entry->object && entry->countDelta > 0 && entry->object->GetPlayable()) {
+                        return L"";
+                    }
+                }
+            }
+        }
+        // An empty result keeps the original translation in DTF.
+        return L" ";
+    }
     if (key == "CookingTakesTimeSlots") {
         if (const auto station = RE::CrosshairPickData::GetSingleton()->GetActiveTarget().get()) {
             if (const auto limit = Cooking::config.GetStationLimit(station->GetBaseObject())) {

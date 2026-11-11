@@ -282,6 +282,12 @@ void Cooking::Manager::SetSpeed(RE::TESObjectREFR* chest, const RE::BGSConstruct
         return;
     }
     if (const auto ingredients = FindIngredients(chest)) {
-        ingredients->As<RE::BGSKeywordForm>()->AddKeyword(configured->second);
+        const auto keywords = ingredients->As<RE::BGSKeywordForm>();
+        for (const auto speed : config.recipes | std::views::values) {
+            if (speed != configured->second) {
+                keywords->RemoveKeyword(speed);
+            }
+        }
+        keywords->AddKeyword(configured->second);
     }
 }

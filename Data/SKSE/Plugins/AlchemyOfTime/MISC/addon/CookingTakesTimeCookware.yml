@@ -1,11 +1,41 @@
 formsLists:
 - forms:
   - 0x318FA~Skyrim.esm
+  timeModulators:
+  - FormEditorID: qAoTFireMain
+    magnitude: 1
+    activation_delay: 0.025
+    art_object: 0x807~CookingTakesTime.esp
+    sound: 0x808~CookingTakesTime.esp
+- forms:
   - 0x318FB~Skyrim.esm
+  timeModulators:
+  - FormEditorID: qAoTFireMain
+    magnitude: 1
+    activation_delay: 0.025
+    art_object: 0x809~CookingTakesTime.esp
+    sound: 0x808~CookingTakesTime.esp
+- forms:
   - 0x12FE6~Skyrim.esm
+  timeModulators:
+  - FormEditorID: qAoTFireMain
+    magnitude: 1
+    activation_delay: 0.025
+    art_object: 0x80A~CookingTakesTime.esp
+    sound: 0x808~CookingTakesTime.esp
+- forms:
   - 0x25CFE~Skyrim.esm
+  timeModulators:
+  - FormEditorID: qAoTFireMain
+    magnitude: 1
+    activation_delay: 0.025
+    art_object: 0x80B~CookingTakesTime.esp
+    sound: 0x808~CookingTakesTime.esp
+- forms:
   - 0x27F12~Skyrim.esm
   timeModulators:
   - FormEditorID: qAoTFireMain
     magnitude: 1
     activation_delay: 0.025
+    art_object: 0x80C~CookingTakesTime.esp
+    sound: 0x808~CookingTakesTime.esp

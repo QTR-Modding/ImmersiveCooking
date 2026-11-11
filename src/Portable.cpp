@@ -177,14 +177,8 @@ RE::BSEventNotifyControl Cooking::Portable::ProcessEvent(const RE::MenuOpenClose
     }
     if (event->opening) {
         Hide();
-    } else {
-        SKSE::GetTaskInterface()->AddTask([this, finished = event->menuName == RE::CraftingMenu::MENU_NAME] {
-            if (finished) {
-                Finish();
-            }
-            const auto target = RE::CrosshairPickData::GetSingleton()->GetActiveTarget().get();
-            UpdatePrompt(target.get());
-        });
+    } else if (event->menuName == RE::CraftingMenu::MENU_NAME) {
+        SKSE::GetTaskInterface()->AddTask([this] { Finish(); });
     }
     return RE::BSEventNotifyControl::kContinue;
 }

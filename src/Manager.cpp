@@ -86,7 +86,15 @@ std::optional<Cooking::CraftContext> Cooking::Manager::Prepare(const RE::TESObje
     if (!storage->Initialize(station->GetFormID(), 0, nullptr)) return std::nullopt;
     const auto pot = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(station->GetFormID()));
     if (!pot) return std::nullopt;
-    pot->AddObjectToContainer(config.batch, nullptr, 1, nullptr);
+    RE::ExtraDataList* extra = nullptr;
+    if (owner) {
+        extra = RE::ExtraDataList::Create();
+        if (!extra) {
+            return std::nullopt;
+        }
+        extra->SetOwner(owner);
+    }
+    pot->AddObjectToContainer(config.batch, extra, 1, nullptr);
     const auto fake = storage->Initialize(config.batch->GetFormID(), pot->GetFormID(), nullptr);
     if (!fake) {
         pot->RemoveItem(config.batch, 1, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);

@@ -79,7 +79,7 @@ void Cooking::Portable::Hide() {
 }
 
 void Cooking::Portable::UpdatePrompt(RE::TESObjectREFR* pot) {
-    if (!CanCook(pot)) {
+    if (!CanCook(pot) || IsFull(pot)) {
         Hide();
         return;
     }

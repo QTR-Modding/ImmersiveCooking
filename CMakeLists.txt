@@ -12,7 +12,10 @@ add_include_folder(include)
 
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
 
+# It's recommended to set a minimum CMake version.
+# If you use CMake features from higher versions, update this to match.
 cmake_minimum_required(VERSION 3.21)
+# Set your project name. This will be the name of your SKSE .dll file.
 set(AUTHOR_NAME "Quantumyilmaz")
 set(PRODUCT_NAME "CookingTakesTime")
 project(${PRODUCT_NAME} VERSION 0.1.0.0 LANGUAGES CXX)
@@ -34,6 +37,7 @@ add_custom_command(
     DEPENDS ${RESOURCE_FILE}
 )
 
+# Add a custom target to ensure the resource file is generated
 add_custom_target(Resource ALL DEPENDS ${RESOURCE_OUTPUT})
 
 set(ENABLE_SKYRIM_SE ON CACHE BOOL " " FORCE)
@@ -65,8 +69,8 @@ add_commonlibsse_plugin(
   AUTHOR "${AUTHOR_NAME}"
   SOURCES ${headers} ${sources}
 )
-target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_23)
-target_precompile_headers(${PROJECT_NAME} PRIVATE include/PCH.h)
+target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_23) # <--- use C++23 standard
+target_precompile_headers(${PROJECT_NAME} PRIVATE include/PCH.h) # <--- PCH.h is required!
 target_include_directories(
 	${PROJECT_NAME}
 	PRIVATE

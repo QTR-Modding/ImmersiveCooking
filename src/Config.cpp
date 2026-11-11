@@ -55,18 +55,25 @@ bool Cooking::Config::Load() {
     ingredients = data->LookupForm<RE::TESObjectMISC>(ingredientsID, pluginFile);
     PresetHelpers::TXT_Helpers::GatherForms("Data/SKSE/Plugins/Containerize/formGroups");
     PresetHelpers::TXT_Helpers::GatherForms("Data/SKSE/Plugins/CookingTakesTime/formGroups");
-    if (!LoadRecipes(ini) || !LoadStations(ini)) {
+    std::unordered_map<RE::BGSConstructibleObject*, RE::BGSKeyword*> workbenchKeywords;
+    if (!batch || !timer || !ready || !cooling || !ingredients || !loreKeyword ||
+        !LoadRecipes(ini, workbenchKeywords) || !LoadStations(ini)) {
         return false;
+    }
+    for (const auto& [recipe, keyword] : workbenchKeywords) {
+        recipe->benchKeyword = keyword;
     }
     for (const auto furniture : data->GetFormArray<RE::TESFurniture>()) {
         if (furniture) {
             ApplyRecipes(furniture, furniture);
         }
     }
-    return batch && timer && ready && cooling && ingredients && loreKeyword;
+    return true;
 }
 
-bool Cooking::Config::LoadRecipes(const CSimpleIniA& ini) {
+bool Cooking::Config::LoadRecipes(
+    const CSimpleIniA& ini,
+    std::unordered_map<RE::BGSConstructibleObject*, RE::BGSKeyword*>& workbenchKeywords) {
     for (const auto entry : GetEntries(ini, "CookingSpeeds")) {
         const auto group = PresetHelpers::formGroups.find(entry->first.pItem);
         if (group == PresetHelpers::formGroups.end()) {
@@ -103,7 +110,7 @@ bool Cooking::Config::LoadRecipes(const CSimpleIniA& ini) {
                 logger::error("Cooking group '{}' must contain recipes with inventory outputs.", entry->first.pItem);
                 return false;
             }
-            recipe->benchKeyword = found->second;
+            workbenchKeywords[recipe] = found->second;
             recipes[recipe] = keyword;
         }
     }

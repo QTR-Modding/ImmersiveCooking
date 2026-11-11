@@ -72,8 +72,10 @@ void Cooking::Portable::UpdateHeat(RE::TESObjectREFR* pot) const {
 }
 
 void Cooking::Portable::Hide() {
-    SkyPromptAPI::RemovePrompt(this, client);
-    prompt.refid = 0;
+    if (prompt.refid) {
+        SkyPromptAPI::RemovePrompt(this, client);
+        prompt.refid = 0;
+    }
 }
 
 void Cooking::Portable::UpdatePrompt(RE::TESObjectREFR* pot) {
@@ -177,14 +179,8 @@ RE::BSEventNotifyControl Cooking::Portable::ProcessEvent(const RE::MenuOpenClose
     }
     if (event->opening) {
         Hide();
-    } else {
-        SKSE::GetTaskInterface()->AddTask([this, finished = event->menuName == RE::CraftingMenu::MENU_NAME] {
-            if (finished) {
-                Finish();
-            }
-            const auto target = RE::CrosshairPickData::GetSingleton()->GetActiveTarget().get();
-            UpdatePrompt(target.get());
-        });
+    } else if (event->menuName == RE::CraftingMenu::MENU_NAME && session.furniture) {
+        SKSE::GetTaskInterface()->AddTask([this] { Finish(); });
     }
     return RE::BSEventNotifyControl::kContinue;
 }

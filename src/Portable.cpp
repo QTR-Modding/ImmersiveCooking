@@ -100,6 +100,8 @@ void Cooking::Portable::ProcessEvent(const SkyPromptAPI::PromptEvent event) cons
     if (event.type != SkyPromptAPI::kAccepted) {
         return;
     }
+    const SKSE::CrosshairRefEvent clear{};
+    SKSE::GetCrosshairRefEventSource()->SendEvent(&clear);
     const auto reference = RE::TESForm::LookupByID<RE::TESObjectREFR>(event.prompt.refid);
     if (reference) {
         const auto pot = reference->GetHandle();

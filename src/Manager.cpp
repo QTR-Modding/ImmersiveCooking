@@ -89,6 +89,8 @@ std::optional<Cooking::CraftContext> Cooking::Manager::Prepare(const RE::TESObje
     const auto extra = owner ? RE::ExtraDataList::Create() : nullptr;
     if (extra) {
         extra->SetOwner(owner);
+    } else if (owner) {
+        logger::warn("Could not create ownership data for cooking batch at {:08X}.", station->GetFormID());
     }
     pot->AddObjectToContainer(config.batch, extra, 1, nullptr);
     const auto fake = storage->Initialize(config.batch->GetFormID(), pot->GetFormID(), nullptr);

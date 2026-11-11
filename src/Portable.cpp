@@ -123,7 +123,6 @@ void Cooking::Portable::Open(RE::TESObjectREFR* pot) {
         return;
     }
     session = {pot->GetHandle(), furniture->GetHandle()};
-    Hide();
     if (!furniture->ActivateRef(player, 0, nullptr, 1, false) ||
         player->GetOccupiedFurniture() != session.furniture) {
         Finish();

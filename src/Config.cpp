@@ -22,6 +22,11 @@ void Cooking::Config::SetNPCCooking(const bool enabled) {
     SaveFeature("NPCCooking", enabled);
 }
 
+void Cooking::Config::SetNPCsKeepCollectedFood(const bool enabled) {
+    npcsKeepCollectedFood.store(enabled);
+    SaveFeature("NPCsKeepCollectedFood", enabled);
+}
+
 void Cooking::Config::SaveFeature(const char* key, const bool enabled) {
     CSimpleIniA ini;
     ini.SetUnicode();
@@ -41,6 +46,7 @@ bool Cooking::Config::Load() {
         if (settings.LoadFile(settingsPath) >= 0) {
             timedCooking.store(settings.GetBoolValue("Features", "CookingTakesTime", true));
             npcCooking.store(settings.GetBoolValue("Features", "NPCCooking", true));
+            npcsKeepCollectedFood.store(settings.GetBoolValue("Features", "NPCsKeepCollectedFood", false));
         } else {
             logger::error("Could not read Immersive Cooking settings.");
         }

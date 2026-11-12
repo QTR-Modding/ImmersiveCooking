@@ -18,4 +18,8 @@ void __stdcall Cooking::MCP::DrawSettings() {
     if (ImGuiMCP::Checkbox("NPC Cooking", &enabled)) {
         config.SetNPCCooking(enabled);
     }
+    enabled = config.npcsKeepCollectedFood.load();
+    if (ImGuiMCP::Checkbox("NPCs Keep Collected Food", &enabled)) {
+        config.SetNPCsKeepCollectedFood(enabled);
+    }
 }

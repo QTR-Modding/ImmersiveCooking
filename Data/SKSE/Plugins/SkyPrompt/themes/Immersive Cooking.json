@@ -1,0 +1,76 @@
+{
+    "name": "Immersive Cooking",
+    "description": "Theme Export. SkyPrompt 2.5.0. 2026-11-03 09:06:36.",
+    "author": "Prisoner",
+    "version": "1.0.0",
+    "n_max_buttons": 4,
+    "marginX": 0.0,
+    "marginY": 0.0,
+    "attachedOffsetX": 0.0,
+    "attachedOffsetY": -4.0329999923706055,
+    "xPercent": 0.7789999842643738,
+    "yPercent": 0.7369999885559082,
+    "prompt_size": 31.280000686645508,
+    "icon2font_ratio": 1.1109999418258667,
+    "linespacing": 0.46700000762939453,
+    "progress_speed": 0.9010000228881836,
+    "fadeSpeed": 0.019999999552965164,
+    "font_name": "Jost-Regular.ttf",
+    "font_shadow": 1.0,
+    "prompt_alignment": "horizontal",
+    "prompt_order": "icon-first",
+    "prompt_pivot": "center",
+    "hide_in_menu": false,
+    "special_effects": [
+        {
+            "special_effect": 5,
+            "special_integers": [],
+            "special_strings": [],
+            "special_floats": [
+                0.30000001192092896,
+                1.25,
+                0.4189999997615814
+            ],
+            "special_bools": []
+        },
+        {
+            "special_effect": 2,
+            "special_integers": [
+                452994395
+            ],
+            "special_strings": [],
+            "special_floats": [
+                5.0,
+                4.0320000648498535,
+                18.145000457763672
+            ],
+            "special_bools": []
+        },
+        {
+            "special_effect": 3,
+            "special_integers": [
+                2734686207
+            ],
+            "special_strings": [],
+            "special_floats": [],
+            "special_bools": []
+        },
+        {
+            "special_effect": 6,
+            "special_integers": [
+                3288334335,
+                1744830463,
+                620756991
+            ],
+            "special_strings": [],
+            "special_floats": [
+                2.0,
+                12.0,
+                0.0,
+                0.0,
+                0.20200000703334808
+            ],
+            "special_bools": []
+        }
+    ]
+}

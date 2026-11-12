@@ -11,6 +11,7 @@ containers:
 - FormEditorID: CookingTakesTimePots
   skyprompt:
     attach: true
+    theme: Immersive Cooking
     labels:
       open: $IC_CheckFood
       rename: ''
@@ -20,6 +21,7 @@ containers:
 - FormEditorID: CookingTakesTimeOvens
   skyprompt:
     attach: true
+    theme: Immersive Cooking
     labels:
       open: $IC_CheckFood
       rename: ''
@@ -30,6 +32,7 @@ containers:
   world_storage: true
   skyprompt:
     attach: true
+    theme: Immersive Cooking
     labels:
       open: $IC_CheckFood
       rename: ''

@@ -29,7 +29,6 @@ namespace Cooking {
         std::atomic_bool npcCooking{true};
         std::atomic_bool portableCooking{true};
         std::atomic_bool npcsKeepCollectedFood{false};
-        std::string promptTheme;
         LoreboxColors lorebox;
         std::unordered_map<const RE::BGSConstructibleObject*, RE::BGSKeyword*> recipes;
         std::unordered_map<std::string, RE::BGSKeyword*> recipeGroups;

@@ -15,7 +15,7 @@ void __stdcall Cooking::MCP::DrawSettings() {
         config.SetTimedCooking(enabled);
     }
     enabled = config.npcCooking.load();
-    if (ImGuiMCP::Checkbox("NPC Cooking", &enabled)) {
+    if (ImGuiMCP::Checkbox("NPCMeals", &enabled)) {
         config.SetNPCCooking(enabled);
     }
     enabled = config.npcsKeepCollectedFood.load();

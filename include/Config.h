@@ -33,8 +33,7 @@ namespace Cooking {
         std::unordered_map<RE::TESBoundObject*, Station> stations;
         std::unordered_map<RE::BGSKeyword*, Station> keywordStations;
         bool Load();
-        void RegisterMenu();
-        static void __stdcall DrawSettings();
+        void SetTimedCooking(bool enabled);
         bool LoadRecipes(const CSimpleIniA& ini,
                          std::unordered_map<RE::BGSConstructibleObject*, RE::BGSKeyword*>& workbenchKeywords);
         bool LoadStations(const CSimpleIniA& ini);

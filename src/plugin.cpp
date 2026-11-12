@@ -1,4 +1,5 @@
 #include "Hooks.h"
+#include "MCP.h"
 #include "Manager.h"
 #include "Portable.h"
 #include "Serialization.h"
@@ -17,7 +18,7 @@ namespace {
             if (!Cooking::Manager::GetSingleton()->Initialize()) return;
             configured = Cooking::Hooks::Install();
             if (configured) {
-                Cooking::config.RegisterMenu();
+                Cooking::MCP::Register();
                 Cooking::Portable::GetSingleton()->Initialize();
                 const auto events = RE::ScriptEventSourceHolder::GetSingleton();
                 events->AddEventSink<RE::TESContainerChangedEvent>(Cooking::Manager::GetSingleton());

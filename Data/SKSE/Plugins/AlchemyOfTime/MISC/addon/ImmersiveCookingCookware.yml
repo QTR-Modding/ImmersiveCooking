@@ -8,4 +8,3 @@ formsLists:
   timeModulators:
   - FormEditorID: qAoTFireMain
     magnitude: 1
-    activation_delay: 0.005556

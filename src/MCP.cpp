@@ -22,4 +22,8 @@ void __stdcall Cooking::MCP::DrawSettings() {
     if (ImGuiMCP::Checkbox("NPCs Keep Collected Food", &enabled)) {
         config.SetNPCsKeepCollectedFood(enabled);
     }
+    enabled = config.portableCooking.load();
+    if (ImGuiMCP::Checkbox("Portable Cooking", &enabled)) {
+        config.SetPortableCooking(enabled);
+    }
 }

@@ -35,7 +35,7 @@ namespace Cooking {
             RE::ObjectRefHandle furniture;
         } session;
         SkyPromptAPI::ClientID client{};
-        SkyPromptAPI::Prompt prompt{"$CookingTakesTimeCook", 0, 0, SkyPromptAPI::kHold};
+        SkyPromptAPI::Prompt prompt{"$IC_Cook", 0, 0, SkyPromptAPI::kHold};
         RE::TESFurniture* menuFurniture{};
         const AoT_API::Interface* aot{};
     };

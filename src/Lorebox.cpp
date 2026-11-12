@@ -56,21 +56,21 @@ extern "C" __declspec(dllexport) const wchar_t* OnDynamicTranslationRequest(cons
     text.clear();
     const auto storage = Cooking::Manager::GetSingleton()->Storage();
     if (!storage) return text.c_str();
-    if (key == "CookingTakesTimeCheckFood") {
+    if (key == "IC_CheckFood") {
         if (const auto station = RE::CrosshairPickData::GetSingleton()->GetActiveTarget().get()) {
             const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(station->GetFormID()));
             const auto changes = chest ? chest->GetInventoryChanges(true) : nullptr;
             if (changes && changes->entryList) {
                 for (const auto entry : *changes->entryList) {
                     if (entry && entry->object && entry->countDelta > 0 && entry->object->GetPlayable()) {
-                        return Cooking::config.timedCooking.load() ? L"" : L"$CookingTakesTimeCheckFoodNoLimit";
+                        return Cooking::config.timedCooking.load() ? L"" : L"$IC_CheckFoodNoLimit";
                     }
                 }
             }
         }
         return L" ";
     }
-    if (key == "CookingTakesTimeSlots") {
+    if (key == "IC_Slots") {
         if (const auto station = RE::CrosshairPickData::GetSingleton()->GetActiveTarget().get()) {
             if (const auto limit = Cooking::config.GetStationLimit(station->GetBaseObject())) {
                 text = std::format(L"{}/{}", Cooking::CountBatches(station.get()), limit);

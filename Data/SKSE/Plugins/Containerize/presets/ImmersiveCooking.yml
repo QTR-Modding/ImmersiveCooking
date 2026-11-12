@@ -12,7 +12,7 @@ containers:
   skyprompt:
     attach: true
     labels:
-      open: $CookingTakesTimeCheckFood
+      open: $IC_CheckFood
       rename: ''
   initial_items:
   - FormEditorID: 0x803~ImmersiveCooking.esp
@@ -21,7 +21,7 @@ containers:
   skyprompt:
     attach: true
     labels:
-      open: $CookingTakesTimeCheckFood
+      open: $IC_CheckFood
       rename: ''
   initial_items:
   - FormEditorID: 0x803~ImmersiveCooking.esp
@@ -31,7 +31,7 @@ containers:
   skyprompt:
     attach: true
     labels:
-      open: $CookingTakesTimeCheckFood
+      open: $IC_CheckFood
       rename: ''
   initial_items:
   - FormEditorID: 0x803~ImmersiveCooking.esp

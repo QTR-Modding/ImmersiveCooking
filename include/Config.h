@@ -43,6 +43,6 @@ namespace Cooking {
     };
 
     inline Config config;
-    constexpr auto presetsPath = "Data/SKSE/Plugins/CookingTakesTime/presets";
+    constexpr auto presetsPath = "Data/SKSE/Plugins/ImmersiveCooking/presets";
     std::vector<const CSimpleIniA::TKeyVal::value_type*> GetEntries(const CSimpleIniA& ini, const char* section);
 }

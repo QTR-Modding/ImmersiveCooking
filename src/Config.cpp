@@ -77,7 +77,7 @@ bool Cooking::Config::Load() {
     if (batch && loreKeyword) batch->As<RE::TESObjectMISC>()->AddKeyword(loreKeyword);
     ingredients = data->LookupForm<RE::TESObjectMISC>(ingredientsID, pluginFile);
     PresetHelpers::TXT_Helpers::GatherForms("Data/SKSE/Plugins/Containerize/formGroups");
-    PresetHelpers::TXT_Helpers::GatherForms("Data/SKSE/Plugins/CookingTakesTime/formGroups");
+    PresetHelpers::TXT_Helpers::GatherForms("Data/SKSE/Plugins/ImmersiveCooking/formGroups");
     std::unordered_map<RE::BGSConstructibleObject*, RE::BGSKeyword*> workbenchKeywords;
     if (!batch || !timer || !ready || !cooling || !ingredients || !loreKeyword ||
         !LoadRecipes(ini, workbenchKeywords) || !LoadStations(ini)) {

@@ -19,7 +19,7 @@ void Cooking::Config::SetTimedCooking(const bool enabled) {
 
 void Cooking::Config::SetNPCCooking(const bool enabled) {
     npcCooking.store(enabled);
-    SaveFeature("NPCMeals", enabled);
+    SaveFeature("NPCsMakeMeals", enabled);
 }
 
 void Cooking::Config::SetNPCsKeepCollectedFood(const bool enabled) {
@@ -45,7 +45,7 @@ bool Cooking::Config::Load() {
     if (std::filesystem::exists(settingsPath)) {
         if (settings.LoadFile(settingsPath) >= 0) {
             timedCooking.store(settings.GetBoolValue("Features", "CookingTakesTime", true));
-            npcCooking.store(settings.GetBoolValue("Features", "NPCMeals", true));
+            npcCooking.store(settings.GetBoolValue("Features", "NPCsMakeMeals", true));
             npcsKeepCollectedFood.store(settings.GetBoolValue("Features", "NPCsKeepCollectedFood", false));
         } else {
             logger::error("Could not read Immersive Cooking settings.");

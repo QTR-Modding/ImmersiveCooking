@@ -26,6 +26,8 @@ namespace Cooking {
         RE::TESObjectMISC* ingredients{};
         RE::BGSKeyword* loreKeyword{};
         std::atomic_bool timedCooking{true};
+        std::atomic_bool npcCooking{true};
+        std::atomic_bool npcsKeepCollectedFood{false};
         std::string promptTheme;
         LoreboxColors lorebox;
         std::unordered_map<const RE::BGSConstructibleObject*, RE::BGSKeyword*> recipes;
@@ -34,12 +36,17 @@ namespace Cooking {
         std::unordered_map<RE::BGSKeyword*, Station> keywordStations;
         bool Load();
         void SetTimedCooking(bool enabled);
+        void SetNPCCooking(bool enabled);
+        void SetNPCsKeepCollectedFood(bool enabled);
         bool LoadRecipes(const CSimpleIniA& ini,
                          std::unordered_map<RE::BGSConstructibleObject*, RE::BGSKeyword*>& workbenchKeywords);
         bool LoadStations(const CSimpleIniA& ini);
         const Station* GetStation(RE::TESBoundObject* station) const;
         void ApplyRecipes(RE::TESFurniture* furniture, RE::TESBoundObject* station) const;
         std::uint32_t GetStationLimit(RE::TESBoundObject* station) const;
+
+    private:
+        static void SaveFeature(const char* key, bool enabled);
     };
 
     inline Config config;

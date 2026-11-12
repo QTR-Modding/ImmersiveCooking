@@ -33,13 +33,14 @@ RE::BGSConstructibleObject* Cooking::NPC::SelectRecipe(RE::Actor* actor, RE::TES
 }
 
 void Cooking::NPC::CollectFood(RE::Actor* actor, RE::TESObjectREFR* chest, RE::TESNPC* owner) {
+    const auto destination = config.npcsKeepCollectedFood.load() ? actor : nullptr;
     for (const auto& [item, entry] : chest->GetInventory()) {
         if (entry.first <= 0 || IsBatchItem(item) || !entry.second->extraLists) {
             continue;
         }
         for (const auto instance : *entry.second->extraLists) {
             if (instance && instance->GetOwner() == owner) {
-                chest->RemoveItem(item, instance->GetCount(), RE::ITEM_REMOVE_REASON::kRemove, instance, actor);
+                chest->RemoveItem(item, instance->GetCount(), RE::ITEM_REMOVE_REASON::kRemove, instance, destination);
             }
         }
     }
@@ -102,7 +103,7 @@ void Cooking::NPC::UpdateNPC(RE::Actor* actor, RE::TESObjectREFR* station) {
     if (const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(station->GetFormID()))) {
         CollectFood(actor, chest, owner);
     }
-    if (IsFull(station)) {
+    if (!config.npcCooking.load() || IsFull(station)) {
         return;
     }
     const auto recipe = SelectRecipe(actor, furniture);

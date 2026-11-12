@@ -12,7 +12,30 @@ std::vector<const CSimpleIniA::TKeyVal::value_type*> Cooking::GetEntries(const C
     return entries;
 }
 
+void Cooking::Config::SetTimedCooking(const bool enabled) {
+    timedCooking.store(enabled);
+    CSimpleIniA ini;
+    ini.SetUnicode();
+    if (std::filesystem::exists(settingsPath) && ini.LoadFile(settingsPath) < 0) {
+        logger::error("Could not read Immersive Cooking settings.");
+        return;
+    }
+    if (ini.SetBoolValue("Features", "CookingTakesTime", enabled) < 0 || ini.SaveFile(settingsPath) < 0) {
+        logger::error("Could not save Immersive Cooking settings.");
+    }
+}
+
 bool Cooking::Config::Load() {
+    CSimpleIniA settings;
+    settings.SetUnicode();
+    if (std::filesystem::exists(settingsPath)) {
+        if (settings.LoadFile(settingsPath) >= 0) {
+            timedCooking.store(settings.GetBoolValue("Features", "CookingTakesTime", true));
+        } else {
+            logger::error("Could not read Immersive Cooking settings.");
+        }
+    }
+
     const auto data = RE::TESDataHandler::GetSingleton();
     if (!std::filesystem::is_directory(presetsPath)) {
         logger::error("Cooking preset folder '{}' is missing.", presetsPath);
@@ -54,7 +77,7 @@ bool Cooking::Config::Load() {
     if (batch && loreKeyword) batch->As<RE::TESObjectMISC>()->AddKeyword(loreKeyword);
     ingredients = data->LookupForm<RE::TESObjectMISC>(ingredientsID, pluginFile);
     PresetHelpers::TXT_Helpers::GatherForms("Data/SKSE/Plugins/Containerize/formGroups");
-    PresetHelpers::TXT_Helpers::GatherForms("Data/SKSE/Plugins/CookingTakesTime/formGroups");
+    PresetHelpers::TXT_Helpers::GatherForms("Data/SKSE/Plugins/ImmersiveCooking/formGroups");
     std::unordered_map<RE::BGSConstructibleObject*, RE::BGSKeyword*> workbenchKeywords;
     if (!batch || !timer || !ready || !cooling || !ingredients || !loreKeyword ||
         !LoadRecipes(ini, workbenchKeywords) || !LoadStations(ini)) {

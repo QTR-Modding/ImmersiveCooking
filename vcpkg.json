@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
-  "name": "cooking-takes-time",
+  "name": "immersive-cooking",
   "version-string": "0.1.0.0",
   "dependencies": [
     "spdlog",
@@ -15,7 +15,8 @@
     },
     "containerize-api",
     "alchemy-of-time-api",
-    "skyprompt-api"
+    "skyprompt-api",
+    "skse-mcp"
   ],
   "overrides": [
     {

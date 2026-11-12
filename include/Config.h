@@ -4,6 +4,7 @@
 
 namespace Cooking {
     constexpr auto pluginFile = "ImmersiveCooking.esp";
+    constexpr auto settingsPath = "Data/SKSE/Plugins/ImmersiveCooking.ini";
 
     struct LoreboxColors {
         std::wstring title = L"#E9954A";
@@ -24,6 +25,7 @@ namespace Cooking {
         RE::TESBoundObject* cooling{};
         RE::TESObjectMISC* ingredients{};
         RE::BGSKeyword* loreKeyword{};
+        std::atomic_bool timedCooking{true};
         std::string promptTheme;
         LoreboxColors lorebox;
         std::unordered_map<const RE::BGSConstructibleObject*, RE::BGSKeyword*> recipes;
@@ -31,6 +33,7 @@ namespace Cooking {
         std::unordered_map<RE::TESBoundObject*, Station> stations;
         std::unordered_map<RE::BGSKeyword*, Station> keywordStations;
         bool Load();
+        void SetTimedCooking(bool enabled);
         bool LoadRecipes(const CSimpleIniA& ini,
                          std::unordered_map<RE::BGSConstructibleObject*, RE::BGSKeyword*>& workbenchKeywords);
         bool LoadStations(const CSimpleIniA& ini);
@@ -40,6 +43,6 @@ namespace Cooking {
     };
 
     inline Config config;
-    constexpr auto presetsPath = "Data/SKSE/Plugins/CookingTakesTime/presets";
+    constexpr auto presetsPath = "Data/SKSE/Plugins/ImmersiveCooking/presets";
     std::vector<const CSimpleIniA::TKeyVal::value_type*> GetEntries(const CSimpleIniA& ini, const char* section);
 }

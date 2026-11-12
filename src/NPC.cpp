@@ -102,7 +102,7 @@ void Cooking::NPC::UpdateNPC(RE::Actor* actor, RE::TESObjectREFR* station) {
     if (const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(station->GetFormID()))) {
         CollectFood(actor, chest, owner);
     }
-    if (IsFull(station)) {
+    if (!config.npcCooking.load() || IsFull(station)) {
         return;
     }
     const auto recipe = SelectRecipe(actor, furniture);

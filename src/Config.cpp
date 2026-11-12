@@ -14,13 +14,22 @@ std::vector<const CSimpleIniA::TKeyVal::value_type*> Cooking::GetEntries(const C
 
 void Cooking::Config::SetTimedCooking(const bool enabled) {
     timedCooking.store(enabled);
+    SaveFeature("CookingTakesTime", enabled);
+}
+
+void Cooking::Config::SetNPCCooking(const bool enabled) {
+    npcCooking.store(enabled);
+    SaveFeature("NPCCooking", enabled);
+}
+
+void Cooking::Config::SaveFeature(const char* key, const bool enabled) {
     CSimpleIniA ini;
     ini.SetUnicode();
     if (std::filesystem::exists(settingsPath) && ini.LoadFile(settingsPath) < 0) {
         logger::error("Could not read Immersive Cooking settings.");
         return;
     }
-    if (ini.SetBoolValue("Features", "CookingTakesTime", enabled) < 0 || ini.SaveFile(settingsPath) < 0) {
+    if (ini.SetBoolValue("Features", key, enabled) < 0 || ini.SaveFile(settingsPath) < 0) {
         logger::error("Could not save Immersive Cooking settings.");
     }
 }
@@ -31,6 +40,7 @@ bool Cooking::Config::Load() {
     if (std::filesystem::exists(settingsPath)) {
         if (settings.LoadFile(settingsPath) >= 0) {
             timedCooking.store(settings.GetBoolValue("Features", "CookingTakesTime", true));
+            npcCooking.store(settings.GetBoolValue("Features", "NPCCooking", true));
         } else {
             logger::error("Could not read Immersive Cooking settings.");
         }

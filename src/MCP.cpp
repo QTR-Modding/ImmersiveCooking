@@ -14,4 +14,8 @@ void __stdcall Cooking::MCP::DrawSettings() {
     if (ImGuiMCP::Checkbox("Cooking Takes Time", &enabled)) {
         config.SetTimedCooking(enabled);
     }
+    enabled = config.npcCooking.load();
+    if (ImGuiMCP::Checkbox("NPC Cooking", &enabled)) {
+        config.SetNPCCooking(enabled);
+    }
 }

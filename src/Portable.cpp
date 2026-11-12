@@ -10,8 +10,9 @@ void Cooking::Portable::Initialize() {
         logger::error("Portable cooking requires its furniture, AoT and SkyPrompt.");
         return;
     }
-    if (!config.promptTheme.empty() && !SkyPromptAPI::RequestTheme(client, config.promptTheme)) {
-        logger::error("SkyPrompt theme '{}' could not be loaded.", config.promptTheme);
+    constexpr auto theme = "Immersive Cooking";
+    if (!SkyPromptAPI::RequestTheme(client, theme)) {
+        logger::error("SkyPrompt theme '{}' could not be loaded.", theme);
     }
     constexpr SkyPromptAPI::HandshakeKey cooking = 0x435454;
     constexpr SkyPromptAPI::HandshakeKey containerize = 0x4354525A;

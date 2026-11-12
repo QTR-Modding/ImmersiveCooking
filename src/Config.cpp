@@ -72,11 +72,6 @@ bool Cooking::Config::Load() {
             return false;
         }
     }
-    CSimpleIniA::TNamesDepend themes;
-    if (ini.GetAllValues("SkyPrompt", "Theme", themes)) {
-        themes.sort(CSimpleIniA::Entry::LoadOrder());
-        promptTheme = themes.back().pItem;
-    }
     for (const auto [key, color] : std::array{
              std::pair{"TitleColor", &lorebox.title}, std::pair{"CookingColor", &lorebox.cooking},
              std::pair{"CoolingColor", &lorebox.cooling}, std::pair{"SeparatorColor", &lorebox.separator}}) {

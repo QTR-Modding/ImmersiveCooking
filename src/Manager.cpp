@@ -182,8 +182,6 @@ void Cooking::Manager::Discard(const RE::FormID fake) {
 }
 
 void Cooking::Manager::QueueSettlement(RE::FormID fake, bool cancelled) {
-    const auto item = RE::TESForm::LookupByID<RE::TESBoundObject>(fake);
-    if (!item || !IsBatchItem(item)) return;
     {
         std::unique_lock lock(mutex);
         if (!settling.insert(fake).second) return;
@@ -238,7 +236,17 @@ void Cooking::Manager::FinishReadyTransfer(RE::TESObjectREFR* destination, const
 
 RE::BSEventNotifyControl Cooking::Manager::ProcessEvent(const RE::TESContainerChangedEvent* event,
                                                         RE::BSTEventSource<RE::TESContainerChangedEvent>*) {
-    if (!event || !event->newContainer) return RE::BSEventNotifyControl::kContinue;
+    if (!event) {
+        return RE::BSEventNotifyControl::kContinue;
+    }
+    const auto item = RE::TESForm::LookupByID<RE::TESBoundObject>(event->baseObj);
+    const bool is_batch = item && IsBatchItem(item);
+    if (is_batch) {
+        const auto portable = Portable::GetSingleton();
+        portable->UpdateCookingLink(event->oldContainer);
+        portable->UpdateCookingLink(event->newContainer);
+    }
+    if (!event->newContainer) return RE::BSEventNotifyControl::kContinue;
     if (event->baseObj == config.ready->GetFormID()) {
         const auto linked = storage->GetLinkedForm(event->newContainer);
         const auto batch = RE::TESForm::LookupByID<RE::TESBoundObject>(linked);
@@ -253,7 +261,7 @@ RE::BSEventNotifyControl Cooking::Manager::ProcessEvent(const RE::TESContainerCh
                 }
             });
         }
-    } else if (event->newContainer == player_refid) {
+    } else if (is_batch && event->newContainer == player_refid) {
         QueueSettlement(event->baseObj, true);
     }
     return RE::BSEventNotifyControl::kContinue;

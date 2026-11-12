@@ -27,6 +27,7 @@ namespace Cooking {
         RE::BGSKeyword* loreKeyword{};
         std::atomic_bool timedCooking{true};
         std::atomic_bool npcCooking{true};
+        std::atomic_bool portableCooking{true};
         std::atomic_bool npcsKeepCollectedFood{false};
         std::string promptTheme;
         LoreboxColors lorebox;
@@ -37,6 +38,7 @@ namespace Cooking {
         bool Load();
         void SetTimedCooking(bool enabled);
         void SetNPCCooking(bool enabled);
+        void SetPortableCooking(bool enabled);
         void SetNPCsKeepCollectedFood(bool enabled);
         bool LoadRecipes(const CSimpleIniA& ini,
                          std::unordered_map<RE::BGSConstructibleObject*, RE::BGSKeyword*>& workbenchKeywords);

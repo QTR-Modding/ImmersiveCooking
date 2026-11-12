@@ -1,5 +1,6 @@
 #include "Config.h"
 #include <ClibUtil/distribution.hpp>
+#include "SKSEMCP/SKSEMenuFramework.hpp"
 #include "CLibUtilsQTR/PresetHelpers/PresetHelpersTXT.hpp"
 
 std::vector<const CSimpleIniA::TKeyVal::value_type*> Cooking::GetEntries(const CSimpleIniA& ini, const char* section) {
@@ -12,7 +13,41 @@ std::vector<const CSimpleIniA::TKeyVal::value_type*> Cooking::GetEntries(const C
     return entries;
 }
 
+void Cooking::Config::RegisterMenu() {
+    if (SKSEMenuFramework::IsInstalled()) {
+        SKSEMenuFramework::SetSection("Immersive Cooking");
+        SKSEMenuFramework::AddSectionItem("Settings", DrawSettings);
+    }
+}
+
+void __stdcall Cooking::Config::DrawSettings() {
+    bool enabled = config.timedCooking.load();
+    if (!ImGuiMCP::Checkbox("Cooking Takes Time", &enabled)) {
+        return;
+    }
+    config.timedCooking.store(enabled);
+    CSimpleIniA ini;
+    ini.SetUnicode();
+    if (std::filesystem::exists(settingsPath) && ini.LoadFile(settingsPath) < 0) {
+        logger::error("Could not read Immersive Cooking settings.");
+        return;
+    }
+    if (ini.SetBoolValue("Features", "CookingTakesTime", enabled) < 0 || ini.SaveFile(settingsPath) < 0) {
+        logger::error("Could not save Immersive Cooking settings.");
+    }
+}
+
 bool Cooking::Config::Load() {
+    CSimpleIniA settings;
+    settings.SetUnicode();
+    if (std::filesystem::exists(settingsPath)) {
+        if (settings.LoadFile(settingsPath) >= 0) {
+            timedCooking.store(settings.GetBoolValue("Features", "CookingTakesTime", true));
+        } else {
+            logger::error("Could not read Immersive Cooking settings.");
+        }
+    }
+
     const auto data = RE::TESDataHandler::GetSingleton();
     if (!std::filesystem::is_directory(presetsPath)) {
         logger::error("Cooking preset folder '{}' is missing.", presetsPath);

@@ -102,11 +102,16 @@ void Cooking::NPC::UpdateNPC(RE::Actor* actor, RE::TESObjectREFR* station) {
     if (const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(station->GetFormID()))) {
         CollectFood(actor, chest, owner);
     }
-    if (CountBatches(station) >= limit) {
+    if (IsFull(station)) {
         return;
     }
     const auto recipe = SelectRecipe(actor, furniture);
     if (!recipe) {
+        return;
+    }
+    const auto output = recipe->createdItem->As<RE::TESBoundObject>();
+    if (!config.timedCooking.load()) {
+        actor->AddObjectToContainer(output, nullptr, recipe->data.numConstructed, nullptr);
         return;
     }
     auto batch = manager->Prepare(station, recipe, owner);
@@ -119,7 +124,7 @@ void Cooking::NPC::UpdateNPC(RE::Actor* actor, RE::TESObjectREFR* station) {
     for (const auto entry : std::span(recipe->requiredItems.containerObjects, recipe->requiredItems.numContainerObjects)) {
         ingredients->AddObjectToContainer(entry->obj, nullptr, std::abs(entry->count), nullptr);
     }
-    batch->output = recipe->createdItem->As<RE::TESBoundObject>();
+    batch->output = output;
     chest->AddObjectToContainer(batch->output, nullptr, recipe->data.numConstructed, nullptr);
     if (CountItems(chest, batch->output) != recipe->data.numConstructed) {
         manager->Discard(batch->fake);

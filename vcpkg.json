@@ -15,7 +15,8 @@
     },
     "containerize-api",
     "alchemy-of-time-api",
-    "skyprompt-api"
+    "skyprompt-api",
+    "skse-mcp"
   ],
   "overrides": [
     {

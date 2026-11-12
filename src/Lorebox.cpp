@@ -63,7 +63,7 @@ extern "C" __declspec(dllexport) const wchar_t* OnDynamicTranslationRequest(cons
             if (changes && changes->entryList) {
                 for (const auto entry : *changes->entryList) {
                     if (entry && entry->object && entry->countDelta > 0 && entry->object->GetPlayable()) {
-                        return L"";
+                        return Cooking::config.timedCooking.load() ? L"" : L"$CookingTakesTimeCheckFoodNoLimit";
                     }
                 }
             }

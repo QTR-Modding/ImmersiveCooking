@@ -68,6 +68,9 @@ RE::ObjectRefHandle* Cooking::Hooks::RemoveIngredientHook::thunk(RE::PlayerChara
 }
 
 bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* recipe) {
+    if (!config.timedCooking.load()) {
+        return func(recipe);
+    }
     auto manager = Manager::GetSingleton();
     const auto occupied = RE::PlayerCharacter::GetSingleton()->GetOccupiedFurniture().get();
     const auto station = Portable::GetSingleton()->GetStation(occupied.get());

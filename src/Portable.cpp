@@ -4,6 +4,8 @@
 void Cooking::Portable::Initialize() {
     constexpr RE::FormID furnitureID = 0x805;
     menuFurniture = RE::TESDataHandler::GetSingleton()->LookupForm<RE::TESFurniture>(furnitureID, pluginFile);
+    constexpr RE::FormID cookingKeywordID = 0x80D;
+    cookingKeyword = RE::TESDataHandler::GetSingleton()->LookupForm<RE::BGSKeyword>(cookingKeywordID, pluginFile);
     aot = AoT_API::RequestAPI();
     client = SkyPromptAPI::RequestClientID();
     if (!menuFurniture || !aot || !client) {
@@ -46,6 +48,25 @@ bool Cooking::Portable::HasHeat(const RE::TESObjectREFR* pot) const {
            progress.front().triggerID != 0;
 }
 
+void Cooking::Portable::UpdateCookingLink(const RE::FormID chestID) const {
+    if (!cookingKeyword || !chestID) {
+        return;
+    }
+    const auto storage = Manager::GetSingleton()->Storage();
+    const auto pot = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetLinkedForm(chestID));
+    if (!pot || !pot->GetBaseObject()->Is(RE::FormType::Misc) || !config.GetStationLimit(pot->GetBaseObject())) {
+        return;
+    }
+    SetCookingLink(pot, CountBatches(pot) > 0);
+}
+
+void Cooking::Portable::SetCookingLink(RE::TESObjectREFR* pot, const bool cooking) const {
+    const auto target = cooking ? pot : nullptr;
+    if (cookingKeyword && pot->GetLinkedRef(cookingKeyword) != target) {
+        pot->extraList.SetLinkedRef(target, cookingKeyword);
+    }
+}
+
 void Cooking::Portable::UpdateHeat(RE::TESObjectREFR* pot) const {
     if (!pot->GetBaseObject()->Is(RE::FormType::Misc) || !config.GetStationLimit(pot->GetBaseObject())) {
         return;
@@ -53,13 +74,16 @@ void Cooking::Portable::UpdateHeat(RE::TESObjectREFR* pot) const {
     const auto storage = Manager::GetSingleton()->Storage();
     const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(pot->GetFormID()));
     if (!chest) {
+        SetCookingLink(pot, false);
         return;
     }
     const auto heated = HasHeat(pot);
+    bool has_batch = false;
     for (const auto& [item, count] : chest->GetInventoryCounts()) {
         if (count <= 0 || !IsBatchItem(item)) {
             continue;
         }
+        has_batch = true;
         const auto batch = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(item->GetFormID()));
         if (!batch) {
             continue;
@@ -71,6 +95,7 @@ void Cooking::Portable::UpdateHeat(RE::TESObjectREFR* pot) const {
             batch->AddObjectToContainer(config.cooling, nullptr, 1, nullptr);
         }
     }
+    SetCookingLink(pot, has_batch);
 }
 
 void Cooking::Portable::Hide() {

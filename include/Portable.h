@@ -13,6 +13,7 @@ namespace Cooking {
         void Initialize();
         void Reset();
         bool HasHeat(const RE::TESObjectREFR* pot) const;
+        void UpdateCookingLink(RE::FormID chestID) const;
         RE::TESObjectREFRPtr GetStation(RE::TESObjectREFR* furniture) const;
         void ProcessEvent(SkyPromptAPI::PromptEvent event) const override;
         std::span<const SkyPromptAPI::Prompt> GetPrompts() const override;
@@ -26,6 +27,7 @@ namespace Cooking {
     private:
         bool CanCook(RE::TESObjectREFR* pot) const;
         void UpdateHeat(RE::TESObjectREFR* pot) const;
+        void SetCookingLink(RE::TESObjectREFR* pot, bool cooking) const;
         void UpdatePrompt(RE::TESObjectREFR* pot);
         void Hide();
         void Open(RE::TESObjectREFR* pot);
@@ -37,6 +39,7 @@ namespace Cooking {
         SkyPromptAPI::ClientID client{};
         SkyPromptAPI::Prompt prompt{"$IC_Cook", 0, 0, SkyPromptAPI::kHold};
         RE::TESFurniture* menuFurniture{};
+        RE::BGSKeyword* cookingKeyword{};
         const AoT_API::Interface* aot{};
     };
 }

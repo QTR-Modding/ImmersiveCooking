@@ -12,7 +12,7 @@ namespace {
     void OnMessage(SKSE::MessagingInterface::Message* message) {
         if (message->type == SKSE::MessagingInterface::kDataLoaded) {
             if (!Cooking::config.Load()) {
-                logger::error("CookingTakesTime.esp or configured recipes could not be loaded.");
+                logger::error("ImmersiveCooking.esp or configured recipes could not be loaded.");
                 return;
             }
             if (!Cooking::Manager::GetSingleton()->Initialize()) return;

@@ -3,7 +3,7 @@
 #include <ClibUtil/detail/SimpleIni.h>
 
 namespace Cooking {
-    inline constexpr auto pluginFile = "CookingTakesTime.esp";
+    constexpr auto pluginFile = "ImmersiveCooking.esp";
     constexpr auto settingsPath = "Data/SKSE/Plugins/ImmersiveCooking.ini";
 
     struct LoreboxColors {

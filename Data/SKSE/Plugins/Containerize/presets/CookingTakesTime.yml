@@ -1,12 +1,12 @@
 containers:
-- FormEditorID: 0x800~CookingTakesTime.esp
+- FormEditorID: 0x800~ImmersiveCooking.esp
   token_mode: true
   initial_items:
-  - FormEditorID: 0x801~CookingTakesTime.esp
+  - FormEditorID: 0x801~ImmersiveCooking.esp
     count: 1
-  - FormEditorID: 0x804~CookingTakesTime.esp
+  - FormEditorID: 0x804~ImmersiveCooking.esp
     count: 1
-- FormEditorID: 0x804~CookingTakesTime.esp
+- FormEditorID: 0x804~ImmersiveCooking.esp
   token_mode: true
 - FormEditorID: CookingTakesTimePots
   skyprompt:
@@ -15,7 +15,7 @@ containers:
       open: $CookingTakesTimeCheckFood
       rename: ''
   initial_items:
-  - FormEditorID: 0x803~CookingTakesTime.esp
+  - FormEditorID: 0x803~ImmersiveCooking.esp
     count: 1
 - FormEditorID: CookingTakesTimeOvens
   skyprompt:
@@ -24,7 +24,7 @@ containers:
       open: $CookingTakesTimeCheckFood
       rename: ''
   initial_items:
-  - FormEditorID: 0x803~CookingTakesTime.esp
+  - FormEditorID: 0x803~ImmersiveCooking.esp
     count: 1
 - FormEditorID: CookingTakesTimeCookware
   world_storage: true
@@ -34,5 +34,5 @@ containers:
       open: $CookingTakesTimeCheckFood
       rename: ''
   initial_items:
-  - FormEditorID: 0x803~CookingTakesTime.esp
+  - FormEditorID: 0x803~ImmersiveCooking.esp
     count: 1

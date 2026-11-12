@@ -19,7 +19,7 @@ void Cooking::Config::SetTimedCooking(const bool enabled) {
 
 void Cooking::Config::SetNPCCooking(const bool enabled) {
     npcCooking.store(enabled);
-    SaveFeature("NPCCooking", enabled);
+    SaveFeature("NPCsMakeMeals", enabled);
 }
 
 void Cooking::Config::SetPortableCooking(const bool enabled) {
@@ -50,7 +50,7 @@ bool Cooking::Config::Load() {
     if (std::filesystem::exists(settingsPath)) {
         if (settings.LoadFile(settingsPath) >= 0) {
             timedCooking.store(settings.GetBoolValue("Features", "CookingTakesTime", true));
-            npcCooking.store(settings.GetBoolValue("Features", "NPCCooking", true));
+            npcCooking.store(settings.GetBoolValue("Features", "NPCsMakeMeals", true));
             portableCooking.store(settings.GetBoolValue("Features", "PortableCooking", true));
             npcsKeepCollectedFood.store(settings.GetBoolValue("Features", "NPCsKeepCollectedFood", false));
         } else {

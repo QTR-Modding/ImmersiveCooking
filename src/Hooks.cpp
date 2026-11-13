@@ -113,18 +113,13 @@ void Cooking::Hooks::Clone3DHook::Install() {
     constexpr auto checkOffsetSE = 0x1EA;
     constexpr auto checkOffsetAE = 0x30E;
     REL::Relocation site{RE::TESBoundObject::CLONE_3D, REL::Relocate(checkOffsetSE, checkOffsetAE)};
-    constexpr auto callSize = 5;
-    const auto original = RE::TESBoundObject::HAS_ALTERNATE_TEXTURES.address();
-    const auto displacement = static_cast<std::int32_t>(original - (site.address() + callSize));
-    std::array<std::uint8_t, callSize> expected{0xE8};
-    std::memcpy(expected.data() + 1, &displacement, sizeof(displacement));
-    if (!REL::verify_code(site.address(), expected)) {
+    constexpr auto callOpcode = std::byte{0xE8};
+    if (*reinterpret_cast<const std::byte*>(site.address()) != callOpcode) {
         logger::warn("Unexpected HasAlternateTextures call in Clone3D.");
         return;
     }
 
-    func = original;
-    site.write_call<callSize>(thunk);
+    func = site.write_call<5>(thunk);
 }
 
 bool Cooking::Hooks::Install() {

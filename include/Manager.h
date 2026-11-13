@@ -1,5 +1,6 @@
 #pragma once
 #include <shared_mutex>
+#include <CLibUtilsQTR/Serialization.hpp>
 #include "AlchemyOfTime/API.h"
 #include "Config.h"
 #include "Containerize/API.h"
@@ -34,8 +35,9 @@ namespace Cooking {
         void RefreshBatch(const CraftContext& batch) const;
         void UpdateModel(RE::FormID chestID) const;
         void Discard(RE::FormID fake);
+        bool RegisterSerialization();
         void Save(SKSE::SerializationInterface* serialization) const;
-        void Load(SKSE::SerializationInterface* serialization, std::uint32_t length);
+        void Load(SKSE::SerializationInterface* serialization);
         void Reset();
         RE::BSEventNotifyControl ProcessEvent(const RE::TESContainerChangedEvent* event,
                                               RE::BSTEventSource<RE::TESContainerChangedEvent>*) override;
@@ -53,7 +55,8 @@ namespace Cooking {
         const ContainerizeAPI::Interface* storage{};
         const AoT_API::Interface* aot{};
         std::unordered_set<RE::FormID> settling;
-        std::unordered_map<RE::FormID, const RE::BGSConstructibleObject*> batchRecipes;
+        std::unordered_map<RE::FormID, RE::FormID> batchRecipes;
+        ::Serialization::V2::Registry records;
         mutable std::shared_mutex mutex;
     };
 }

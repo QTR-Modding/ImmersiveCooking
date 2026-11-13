@@ -1,0 +1,96 @@
+ownerLists:
+- owners: 0x318FA~Skyrim.esm
+  stages:
+  - no: 0
+    name: ""
+    duration: .inf
+    art_object: 0x811~ImmersiveCooking.esp
+  finalFormEditorID: 0xF~Skyrim.esm
+  timeModulators:
+  - FormEditorID: qAoTFireMain
+    magnitude: 1
+    fx_conditions: [0x80F~ImmersiveCooking.esp]
+    art_object: 0x812~ImmersiveCooking.esp
+    sound: 0x808~ImmersiveCooking.esp
+  - FormEditorID: 0x80F~ImmersiveCooking.esp
+    magnitude: 1
+    art_object: 0x813~ImmersiveCooking.esp
+  - FormEditorID: 0x810~ImmersiveCooking.esp
+    magnitude: 1
+    art_object: 0x814~ImmersiveCooking.esp
+- owners: 0x318FB~Skyrim.esm
+  stages:
+  - no: 0
+    name: ""
+    duration: .inf
+    art_object: 0x815~ImmersiveCooking.esp
+  finalFormEditorID: 0xF~Skyrim.esm
+  timeModulators:
+  - FormEditorID: qAoTFireMain
+    magnitude: 1
+    fx_conditions: [0x80F~ImmersiveCooking.esp]
+    art_object: 0x816~ImmersiveCooking.esp
+    sound: 0x808~ImmersiveCooking.esp
+  - FormEditorID: 0x80F~ImmersiveCooking.esp
+    magnitude: 1
+    art_object: 0x817~ImmersiveCooking.esp
+  - FormEditorID: 0x810~ImmersiveCooking.esp
+    magnitude: 1
+    art_object: 0x814~ImmersiveCooking.esp
+- owners: 0x12FE6~Skyrim.esm
+  stages:
+  - no: 0
+    name: ""
+    duration: .inf
+    art_object: 0x818~ImmersiveCooking.esp
+  finalFormEditorID: 0xF~Skyrim.esm
+  timeModulators:
+  - FormEditorID: qAoTFireMain
+    magnitude: 1
+    fx_conditions: [0x80F~ImmersiveCooking.esp]
+    art_object: 0x819~ImmersiveCooking.esp
+    sound: 0x808~ImmersiveCooking.esp
+  - FormEditorID: 0x80F~ImmersiveCooking.esp
+    magnitude: 1
+    art_object: 0x81A~ImmersiveCooking.esp
+  - FormEditorID: 0x810~ImmersiveCooking.esp
+    magnitude: 1
+    art_object: 0x814~ImmersiveCooking.esp
+- owners: 0x25CFE~Skyrim.esm
+  stages:
+  - no: 0
+    name: ""
+    duration: .inf
+    art_object: 0x81B~ImmersiveCooking.esp
+  finalFormEditorID: 0xF~Skyrim.esm
+  timeModulators:
+  - FormEditorID: qAoTFireMain
+    magnitude: 1
+    fx_conditions: [0x80F~ImmersiveCooking.esp]
+    art_object: 0x81C~ImmersiveCooking.esp
+    sound: 0x808~ImmersiveCooking.esp
+  - FormEditorID: 0x80F~ImmersiveCooking.esp
+    magnitude: 1
+    art_object: 0x81D~ImmersiveCooking.esp
+  - FormEditorID: 0x810~ImmersiveCooking.esp
+    magnitude: 1
+    art_object: 0x814~ImmersiveCooking.esp
+- owners: 0x27F12~Skyrim.esm
+  stages:
+  - no: 0
+    name: ""
+    duration: .inf
+    art_object: 0x81E~ImmersiveCooking.esp
+  finalFormEditorID: 0xF~Skyrim.esm
+  timeModulators:
+  - FormEditorID: qAoTFireMain
+    magnitude: 1
+    fx_conditions: [0x80F~ImmersiveCooking.esp]
+    art_object: 0x81F~ImmersiveCooking.esp
+    sound: 0x808~ImmersiveCooking.esp
+  - FormEditorID: 0x80F~ImmersiveCooking.esp
+    magnitude: 1
+    art_object: 0x820~ImmersiveCooking.esp
+  - FormEditorID: 0x810~ImmersiveCooking.esp
+    magnitude: 1
+    art_object: 0x814~ImmersiveCooking.esp

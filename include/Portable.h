@@ -25,6 +25,8 @@ namespace Cooking {
                                               RE::BSTEventSource<RE::MenuOpenCloseEvent>*) override;
 
     private:
+        static void EnableCookwareModelCloning();
+        static bool HasPlayableContents(RE::TESObjectREFR* chest);
         bool CanCook(RE::TESObjectREFR* pot) const;
         void UpdateHeat(RE::TESObjectREFR* pot) const;
         void SetCookingLink(RE::TESObjectREFR* pot, bool cooking) const;
@@ -40,6 +42,8 @@ namespace Cooking {
         SkyPromptAPI::Prompt prompt{"$IC_Cook", 0, 0, SkyPromptAPI::kHold};
         RE::TESFurniture* menuFurniture{};
         RE::BGSKeyword* cookingKeyword{};
+        RE::BGSPerk* hasContentsPerk{};
+        RE::BGSPerk* alwaysPerk{};
         const AoT_API::Interface* aot{};
     };
 }

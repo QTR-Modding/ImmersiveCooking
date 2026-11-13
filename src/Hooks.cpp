@@ -101,6 +101,27 @@ bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* rec
     return true;
 }
 
+bool Cooking::Hooks::Clone3DHook::thunk(RE::TESBoundObject* object, RE::TESObjectREFR* ref) {
+    if (ref && ref->GetParentCell() && object->Is(RE::FormType::Misc) && config.GetStationLimit(object) &&
+        ref != RE::Inventory3DManager::GetSingleton()->tempRef) {
+        return true;
+    }
+    return func(object, ref);
+}
+
+void Cooking::Hooks::Clone3DHook::Install() {
+    constexpr auto checkOffsetSE = 0x1EA;
+    constexpr auto checkOffsetAE = 0x30E;
+    REL::Relocation site{RE::TESBoundObject::CLONE_3D, REL::Relocate(checkOffsetSE, checkOffsetAE)};
+    constexpr auto callOpcode = std::byte{0xE8};
+    if (*reinterpret_cast<const std::byte*>(site.address()) != callOpcode) {
+        logger::warn("Unexpected HasAlternateTextures call in Clone3D.");
+        return;
+    }
+
+    func = site.write_call<5>(thunk);
+}
+
 bool Cooking::Hooks::Install() {
     constexpr auto craftOffsetSE = 0x3A;
     constexpr auto craftOffsetAE = 0x43;
@@ -121,5 +142,6 @@ bool Cooking::Hooks::Install() {
     RemoveIngredientHook::func = playerTable.write_vfunc(removeItemIndex, RemoveIngredientHook::thunk);
     REL::Relocation furnitureTable{RE::VTABLE_TESFurniture[0]};
     ActivatePotHook::func = furnitureTable.write_vfunc(activateIndex, ActivatePotHook::thunk);
+    Clone3DHook::Install();
     return true;
 }

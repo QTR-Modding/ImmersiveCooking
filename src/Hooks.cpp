@@ -112,30 +112,19 @@ bool Cooking::Hooks::Clone3DHook::thunk(RE::TESBoundObject* object, RE::TESObjec
 void Cooking::Hooks::Clone3DHook::Install() {
     constexpr auto checkOffsetSE = 0x1EA;
     constexpr auto checkOffsetAE = 0x30E;
-    constexpr auto patternSE = REL::make_pattern<"A8 01 75 3B 48 8B D6 49 8B CF E8 ?? ?? ?? ?? 84 C0 75 2C">();
-    constexpr auto patternAE = REL::make_pattern<"A8 01 0F 85 46 FE FF FF 48 8B D7 49 8B CF E8 ?? ?? ?? ?? 84 C0 0F 85 33 FE FF FF">();
-    const REL::Relocation site{RE::TESBoundObject::CLONE_3D, REL::Relocate(checkOffsetSE, checkOffsetAE)};
-    const auto address = site.address();
-    const auto matches = REL::Module::IsAE() ? patternAE.match(address - 14) : patternSE.match(address - 10);
-    if (!matches) {
-        logger::warn("Could not install the cookware clone hook.");
-        return;
-    }
-
+    REL::Relocation site{RE::TESBoundObject::CLONE_3D, REL::Relocate(checkOffsetSE, checkOffsetAE)};
     constexpr auto callSize = 5;
-    const auto next = address + callSize;
     const auto original = RE::TESBoundObject::HAS_ALTERNATE_TEXTURES.address();
-    const auto displacement = static_cast<std::int32_t>(original - next);
-    std::int32_t currentDisplacement;
-    std::memcpy(&currentDisplacement, reinterpret_cast<const void*>(next - sizeof(currentDisplacement)),
-                sizeof(currentDisplacement));
-    if (currentDisplacement != displacement) {
-        logger::warn("The cookware clone check has been replaced.");
+    const auto displacement = static_cast<std::int32_t>(original - (site.address() + callSize));
+    std::array<std::uint8_t, callSize> expected{0xE8};
+    std::memcpy(expected.data() + 1, &displacement, sizeof(displacement));
+    if (!REL::verify_code(site.address(), expected)) {
+        logger::warn("Unexpected HasAlternateTextures call in Clone3D.");
         return;
     }
 
     func = original;
-    SKSE::GetTrampoline().write_call<callSize>(address, thunk);
+    site.write_call<callSize>(thunk);
 }
 
 bool Cooking::Hooks::Install() {

@@ -8,7 +8,7 @@ containers:
     count: 1
 - FormEditorID: 0x804~ImmersiveCooking.esp
   token_mode: true
-- FormEditorID: CookingTakesTimePots
+- FormEditorID: ImmersiveCookingPots
   skyprompt:
     attach: true
     theme: Immersive Cooking
@@ -18,7 +18,7 @@ containers:
   initial_items:
   - FormEditorID: 0x803~ImmersiveCooking.esp
     count: 1
-- FormEditorID: CookingTakesTimeOvens
+- FormEditorID: ImmersiveCookingOvens
   skyprompt:
     attach: true
     theme: Immersive Cooking
@@ -28,7 +28,7 @@ containers:
   initial_items:
   - FormEditorID: 0x803~ImmersiveCooking.esp
     count: 1
-- FormEditorID: CookingTakesTimeCookware
+- FormEditorID: ImmersiveCookingPortables
   world_storage: true
   skyprompt:
     attach: true

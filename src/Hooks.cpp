@@ -101,6 +101,44 @@ bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* rec
     return true;
 }
 
+bool Cooking::Hooks::CloneCookwareHook::thunk(RE::TESBoundObject* object, RE::TESObjectREFR* ref) {
+    if (ref && ref->GetParentCell() && object->Is(RE::FormType::Misc) && config.GetStationLimit(object) &&
+        ref != RE::Inventory3DManager::GetSingleton()->tempRef) {
+        return true;
+    }
+    return func(object, ref);
+}
+
+void Cooking::Hooks::CloneCookwareHook::Install() {
+    constexpr REL::VariantID clone3D{17274, 17667, 0x233740};
+    constexpr REL::VariantID cloneCheck{14662, 14839, 0x1ABB50};
+    constexpr auto checkOffsetSE = 0x1EA;
+    constexpr auto checkOffsetAE = 0x30E;
+    constexpr auto patternSE = REL::make_pattern<"A8 01 75 3B 48 8B D6 49 8B CF E8 ?? ?? ?? ?? 84 C0 75 2C">();
+    constexpr auto patternAE = REL::make_pattern<"A8 01 0F 85 46 FE FF FF 48 8B D7 49 8B CF E8 ?? ?? ?? ?? 84 C0 0F 85 33 FE FF FF">();
+    const REL::Relocation site{clone3D, REL::Relocate(checkOffsetSE, checkOffsetAE)};
+    const auto address = site.address();
+    const auto matches = REL::Module::IsAE() ? patternAE.match(address - 14) : patternSE.match(address - 10);
+    if (!matches) {
+        logger::warn("Could not install the cookware clone hook.");
+        return;
+    }
+
+    constexpr auto callSize = 5;
+    const auto next = address + callSize;
+    const auto displacement = static_cast<std::int32_t>(cloneCheck.address() - next);
+    std::int32_t currentDisplacement;
+    std::memcpy(&currentDisplacement, reinterpret_cast<const void*>(next - sizeof(currentDisplacement)),
+                sizeof(currentDisplacement));
+    if (currentDisplacement != displacement) {
+        logger::warn("The cookware clone check has been replaced.");
+        return;
+    }
+
+    func = cloneCheck.address();
+    SKSE::GetTrampoline().write_call<callSize>(address, thunk);
+}
+
 bool Cooking::Hooks::Install() {
     constexpr auto craftOffsetSE = 0x3A;
     constexpr auto craftOffsetAE = 0x43;
@@ -121,5 +159,6 @@ bool Cooking::Hooks::Install() {
     RemoveIngredientHook::func = playerTable.write_vfunc(removeItemIndex, RemoveIngredientHook::thunk);
     REL::Relocation furnitureTable{RE::VTABLE_TESFurniture[0]};
     ActivatePotHook::func = furnitureTable.write_vfunc(activateIndex, ActivatePotHook::thunk);
+    CloneCookwareHook::Install();
     return true;
 }

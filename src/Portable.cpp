@@ -11,7 +11,6 @@ void Cooking::Portable::Initialize() {
     constexpr RE::FormID alwaysID = 0x810;
     hasContentsPerk = data->LookupForm<RE::BGSPerk>(hasContentsID, pluginFile);
     alwaysPerk = data->LookupForm<RE::BGSPerk>(alwaysID, pluginFile);
-    EnableCookwareModelCloning();
     aot = AoT_API::RequestAPI();
     client = SkyPromptAPI::RequestClientID();
     if (!menuFurniture || !aot || !client) {
@@ -31,26 +30,6 @@ void Cooking::Portable::Initialize() {
     SKSE::GetCrosshairRefEventSource()->AddEventSink(this);
     SKSE::GetModCallbackEventSource()->AddEventSink(this);
     RE::UI::GetSingleton()->AddEventSink<RE::MenuOpenCloseEvent>(this);
-}
-
-void Cooking::Portable::EnableCookwareModelCloning() {
-    for (const auto& [form, station] : config.stations) {
-        const auto cookware = form->As<RE::TESObjectMISC>();
-        if (!cookware || !station.limit) {
-            continue;
-        }
-
-        const auto path = cookware->GetModel();
-        RE::NiPointer<RE::NiNode> model;
-        if (RE::BSModelDB::Demand(path, model, {}) != RE::BSResource::ErrorCode::kNone || !model) {
-            logger::warn("Could not load {} to enable model cloning.", path);
-            continue;
-        }
-        if (const auto flags = model->GetExtraData<RE::BSXFlags>("BSX")) {
-            using Flag = RE::BSXFlags::Flag;
-            flags->SetFlags(static_cast<Flag>(std::to_underlying(flags->GetFlags()) | std::to_underlying(Flag::kAddon)));
-        }
-    }
 }
 
 bool Cooking::Portable::CanCook(RE::TESObjectREFR* pot) const {

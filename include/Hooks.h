@@ -6,6 +6,12 @@ namespace Cooking::Hooks {
     void FullMessage();
     bool Install();
 
+    struct CloneCookwareHook {
+        static void Install();
+        static bool thunk(RE::TESBoundObject* object, RE::TESObjectREFR* ref);
+        static inline REL::Relocation<decltype(thunk)> func;
+    };
+
     struct CreateFoodHook {
         static bool thunk(const RE::BGSConstructibleObject* recipe);
         static inline REL::Relocation<decltype(thunk)> func;

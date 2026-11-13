@@ -241,7 +241,7 @@ RE::BSEventNotifyControl Cooking::Manager::ProcessEvent(const RE::TESContainerCh
     }
     const auto item = RE::TESForm::LookupByID<RE::TESBoundObject>(event->baseObj);
     const bool is_batch = item && IsBatchItem(item);
-    if (is_batch) {
+    if (item && item->GetPlayable()) {
         const auto portable = Portable::GetSingleton();
         portable->UpdateCookingLink(event->oldContainer);
         portable->UpdateCookingLink(event->newContainer);

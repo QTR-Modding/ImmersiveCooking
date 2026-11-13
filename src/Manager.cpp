@@ -115,7 +115,7 @@ std::optional<Cooking::CraftContext> Cooking::Manager::Prepare(const RE::TESObje
     SetSpeed(chest, recipe);
     {
         std::unique_lock lock(mutex);
-        batchRecipes[chest->GetFormID()] = recipe;
+        batchRecipes[chest->GetFormID()] = recipe->GetFormID();
     }
     if (station->GetBaseObject()->Is(RE::FormType::Misc) &&
         !Portable::GetSingleton()->HasHeat(station)) {
@@ -271,14 +271,14 @@ void Cooking::Manager::OnGameLoaded() {
     std::vector<RE::FormID> chests(storage->GetChests(config.batch->GetFormID(), {}));
     storage->GetChests(config.batch->GetFormID(), chests);
     for (const auto chestID : chests) {
-        const RE::BGSConstructibleObject* recipe{};
+        RE::FormID recipeID{};
         {
             std::shared_lock lock(mutex);
             if (const auto found = batchRecipes.find(chestID); found != batchRecipes.end()) {
-                recipe = found->second;
+                recipeID = found->second;
             }
         }
-        if (recipe) {
+        if (const auto recipe = RE::TESForm::LookupByID<RE::BGSConstructibleObject>(recipeID)) {
             if (const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(chestID)) {
                 SetSpeed(chest, recipe);
             }

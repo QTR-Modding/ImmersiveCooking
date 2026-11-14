@@ -1,0 +1,12 @@
+containers:
+- FormEditorID: ImmersiveCookingClosedPots
+  world_storage: true
+  skyprompt:
+    attach: true
+    theme: Immersive Cooking
+    labels:
+      open: $IC_CheckFood
+      rename: ''
+  initial_items:
+  - FormEditorID: 0x803~ImmersiveCooking.esp
+    count: 1

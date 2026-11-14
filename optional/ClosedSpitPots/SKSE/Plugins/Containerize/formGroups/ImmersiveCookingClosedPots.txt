@@ -1,0 +1,6 @@
+0x800~ImmersiveCookingClosedPots.esp
+0x801~ImmersiveCookingClosedPots.esp
+0x802~ImmersiveCookingClosedPots.esp
+0x803~ImmersiveCookingClosedPots.esp
+0x804~ImmersiveCookingClosedPots.esp
+0x805~ImmersiveCookingClosedPots.esp

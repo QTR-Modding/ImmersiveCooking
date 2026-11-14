@@ -1,0 +1,16 @@
+ownerLists:
+- owners:
+  - 0x800~ImmersiveCookingClosedPots.esp
+  - 0x801~ImmersiveCookingClosedPots.esp
+  - 0x802~ImmersiveCookingClosedPots.esp
+  - 0x803~ImmersiveCookingClosedPots.esp
+  - 0x804~ImmersiveCookingClosedPots.esp
+  - 0x805~ImmersiveCookingClosedPots.esp
+  stages:
+  - no: 0
+    name: ""
+    duration: .inf
+  finalFormEditorID: 0xF~Skyrim.esm
+  timeModulators:
+  - FormEditorID: qAoTFireMain
+    magnitude: 1

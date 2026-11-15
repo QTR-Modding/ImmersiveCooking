@@ -47,6 +47,7 @@ namespace Cooking {
         RE::BSEventNotifyControl ProcessEvent(const RE::TESFurnitureEvent* event,
                                               RE::BSTEventSource<RE::TESFurnitureEvent>*) override;
         const ContainerizeAPI::Interface* Storage() const { return storage; }
+        RE::TESObjectREFR* GetLinkedReference(RE::FormID chestID) const;
         RE::TESObjectREFR* FindCookingStationForChest(const RE::TESObjectREFR* chest) const;
         std::wstring BuildLore(RE::FormID fake) const;
 

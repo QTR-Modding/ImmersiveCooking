@@ -234,15 +234,19 @@ void Cooking::Manager::Settle(RE::FormID fake, bool cancelled) {
     }
 }
 
+RE::TESObjectREFR* Cooking::Manager::GetLinkedReference(const RE::FormID chestID) const {
+    return RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetLinkedForm(chestID));
+}
+
 RE::TESObjectREFR* Cooking::Manager::FindCookingStationForChest(const RE::TESObjectREFR* chest) const {
-    const auto station = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetLinkedForm(chest->GetFormID()));
+    const auto station = GetLinkedReference(chest->GetFormID());
     const auto furniture = station ? station->GetBaseObject()->As<RE::TESFurniture>() : nullptr;
     return furniture && config.GetStationLimit(furniture) ? station : nullptr;
 }
 
 void Cooking::Manager::FinishReadyTransfer(RE::TESObjectREFR* destination, const std::int32_t count) const {
     destination->RemoveItem(config.ready, count, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
-    const auto station = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetLinkedForm(destination->GetFormID()));
+    const auto station = GetLinkedReference(destination->GetFormID());
     if (station) {
         if (const auto actor = NPC::FindUser(station).get()) {
             NPC::UpdateNPC(actor.get(), station, NPC::CookingTrigger::BatchFinished);

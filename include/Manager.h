@@ -19,7 +19,9 @@ namespace Cooking {
 
     std::size_t CountBatches(const RE::TESObjectREFR* station);
     bool IsFull(RE::TESObjectREFR* station);
+    bool HasPlayableContents(RE::TESObjectREFR* chest);
     bool IsBatchItem(const RE::TESBoundObject* item);
+    bool IsBatchOutput(const RE::TESBoundObject* item);
     bool IsIngredientContainer(const RE::TESBoundObject* item);
     RE::TESBoundObject* FindIngredients(RE::TESObjectREFR* chest);
     bool RemoveIngredientContainer(RE::TESObjectREFR* chest, RE::TESBoundObject* item, bool consume);

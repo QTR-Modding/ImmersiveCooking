@@ -38,9 +38,21 @@ bool Cooking::IsFull(RE::TESObjectREFR* station) {
     return limit && CountBatches(station) >= limit;
 }
 
+bool Cooking::HasPlayableContents(RE::TESObjectREFR* chest) {
+    const auto changes = chest->GetInventoryChanges(true);
+    return changes && changes->entryList && std::ranges::any_of(*changes->entryList, [](const auto entry) {
+        return entry && entry->object && entry->countDelta > 0 && entry->object->GetPlayable();
+    });
+}
+
 bool Cooking::IsBatchItem(const RE::TESBoundObject* item) {
     const auto batch = item->As<RE::TESObjectMISC>();
     return batch && batch->HasKeyword(config.loreKeyword);
+}
+
+bool Cooking::IsBatchOutput(const RE::TESBoundObject* item) {
+    return item != config.batch && item != config.timer && item != config.ready && item != config.cooling &&
+           !IsIngredientContainer(item);
 }
 
 bool Cooking::IsIngredientContainer(const RE::TESBoundObject* item) {
@@ -144,9 +156,9 @@ void Cooking::Manager::UpdateModel(const RE::FormID chestID) const {
         return;
     }
     for (const auto& [item, count] : chest->GetInventoryCounts()) {
-        if (count <= 0 || item == config.batch || item == config.timer || item == config.ready || item == config.cooling ||
-            IsIngredientContainer(item))
+        if (count <= 0 || !IsBatchOutput(item)) {
             continue;
+        }
         if (const auto model = item->As<RE::TESModelTextureSwap>()) {
             batch->As<RE::TESModelTextureSwap>()->CopyComponent(model);
             return;

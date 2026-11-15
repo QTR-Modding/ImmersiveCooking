@@ -1,5 +1,5 @@
 containers:
-- FormEditorID: ImmersiveCookingClosedPots
+- FormEditorID: ImmersiveCookingContainerPots
   world_storage: true
   skyprompt:
     attach: true

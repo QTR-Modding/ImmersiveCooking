@@ -106,39 +106,39 @@ bool Cooking::Hooks::Clone3DHook::thunk(RE::TESBoundObject* object, RE::TESObjec
     return func(object, ref);
 }
 
-void Cooking::Hooks::Clone3DHook::Install() {
-    constexpr auto checkOffsetSE = 0x1EA;
-    constexpr auto checkOffsetAE = 0x30E;
-    REL::Relocation site{RE::TESBoundObject::CLONE_3D, REL::Relocate(checkOffsetSE, checkOffsetAE)};
-    constexpr auto callOpcode = std::byte{0xE8};
-    if (*reinterpret_cast<const std::byte*>(site.address()) != callOpcode) {
-        logger::warn("Unexpected HasAlternateTextures call in Clone3D.");
+void Cooking::Hooks::StealingFlagsHook::thunk(const RE::BSTArray<RE::ItemList::Item*>& items,
+                                             const RE::ContainerMenu::ItemOwner& owner) {
+    func(items, owner);
+    if (owner.isNPCMode) {
         return;
     }
-
-    func = site.write_call<5>(thunk);
+    RE::TESObjectREFRPtr inventory;
+    if (!RE::LookupReferenceByHandle(owner.owner, inventory) ||
+        !Manager::GetSingleton()->FindCookingStationForChest(inventory.get())) {
+        return;
+    }
+    for (const auto item : items) {
+        if (item->data.owner == owner.owner) {
+            NPC::ShowTheftHand(item->data.objDesc, item->obj, "isStealing");
+        }
+    }
 }
 
-bool Cooking::Hooks::Install() {
-    constexpr auto craftOffsetSE = 0x3A;
-    constexpr auto craftOffsetAE = 0x43;
-    REL::Relocation site{RELOCATION_ID(50476, 51369), REL::Relocate(craftOffsetSE, craftOffsetAE)};
-    constexpr auto callOpcode = std::byte{0xE8};
-    if (*reinterpret_cast<const std::byte*>(site.address()) != callOpcode) {
-        logger::error("Crafting callsite has been replaced by another hook.");
-        return false;
-    }
-    constexpr std::size_t trampolineSize = 32;
+void Cooking::Hooks::Install() {
+    REL::Relocation craftSite{RELOCATION_ID(50476, 51369), REL::Relocate(0x3A, 0x43)};
     constexpr std::size_t addObjectToContainerIndex = 0x5A;
     constexpr std::size_t removeItemIndex = 0x56;
     constexpr std::size_t activateIndex = 0x37;
-    SKSE::AllocTrampoline(trampolineSize);
-    CreateFoodHook::func = site.write_call<5>(CreateFoodHook::thunk);
+    SKSE::AllocTrampoline(48);
+    CreateFoodHook::func = craftSite.write_call<5>(CreateFoodHook::thunk);
     REL::Relocation playerTable{RE::VTABLE_PlayerCharacter[0]};
     AddOutputHook::func = playerTable.write_vfunc(addObjectToContainerIndex, AddOutputHook::thunk);
     RemoveIngredientHook::func = playerTable.write_vfunc(removeItemIndex, RemoveIngredientHook::thunk);
     REL::Relocation furnitureTable{RE::VTABLE_TESFurniture[0]};
     ActivatePotHook::func = furnitureTable.write_vfunc(activateIndex, ActivatePotHook::thunk);
-    Clone3DHook::Install();
-    return true;
+    REL::Relocation clone3D{RE::TESBoundObject::CLONE_3D, REL::Relocate(0x1EA, 0x30E)};
+    Clone3DHook::func = clone3D.write_call<5>(Clone3DHook::thunk);
+    REL::Relocation stealingFlags{RE::ContainerMenu::STEALING_FLAGS_CALLER, RE::ContainerMenu::STEALING_FLAGS_CALL_OFFSET};
+    StealingFlagsHook::func = stealingFlags.write_call<5>(StealingFlagsHook::thunk);
+    InstallQuickLoot();
 }

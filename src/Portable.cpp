@@ -60,8 +60,7 @@ void Cooking::Portable::UpdateCookingLink(const RE::FormID chestID) const {
     if (!cookingKeyword || !chestID) {
         return;
     }
-    const auto storage = Manager::GetSingleton()->Storage();
-    const auto pot = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetLinkedForm(chestID));
+    const auto pot = Manager::GetSingleton()->GetLinkedReference(chestID);
     if (!pot || !pot->GetBaseObject()->Is(RE::FormType::Misc) || !config.GetStationLimit(pot->GetBaseObject())) {
         return;
     }

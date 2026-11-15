@@ -7,7 +7,6 @@
 
 
 namespace {
-    inline bool configured{};
     // ReSharper disable once CppParameterMayBeConstPtrOrRef
     void OnMessage(SKSE::MessagingInterface::Message* message) {
         if (message->type == SKSE::MessagingInterface::kDataLoaded) {
@@ -16,14 +15,12 @@ namespace {
                 return;
             }
             if (!Cooking::Manager::GetSingleton()->Initialize()) return;
-            configured = Cooking::Hooks::Install();
-            if (configured) {
-                Cooking::MCP::Register();
-                Cooking::Portable::GetSingleton()->Initialize();
-                const auto events = RE::ScriptEventSourceHolder::GetSingleton();
-                events->AddEventSink<RE::TESContainerChangedEvent>(Cooking::Manager::GetSingleton());
-                events->AddEventSink<RE::TESFurnitureEvent>(Cooking::Manager::GetSingleton());
-            }
+            Cooking::Hooks::Install();
+            Cooking::MCP::Register();
+            Cooking::Portable::GetSingleton()->Initialize();
+            const auto events = RE::ScriptEventSourceHolder::GetSingleton();
+            events->AddEventSink<RE::TESContainerChangedEvent>(Cooking::Manager::GetSingleton());
+            events->AddEventSink<RE::TESFurnitureEvent>(Cooking::Manager::GetSingleton());
         } else if (message->type == SKSE::MessagingInterface::kPreLoadGame) {
             Cooking::Manager::GetSingleton()->Reset();
             Cooking::Portable::GetSingleton()->Reset();
@@ -33,7 +30,10 @@ namespace {
                 Cooking::Manager::GetSingleton()->Reset();
                 Cooking::Portable::GetSingleton()->Reset();
             }
-            if (configured) Cooking::Manager::GetSingleton()->OnGameLoaded();
+            const auto manager = Cooking::Manager::GetSingleton();
+            if (manager->Storage()) {
+                manager->OnGameLoaded();
+            }
         }
     }
 }

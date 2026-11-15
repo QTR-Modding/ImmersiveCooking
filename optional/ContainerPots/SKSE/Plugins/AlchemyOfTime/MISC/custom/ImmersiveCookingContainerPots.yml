@@ -1,0 +1,16 @@
+ownerLists:
+- owners:
+  - 0x821~ImmersiveCooking.esp
+  - 0x822~ImmersiveCooking.esp
+  - 0x823~ImmersiveCooking.esp
+  - 0x824~ImmersiveCooking.esp
+  - 0x825~ImmersiveCooking.esp
+  - 0x826~ImmersiveCooking.esp
+  stages:
+  - no: 0
+    name: ""
+    duration: .inf
+  finalFormEditorID: 0xF~Skyrim.esm
+  timeModulators:
+  - FormEditorID: qAoTFireMain
+    magnitude: 1

@@ -106,19 +106,6 @@ bool Cooking::Hooks::Clone3DHook::thunk(RE::TESBoundObject* object, RE::TESObjec
     return func(object, ref);
 }
 
-void Cooking::Hooks::Clone3DHook::Install() {
-    constexpr auto checkOffsetSE = 0x1EA;
-    constexpr auto checkOffsetAE = 0x30E;
-    REL::Relocation site{RE::TESBoundObject::CLONE_3D, REL::Relocate(checkOffsetSE, checkOffsetAE)};
-    constexpr auto callOpcode = std::byte{0xE8};
-    if (*reinterpret_cast<const std::byte*>(site.address()) != callOpcode) {
-        logger::warn("Unexpected HasAlternateTextures call in Clone3D.");
-        return;
-    }
-
-    func = site.write_call<5>(thunk);
-}
-
 void Cooking::Hooks::StealingFlagsHook::thunk(const RE::BSTArray<RE::ItemList::Item*>& items,
                                              const RE::ContainerMenu::ItemOwner& owner) {
     func(items, owner);
@@ -136,59 +123,26 @@ void Cooking::Hooks::StealingFlagsHook::thunk(const RE::BSTArray<RE::ItemList::I
     }
 }
 
-void Cooking::Hooks::StealingFlagsHook::Install() {
-    constexpr std::size_t callSize = 5;
-    constexpr auto callOpcode = std::byte{0xE8};
-    REL::Relocation site{RE::ContainerMenu::STEALING_FLAGS_CALLER, RE::ContainerMenu::STEALING_FLAGS_CALL_OFFSET};
-    const REL::Relocation native{RE::ContainerMenu::SET_IS_STEALING_FLAGS};
-    const auto instruction = reinterpret_cast<const std::byte*>(site.address());
-    if (*instruction != callOpcode) {
-        logger::warn("Unexpected container menu theft flag instruction.");
-        return;
-    }
-    std::int32_t displacement;
-    std::memcpy(&displacement, instruction + 1, sizeof(displacement));
-    const auto previous = instruction + callSize + displacement;
-    if (reinterpret_cast<std::uintptr_t>(previous) != native.address()) {
-        constexpr std::array<std::uint8_t, 6> trampolineJump{0xFF, 0x25};
-        const auto containerize = GetModuleHandleW(L"Containerize.dll");
-        HMODULE module = nullptr;
-        const wchar_t* target = nullptr;
-        if (std::memcmp(previous, trampolineJump.data(), trampolineJump.size()) == 0) {
-            std::memcpy(&target, previous + trampolineJump.size(), sizeof(target));
-        }
-        if (!containerize || !target ||
-            !GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-                                target, &module) || module != containerize) {
-            logger::warn("Unexpected container menu theft flag call target.");
-            return;
-        }
-    }
-    func = site.write_call<callSize>(thunk);
-}
-
-bool Cooking::Hooks::Install() {
+void Cooking::Hooks::Install() {
     constexpr auto craftOffsetSE = 0x3A;
     constexpr auto craftOffsetAE = 0x43;
-    REL::Relocation site{RELOCATION_ID(50476, 51369), REL::Relocate(craftOffsetSE, craftOffsetAE)};
-    constexpr auto callOpcode = std::byte{0xE8};
-    if (*reinterpret_cast<const std::byte*>(site.address()) != callOpcode) {
-        logger::error("Crafting callsite has been replaced by another hook.");
-        return false;
-    }
+    REL::Relocation craftSite{RELOCATION_ID(50476, 51369), REL::Relocate(craftOffsetSE, craftOffsetAE)};
     constexpr std::size_t trampolineSize = 48;
     constexpr std::size_t addObjectToContainerIndex = 0x5A;
     constexpr std::size_t removeItemIndex = 0x56;
     constexpr std::size_t activateIndex = 0x37;
     SKSE::AllocTrampoline(trampolineSize);
-    CreateFoodHook::func = site.write_call<5>(CreateFoodHook::thunk);
+    CreateFoodHook::func = craftSite.write_call<5>(CreateFoodHook::thunk);
     REL::Relocation playerTable{RE::VTABLE_PlayerCharacter[0]};
     AddOutputHook::func = playerTable.write_vfunc(addObjectToContainerIndex, AddOutputHook::thunk);
     RemoveIngredientHook::func = playerTable.write_vfunc(removeItemIndex, RemoveIngredientHook::thunk);
     REL::Relocation furnitureTable{RE::VTABLE_TESFurniture[0]};
     ActivatePotHook::func = furnitureTable.write_vfunc(activateIndex, ActivatePotHook::thunk);
-    Clone3DHook::Install();
-    StealingFlagsHook::Install();
+    constexpr auto cloneOffsetSE = 0x1EA;
+    constexpr auto cloneOffsetAE = 0x30E;
+    REL::Relocation clone3D{RE::TESBoundObject::CLONE_3D, REL::Relocate(cloneOffsetSE, cloneOffsetAE)};
+    Clone3DHook::func = clone3D.write_call<5>(Clone3DHook::thunk);
+    REL::Relocation stealingFlags{RE::ContainerMenu::STEALING_FLAGS_CALLER, RE::ContainerMenu::STEALING_FLAGS_CALL_OFFSET};
+    StealingFlagsHook::func = stealingFlags.write_call<5>(StealingFlagsHook::thunk);
     InstallQuickLoot();
-    return true;
 }

@@ -16,14 +16,13 @@ namespace {
                 return;
             }
             if (!Cooking::Manager::GetSingleton()->Initialize()) return;
-            configured = Cooking::Hooks::Install();
-            if (configured) {
-                Cooking::MCP::Register();
-                Cooking::Portable::GetSingleton()->Initialize();
-                const auto events = RE::ScriptEventSourceHolder::GetSingleton();
-                events->AddEventSink<RE::TESContainerChangedEvent>(Cooking::Manager::GetSingleton());
-                events->AddEventSink<RE::TESFurnitureEvent>(Cooking::Manager::GetSingleton());
-            }
+            Cooking::Hooks::Install();
+            configured = true;
+            Cooking::MCP::Register();
+            Cooking::Portable::GetSingleton()->Initialize();
+            const auto events = RE::ScriptEventSourceHolder::GetSingleton();
+            events->AddEventSink<RE::TESContainerChangedEvent>(Cooking::Manager::GetSingleton());
+            events->AddEventSink<RE::TESFurnitureEvent>(Cooking::Manager::GetSingleton());
         } else if (message->type == SKSE::MessagingInterface::kPreLoadGame) {
             Cooking::Manager::GetSingleton()->Reset();
             Cooking::Portable::GetSingleton()->Reset();

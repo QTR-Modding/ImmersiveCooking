@@ -7,7 +7,6 @@
 
 
 namespace {
-    inline bool configured{};
     // ReSharper disable once CppParameterMayBeConstPtrOrRef
     void OnMessage(SKSE::MessagingInterface::Message* message) {
         if (message->type == SKSE::MessagingInterface::kDataLoaded) {
@@ -17,7 +16,6 @@ namespace {
             }
             if (!Cooking::Manager::GetSingleton()->Initialize()) return;
             Cooking::Hooks::Install();
-            configured = true;
             Cooking::MCP::Register();
             Cooking::Portable::GetSingleton()->Initialize();
             const auto events = RE::ScriptEventSourceHolder::GetSingleton();
@@ -32,7 +30,10 @@ namespace {
                 Cooking::Manager::GetSingleton()->Reset();
                 Cooking::Portable::GetSingleton()->Reset();
             }
-            if (configured) Cooking::Manager::GetSingleton()->OnGameLoaded();
+            const auto manager = Cooking::Manager::GetSingleton();
+            if (manager->Storage()) {
+                manager->OnGameLoaded();
+            }
         }
     }
 }

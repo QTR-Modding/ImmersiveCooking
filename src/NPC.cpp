@@ -31,18 +31,21 @@ const RE::BGSConstructibleObject* Cooking::NPC::SelectRecipe(RE::Actor* actor, R
     return nullptr;
 }
 
-void Cooking::NPC::CollectFood(RE::Actor* actor, RE::TESObjectREFR* chest, const RE::TESNPC* owner) {
+bool Cooking::NPC::CollectFood(RE::Actor* actor, RE::TESObjectREFR* chest, const RE::TESNPC* owner) {
     const auto destination = config.npcsKeepCollectedFood.enabled.load() ? actor : nullptr;
+    bool collected = false;
     for (const auto& [item, entry] : chest->GetInventory()) {
         if (entry.first <= 0 || IsBatchItem(item) || !entry.second->extraLists) {
             continue;
         }
         for (const auto instance : *entry.second->extraLists) {
             if (instance && instance->GetOwner() == owner) {
+                collected = collected || IsBatchOutput(item);
                 chest->RemoveItem(item, instance->GetCount(), RE::ITEM_REMOVE_REASON::kRemove, instance, destination);
             }
         }
     }
+    return collected;
 }
 
 void Cooking::NPC::ReportTheft(RE::TESObjectREFR* from, RE::TESBoundObject* item, std::int32_t count,
@@ -80,7 +83,7 @@ RE::ActorHandle Cooking::NPC::FindUser(RE::TESObjectREFR* station) {
     return {};
 }
 
-void Cooking::NPC::UpdateNPC(RE::Actor* actor, RE::TESObjectREFR* station) {
+void Cooking::NPC::UpdateNPC(RE::Actor* actor, RE::TESObjectREFR* station, const CookingTrigger trigger) {
     const auto furniture = station->GetBaseObject()->As<RE::TESFurniture>();
     if (!furniture) {
         return;
@@ -96,10 +99,10 @@ void Cooking::NPC::UpdateNPC(RE::Actor* actor, RE::TESObjectREFR* station) {
     }
     const auto manager = Manager::GetSingleton();
     const auto storage = manager->Storage();
-    if (const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(station->GetFormID()))) {
-        CollectFood(actor, chest, owner);
-    }
-    if (!config.npcCooking.enabled.load() || IsFull(station)) {
+    const auto stationChest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(station->GetFormID()));
+    const bool collected = stationChest && CollectFood(actor, stationChest, owner);
+    if ((trigger == CookingTrigger::BatchFinished && !collected) ||
+        !config.npcCooking.enabled.load() || IsFull(station)) {
         return;
     }
     const auto recipe = SelectRecipe(actor, furniture);
@@ -144,7 +147,7 @@ RE::BSEventNotifyControl Cooking::Manager::ProcessEvent(const RE::TESFurnitureEv
         const auto npc = actor.get();
         const auto furniture = station.get();
         if (npc && furniture && npc->As<RE::Actor>()->GetOccupiedFurniture() == station) {
-            NPC::UpdateNPC(npc->As<RE::Actor>(), furniture.get());
+            NPC::UpdateNPC(npc->As<RE::Actor>(), furniture.get(), NPC::CookingTrigger::FurnitureEnter);
         }
     });
     return RE::BSEventNotifyControl::kContinue;

@@ -33,7 +33,7 @@ void Cooking::Portable::Initialize() {
 }
 
 bool Cooking::Portable::CanCook(RE::TESObjectREFR* pot) const {
-    if (!config.portableCooking.load() || !pot || pot->IsDeleted() ||
+    if (!config.portableCooking.enabled.load() || !pot || pot->IsDeleted() ||
         RE::PlayerCharacter::GetSingleton()->GetGrabbedRef().get() == pot ||
         !pot->GetBaseObject()->Is(RE::FormType::Misc) ||
         !config.GetStationLimit(pot->GetBaseObject())) {

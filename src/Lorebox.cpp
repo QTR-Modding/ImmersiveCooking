@@ -60,7 +60,7 @@ extern "C" __declspec(dllexport) const wchar_t* OnDynamicTranslationRequest(cons
         if (const auto station = RE::CrosshairPickData::GetSingleton()->GetActiveTarget().get()) {
             const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(station->GetFormID()));
             if (chest && Cooking::HasPlayableContents(chest)) {
-                return Cooking::config.timedCooking.load() ? L"" : L"$IC_CheckFoodNoLimit";
+                return Cooking::config.timedCooking.enabled.load() ? L"" : L"$IC_CheckFoodNoLimit";
             }
         }
         return L" ";

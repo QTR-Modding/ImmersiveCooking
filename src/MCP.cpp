@@ -10,20 +10,11 @@ void Cooking::MCP::Register() {
 }
 
 void __stdcall Cooking::MCP::DrawSettings() {
-    bool enabled = config.timedCooking.load();
-    if (ImGuiMCP::Checkbox("Cooking Takes Time", &enabled)) {
-        config.SetTimedCooking(enabled);
-    }
-    enabled = config.npcCooking.load();
-    if (ImGuiMCP::Checkbox("NPCs Make Meals", &enabled)) {
-        config.SetNPCCooking(enabled);
-    }
-    enabled = config.npcsKeepCollectedFood.load();
-    if (ImGuiMCP::Checkbox("NPCs Keep Collected Food", &enabled)) {
-        config.SetNPCsKeepCollectedFood(enabled);
-    }
-    enabled = config.portableCooking.load();
-    if (ImGuiMCP::Checkbox("Portable Cooking", &enabled)) {
-        config.SetPortableCooking(enabled);
+    for (const auto member : Config::featureToggles) {
+        auto& toggle = config.*member;
+        bool enabled = toggle.enabled.load();
+        if (ImGuiMCP::Checkbox(toggle.label, &enabled)) {
+            Config::SetFeature(toggle, enabled);
+        }
     }
 }

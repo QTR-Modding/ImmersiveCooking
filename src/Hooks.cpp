@@ -113,7 +113,8 @@ void Cooking::Hooks::StealingFlagsHook::thunk(const RE::BSTArray<RE::ItemList::I
         return;
     }
     RE::TESObjectREFRPtr inventory;
-    if (!RE::LookupReferenceByHandle(owner.owner, inventory) || !NPC::GetTheftStation(inventory.get())) {
+    if (!RE::LookupReferenceByHandle(owner.owner, inventory) ||
+        !Manager::GetSingleton()->FindCookingStationForChest(inventory.get())) {
         return;
     }
     for (const auto item : items) {
@@ -125,11 +126,10 @@ void Cooking::Hooks::StealingFlagsHook::thunk(const RE::BSTArray<RE::ItemList::I
 
 void Cooking::Hooks::Install() {
     REL::Relocation craftSite{RELOCATION_ID(50476, 51369), REL::Relocate(0x3A, 0x43)};
-    constexpr std::size_t trampolineSize = 48;
     constexpr std::size_t addObjectToContainerIndex = 0x5A;
     constexpr std::size_t removeItemIndex = 0x56;
     constexpr std::size_t activateIndex = 0x37;
-    SKSE::AllocTrampoline(trampolineSize);
+    SKSE::AllocTrampoline(48);
     CreateFoodHook::func = craftSite.write_call<5>(CreateFoodHook::thunk);
     REL::Relocation playerTable{RE::VTABLE_PlayerCharacter[0]};
     AddOutputHook::func = playerTable.write_vfunc(addObjectToContainerIndex, AddOutputHook::thunk);

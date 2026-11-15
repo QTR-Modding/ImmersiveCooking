@@ -12,7 +12,7 @@ void Cooking::Hooks::InstallQuickLoot() {
             return;
         }
         const auto inventory = event->container.get();
-        if (inventory && NPC::GetTheftStation(inventory.get())) {
+        if (inventory && Manager::GetSingleton()->FindCookingStationForChest(inventory.get())) {
             NPC::ShowTheftHand(event->stack->entry, event->data, "stolen");
         }
     });

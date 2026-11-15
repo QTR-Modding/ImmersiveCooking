@@ -13,7 +13,6 @@ namespace Cooking::NPC {
     RE::TESNPC* GetOwner(RE::Actor* actor);
     const RE::BGSConstructibleObject* SelectRecipe(RE::Actor* actor, RE::TESFurniture* furniture);
     bool CollectFood(RE::Actor* actor, RE::TESObjectREFR* chest, const RE::TESNPC* owner);
-    RE::TESObjectREFR* GetTheftStation(const RE::TESObjectREFR* inventory);
     bool IsTheft(RE::TESForm* owner, std::int32_t value);
     void ShowTheftHand(const RE::InventoryEntryData* entry, RE::GFxValue& row, const char* flag);
     void ReportTheft(const RE::TESObjectREFR* from, RE::TESBoundObject* item, std::int32_t count, RE::TESForm* owner);

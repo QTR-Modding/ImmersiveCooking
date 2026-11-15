@@ -48,13 +48,6 @@ bool Cooking::NPC::CollectFood(RE::Actor* actor, RE::TESObjectREFR* chest, const
     return collected;
 }
 
-RE::TESObjectREFR* Cooking::NPC::GetTheftStation(const RE::TESObjectREFR* inventory) {
-    const auto storage = Manager::GetSingleton()->Storage();
-    const auto station = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetLinkedForm(inventory->GetFormID()));
-    const auto furniture = station ? station->GetBaseObject()->As<RE::TESFurniture>() : nullptr;
-    return furniture && config.GetStationLimit(furniture) ? station : nullptr;
-}
-
 bool Cooking::NPC::IsTheft(RE::TESForm* owner, const std::int32_t value) {
     return owner && !RE::PlayerCharacter::GetSingleton()->IsAllowedToTakeItem(owner, value);
 }
@@ -78,7 +71,7 @@ void Cooking::NPC::ShowTheftHand(const RE::InventoryEntryData* entry, RE::GFxVal
 
 void Cooking::NPC::ReportTheft(const RE::TESObjectREFR* from, RE::TESBoundObject* item, std::int32_t count,
                                RE::TESForm* owner) {
-    const auto target = GetTheftStation(from);
+    const auto target = Manager::GetSingleton()->FindCookingStationForChest(from);
     if (!target) {
         return;
     }

@@ -9,13 +9,12 @@ RE::TESNPC* Cooking::NPC::GetOwner(RE::Actor* actor) {
     return actor->GetActorBase();
 }
 
-RE::BGSConstructibleObject* Cooking::NPC::SelectRecipe(RE::Actor* actor, RE::TESFurniture* furniture) {
+const RE::BGSConstructibleObject* Cooking::NPC::SelectRecipe(RE::Actor* actor, RE::TESFurniture* furniture) {
     const auto [it, inserted] = recipes.try_emplace(furniture);
     auto& candidates = it->second;
     if (inserted) {
-        for (const auto recipe : RE::TESDataHandler::GetSingleton()->GetFormArray<RE::BGSConstructibleObject>()) {
-            if (recipe && config.recipes.contains(recipe) && recipe->data.numConstructed &&
-                recipe->CanBeCreatedOnWorkbench(furniture, false)) {
+        for (const auto recipe : config.recipes | std::views::keys) {
+            if (recipe->data.numConstructed && recipe->CanBeCreatedOnWorkbench(furniture, false)) {
                 candidates.push_back(recipe);
             }
         }

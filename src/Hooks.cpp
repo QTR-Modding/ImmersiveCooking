@@ -137,14 +137,10 @@ void Cooking::Hooks::StealingFlagsHook::thunk(const RE::BSTArray<RE::ItemList::I
 }
 
 void Cooking::Hooks::StealingFlagsHook::Install() {
-    constexpr auto flags = REL::VariantID(50231, 51160, 0x88BDB0);
-    constexpr auto caller = REL::VariantID(50215, 51144, 0x88A979);
-    constexpr auto offsetSE = 0x159;
-    constexpr auto offsetAE = 0x47E;
     constexpr std::size_t callSize = 5;
     constexpr auto callOpcode = std::byte{0xE8};
-    REL::Relocation site{caller, REL::Relocate(offsetSE, offsetAE, 0)};
-    const REL::Relocation native{flags};
+    REL::Relocation site{RE::ContainerMenu::STEALING_FLAGS_CALLER, RE::ContainerMenu::STEALING_FLAGS_CALL_OFFSET};
+    const REL::Relocation native{RE::ContainerMenu::SET_IS_STEALING_FLAGS};
     const auto instruction = reinterpret_cast<const std::byte*>(site.address());
     if (*instruction != callOpcode) {
         logger::warn("Unexpected container menu theft flag instruction.");

@@ -31,7 +31,7 @@ const RE::BGSConstructibleObject* Cooking::NPC::SelectRecipe(RE::Actor* actor, R
     return nullptr;
 }
 
-void Cooking::NPC::CollectFood(RE::Actor* actor, RE::TESObjectREFR* chest, RE::TESNPC* owner) {
+void Cooking::NPC::CollectFood(RE::Actor* actor, RE::TESObjectREFR* chest, const RE::TESNPC* owner) {
     const auto destination = config.npcsKeepCollectedFood.enabled.load() ? actor : nullptr;
     for (const auto& [item, entry] : chest->GetInventory()) {
         if (entry.first <= 0 || IsBatchItem(item) || !entry.second->extraLists) {

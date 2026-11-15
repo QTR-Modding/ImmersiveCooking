@@ -1,6 +1,7 @@
 #include "Manager.h"
 #include "NPC.h"
 #include "Portable.h"
+#include "Serialization.h"
 
 std::int32_t Cooking::CountItems(RE::TESObjectREFR* owner, RE::TESBoundObject* item) {
     if (const auto changes = owner->GetInventoryChanges())
@@ -236,7 +237,7 @@ void Cooking::Manager::Settle(RE::FormID fake, bool cancelled) {
     }
 }
 
-void Cooking::Manager::FinishReadyTransfer(RE::TESObjectREFR* destination, const std::int32_t count) {
+void Cooking::Manager::FinishReadyTransfer(RE::TESObjectREFR* destination, const std::int32_t count) const {
     destination->RemoveItem(config.ready, count, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
     const auto station = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetLinkedForm(destination->GetFormID()));
     if (station) {
@@ -305,7 +306,7 @@ void Cooking::Manager::Reset() {
     batchRecipes.clear();
 }
 
-void Cooking::Manager::SetSpeed(RE::TESBoundObject* ingredients, const RE::BGSConstructibleObject* recipe) const {
+void Cooking::Manager::SetSpeed(RE::TESBoundObject* ingredients, const RE::BGSConstructibleObject* recipe) {
     const auto configured = config.recipes.find(recipe);
     if (!ingredients || configured == config.recipes.end()) {
         return;
@@ -317,4 +318,24 @@ void Cooking::Manager::SetSpeed(RE::TESBoundObject* ingredients, const RE::BGSCo
         }
     }
     keywords->AddKeyword(configured->second);
+}
+
+bool Cooking::Manager::RegisterSerialization() {
+    using ::Serialization::V2::Type;
+    return records.Register(Serialization::batchRecord, Serialization::version, batchRecipes, Type::FormID,
+                            Type::FormID);
+}
+
+void Cooking::Manager::Save(const SKSE::SerializationInterface* serialization) const {
+    std::shared_lock lock(mutex);
+    if (!records.Save(serialization)) {
+        logger::error("Could not save cooking recipes.");
+    }
+}
+
+void Cooking::Manager::Load(const SKSE::SerializationInterface* serialization) const {
+    std::unique_lock lock(mutex);
+    if (!records.Load(serialization)) {
+        logger::error("Could not load cooking recipes.");
+    }
 }

@@ -24,22 +24,3 @@ void Cooking::Serialization::Load(SKSE::SerializationInterface* serialization) {
 void Cooking::Serialization::Revert(SKSE::SerializationInterface*) {
     Manager::GetSingleton()->Reset();
 }
-
-bool Cooking::Manager::RegisterSerialization() {
-    using ::Serialization::V2::Type;
-    return records.Register(Serialization::batchRecord, Serialization::version, batchRecipes, Type::FormID, Type::FormID);
-}
-
-void Cooking::Manager::Save(SKSE::SerializationInterface* serialization) const {
-    std::shared_lock lock(mutex);
-    if (!records.Save(serialization)) {
-        logger::error("Could not save cooking recipes.");
-    }
-}
-
-void Cooking::Manager::Load(SKSE::SerializationInterface* serialization) {
-    std::unique_lock lock(mutex);
-    if (!records.Load(serialization)) {
-        logger::error("Could not load cooking recipes.");
-    }
-}

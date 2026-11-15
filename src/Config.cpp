@@ -218,7 +218,7 @@ void Cooking::Config::ApplyRecipes(RE::TESFurniture* furniture, RE::TESBoundObje
     if (!configured) {
         return;
     }
-    for (const auto& [name, keyword] : recipeGroups) {
+    for (const auto& keyword : recipeGroups | std::views::values) {
         furniture->RemoveKeyword(keyword);
     }
     for (const auto keyword : configured->recipes) {

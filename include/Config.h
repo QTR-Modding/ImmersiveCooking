@@ -1,5 +1,4 @@
 #pragma once
-#include <unordered_set>
 #include <ClibUtil/detail/SimpleIni.h>
 
 namespace Cooking {

@@ -39,9 +39,8 @@ bool Cooking::Portable::CanCook(RE::TESObjectREFR* pot) const {
         !config.GetStationLimit(pot->GetBaseObject())) {
         return false;
     }
-    const auto ui = RE::UI::GetSingleton();
-    if (ui->GameIsPaused() || ui->IsItemMenuOpen() || ui->IsApplicationMenuOpen() ||
-        ui->IsModalMenuOpen() || ui->IsMenuOpen(RE::DialogueMenu::MENU_NAME)) {
+    if (const auto ui = RE::UI::GetSingleton(); ui->GameIsPaused() || ui->IsItemMenuOpen() || ui->IsApplicationMenuOpen() ||
+                                                ui->IsModalMenuOpen() || ui->IsMenuOpen(RE::DialogueMenu::MENU_NAME)) {
         return false;
     }
     return HasHeat(pot);
@@ -71,8 +70,7 @@ void Cooking::Portable::UpdateCookingLink(const RE::FormID chestID) const {
 }
 
 void Cooking::Portable::SetCookingLink(RE::TESObjectREFR* pot, const bool cooking) const {
-    const auto target = cooking ? pot : nullptr;
-    if (cookingKeyword && pot->GetLinkedRef(cookingKeyword) != target) {
+    if (const auto target = cooking ? pot : nullptr; cookingKeyword && pot->GetLinkedRef(cookingKeyword) != target) {
         pot->extraList.SetLinkedRef(target, cookingKeyword);
     }
 }
@@ -97,8 +95,7 @@ void Cooking::Portable::UpdateHeat(RE::TESObjectREFR* pot) const {
         if (!batch) {
             continue;
         }
-        const auto cooling = CountItems(batch, config.cooling);
-        if (heated && cooling > 0) {
+        if (const auto cooling = CountItems(batch, config.cooling); heated && cooling > 0) {
             batch->RemoveItem(config.cooling, cooling, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
         } else if (!heated && cooling == 0) {
             batch->AddObjectToContainer(config.cooling, nullptr, 1, nullptr);
@@ -124,7 +121,6 @@ void Cooking::Portable::UpdatePrompt(RE::TESObjectREFR* pot) {
         prompt.refid = pot->GetFormID();
     }
     if (!SkyPromptAPI::SendPrompt(this, client)) {
-        return;
     }
 }
 
@@ -160,7 +156,7 @@ void Cooking::Portable::Open(RE::TESObjectREFR* pot) {
         logger::error("Could not create the portable cooking furniture.");
         return;
     }
-    session = {pot->GetHandle(), furniture->GetHandle()};
+    session = {.pot = pot->GetHandle(), .furniture = furniture->GetHandle()};
     if (!furniture->ActivateRef(player, 0, nullptr, 1, false) ||
         player->GetOccupiedFurniture() != session.furniture) {
         Finish();
@@ -188,7 +184,7 @@ void Cooking::Portable::Reset() {
 }
 
 RE::BSEventNotifyControl Cooking::Portable::ProcessEvent(const SKSE::CrosshairRefEvent* event,
-                                                        RE::BSTEventSource<SKSE::CrosshairRefEvent>*) {
+                                                         RE::BSTEventSource<SKSE::CrosshairRefEvent>*) {
     if (event) {
         UpdatePrompt(event->crosshairRef.get());
     }
@@ -196,7 +192,7 @@ RE::BSEventNotifyControl Cooking::Portable::ProcessEvent(const SKSE::CrosshairRe
 }
 
 RE::BSEventNotifyControl Cooking::Portable::ProcessEvent(const SKSE::ModCallbackEvent* event,
-                                                        RE::BSTEventSource<SKSE::ModCallbackEvent>*) {
+                                                         RE::BSTEventSource<SKSE::ModCallbackEvent>*) {
     if (event && event->eventName == AoT_API::kReferenceUpdated) {
         if (const auto pot = event->sender ? event->sender->As<RE::TESObjectREFR>() : nullptr) {
             UpdateHeat(pot);
@@ -210,7 +206,7 @@ RE::BSEventNotifyControl Cooking::Portable::ProcessEvent(const SKSE::ModCallback
 }
 
 RE::BSEventNotifyControl Cooking::Portable::ProcessEvent(const RE::MenuOpenCloseEvent* event,
-                                                        RE::BSTEventSource<RE::MenuOpenCloseEvent>*) {
+                                                         RE::BSTEventSource<RE::MenuOpenCloseEvent>*) {
     if (!event) {
         return RE::BSEventNotifyControl::kContinue;
     }

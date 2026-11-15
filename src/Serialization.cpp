@@ -13,10 +13,12 @@ void Cooking::Serialization::Initialize() {
     serialization->SetRevertCallback(Revert);
 }
 
+// ReSharper disable once CppParameterMayBeConstPtrOrRef
 void Cooking::Serialization::Save(SKSE::SerializationInterface* serialization) {
     Manager::GetSingleton()->Save(serialization);
 }
 
+// ReSharper disable once CppParameterMayBeConstPtrOrRef
 void Cooking::Serialization::Load(SKSE::SerializationInterface* serialization) {
     Manager::GetSingleton()->Load(serialization);
 }

@@ -59,6 +59,7 @@ namespace Cooking {
         const AoT_API::Interface* aot{};
         std::unordered_set<RE::FormID> settling;
         std::unordered_map<RE::FormID, RE::FormID> batchRecipes;
+        // ReSharper disable once CppRedundantQualifier
         ::Serialization::V2::Registry records;
         mutable std::shared_mutex mutex;
     };

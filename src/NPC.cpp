@@ -48,8 +48,8 @@ bool Cooking::NPC::CollectFood(RE::Actor* actor, RE::TESObjectREFR* chest, const
     return collected;
 }
 
-void Cooking::NPC::ReportTheft(RE::TESObjectREFR* from, RE::TESBoundObject* item, std::int32_t count,
-                                RE::TESForm* owner) {
+void Cooking::NPC::ReportTheft(const RE::TESObjectREFR* from, RE::TESBoundObject* item, std::int32_t count,
+                               RE::TESForm* owner) {
     const auto storage = Manager::GetSingleton()->Storage();
     const auto target = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetLinkedForm(from->GetFormID()));
     if (!target) {
@@ -65,8 +65,8 @@ void Cooking::NPC::ReportTheft(RE::TESObjectREFR* from, RE::TESBoundObject* item
     }
     const auto handle = target->GetHandle();
     SKSE::GetTaskInterface()->AddTask([handle, owner, item, count, total = value * count] {
-        if (const auto target = handle.get()) {
-            RE::PlayerCharacter::GetSingleton()->StealAlarm(target.get(), item, count, total, owner, true);
+        if (const auto a_target = handle.get()) {
+            RE::PlayerCharacter::GetSingleton()->StealAlarm(a_target.get(), item, count, total, owner, true);
         }
     });
 }
@@ -74,8 +74,8 @@ void Cooking::NPC::ReportTheft(RE::TESObjectREFR* from, RE::TESBoundObject* item
 RE::ActorHandle Cooking::NPC::FindUser(RE::TESObjectREFR* station) {
     if (const auto markers = station->extraList.GetByType<RE::ExtraUsedMarkers>()) {
         for (const auto& marker : markers->usedMarkers) {
-            const auto actor = marker.actorinMarker.get();
-            if (actor && !actor->IsPlayerRef() && actor->GetOccupiedFurniture() == station->GetHandle()) {
+            if (const auto actor = marker.actorinMarker.get();
+                actor && !actor->IsPlayerRef() && actor->GetOccupiedFurniture() == station->GetHandle()) {
                 return marker.actorinMarker;
             }
         }
@@ -88,8 +88,7 @@ void Cooking::NPC::UpdateNPC(RE::Actor* actor, RE::TESObjectREFR* station, const
     if (!furniture) {
         return;
     }
-    const auto limit = config.GetStationLimit(furniture);
-    if (!limit) {
+    if (const auto limit = config.GetStationLimit(furniture); !limit) {
         return;
     }
     const auto owner = GetOwner(actor);
@@ -121,7 +120,8 @@ void Cooking::NPC::UpdateNPC(RE::Actor* actor, RE::TESObjectREFR* station, const
     }
     const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(batch->fake));
     const auto ingredients = batch->ingredientsChest.get();
-    for (const auto entry : std::span(recipe->requiredItems.containerObjects, recipe->requiredItems.numContainerObjects)) {
+    for (const auto entry : std::span(recipe->requiredItems.containerObjects,
+                                      recipe->requiredItems.numContainerObjects)) {
         ingredients->AddObjectToContainer(entry->obj, nullptr, std::abs(entry->count), nullptr);
     }
     batch->output = output;
@@ -136,7 +136,7 @@ void Cooking::NPC::UpdateNPC(RE::Actor* actor, RE::TESObjectREFR* station, const
 }
 
 RE::BSEventNotifyControl Cooking::Manager::ProcessEvent(const RE::TESFurnitureEvent* event,
-                                                       RE::BSTEventSource<RE::TESFurnitureEvent>*) {
+                                                        RE::BSTEventSource<RE::TESFurnitureEvent>*) {
     if (!event || event->type != RE::TESFurnitureEvent::FurnitureEventType::kEnter ||
         !event->actor || event->actor->IsPlayerRef() || !event->targetFurniture) {
         return RE::BSEventNotifyControl::kContinue;

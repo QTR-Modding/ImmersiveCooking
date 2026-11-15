@@ -47,17 +47,14 @@ void Cooking::NPC::CollectFood(RE::Actor* actor, RE::TESObjectREFR* chest, const
 
 void Cooking::NPC::ReportTheft(RE::TESObjectREFR* from, RE::TESBoundObject* item, std::int32_t count,
                                 RE::TESForm* owner) {
-    auto target = from;
-    if (from != returningIngredients) {
-        const auto storage = Manager::GetSingleton()->Storage();
-        target = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetLinkedForm(from->GetFormID()));
-        if (!target) {
-            return;
-        }
-        const auto furniture = target->GetBaseObject()->As<RE::TESFurniture>();
-        if (!furniture || !config.GetStationLimit(furniture)) {
-            return;
-        }
+    const auto storage = Manager::GetSingleton()->Storage();
+    const auto target = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetLinkedForm(from->GetFormID()));
+    if (!target) {
+        return;
+    }
+    const auto furniture = target->GetBaseObject()->As<RE::TESFurniture>();
+    if (!furniture || !config.GetStationLimit(furniture)) {
+        return;
     }
     const auto value = item->GetGoldValue();
     if (RE::PlayerCharacter::GetSingleton()->IsAllowedToTakeItem(owner, value)) {

@@ -4,7 +4,6 @@
 namespace Cooking::NPC {
     inline std::unordered_map<RE::TESFurniture*, std::vector<const RE::BGSConstructibleObject*>> recipes;
     inline clib_util::RNG<> random;
-    inline thread_local RE::TESObjectREFR* returningIngredients{};
 
     RE::TESNPC* GetOwner(RE::Actor* actor);
     const RE::BGSConstructibleObject* SelectRecipe(RE::Actor* actor, RE::TESFurniture* furniture);

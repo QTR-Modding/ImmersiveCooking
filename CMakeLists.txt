@@ -53,6 +53,7 @@ find_path(CONTAINERIZE_API_INCLUDE_DIRS "Containerize/API.h" REQUIRED)
 find_path(AOT_API_INCLUDE_DIRS "AlchemyOfTime/API.h" REQUIRED)
 find_path(SKYPROMPT_API_INCLUDE_DIRS "SkyPrompt/API.hpp" REQUIRED)
 find_path(SKSE_MCP_INCLUDE_DIRS "SKSEMCP/SKSEMenuFramework.hpp" REQUIRED)
+find_path(QUICKLOOT_API_INCLUDE_DIRS "QuickLootAPI.h" REQUIRED)
 
 
 source_group(
@@ -80,6 +81,7 @@ target_include_directories(
     ${AOT_API_INCLUDE_DIRS}
     ${SKYPROMPT_API_INCLUDE_DIRS}
     ${SKSE_MCP_INCLUDE_DIRS}
+    ${QUICKLOOT_API_INCLUDE_DIRS}
 	${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 

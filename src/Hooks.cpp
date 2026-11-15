@@ -119,6 +119,58 @@ void Cooking::Hooks::Clone3DHook::Install() {
     func = site.write_call<5>(thunk);
 }
 
+void Cooking::Hooks::StealingFlagsHook::thunk(const RE::BSTArray<RE::ItemList::Item*>& items,
+                                             const RE::ContainerMenu::ItemOwner& owner) {
+    func(items, owner);
+    if (owner.isNPCMode) {
+        return;
+    }
+    RE::TESObjectREFRPtr inventory;
+    if (!RE::LookupReferenceByHandle(owner.owner, inventory) || !NPC::GetTheftStation(inventory.get())) {
+        return;
+    }
+    for (const auto item : items) {
+        if (item->data.owner == owner.owner) {
+            NPC::ShowTheftHand(item->data.objDesc, item->obj, "isStealing");
+        }
+    }
+}
+
+void Cooking::Hooks::StealingFlagsHook::Install() {
+    constexpr auto flags = REL::VariantID(50231, 51160, 0x88BDB0);
+    constexpr auto caller = REL::VariantID(50215, 51144, 0x88A979);
+    constexpr auto offsetSE = 0x159;
+    constexpr auto offsetAE = 0x47E;
+    constexpr std::size_t callSize = 5;
+    constexpr auto callOpcode = std::byte{0xE8};
+    REL::Relocation site{caller, REL::Relocate(offsetSE, offsetAE, 0)};
+    const REL::Relocation native{flags};
+    const auto instruction = reinterpret_cast<const std::byte*>(site.address());
+    if (*instruction != callOpcode) {
+        logger::warn("Unexpected container menu theft flag instruction.");
+        return;
+    }
+    std::int32_t displacement;
+    std::memcpy(&displacement, instruction + 1, sizeof(displacement));
+    const auto previous = instruction + callSize + displacement;
+    if (reinterpret_cast<std::uintptr_t>(previous) != native.address()) {
+        constexpr std::array<std::uint8_t, 6> trampolineJump{0xFF, 0x25};
+        const auto containerize = GetModuleHandleW(L"Containerize.dll");
+        HMODULE module = nullptr;
+        const wchar_t* target = nullptr;
+        if (std::memcmp(previous, trampolineJump.data(), trampolineJump.size()) == 0) {
+            std::memcpy(&target, previous + trampolineJump.size(), sizeof(target));
+        }
+        if (!containerize || !target ||
+            !GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                                target, &module) || module != containerize) {
+            logger::warn("Unexpected container menu theft flag call target.");
+            return;
+        }
+    }
+    func = site.write_call<callSize>(thunk);
+}
+
 bool Cooking::Hooks::Install() {
     constexpr auto craftOffsetSE = 0x3A;
     constexpr auto craftOffsetAE = 0x43;
@@ -128,7 +180,7 @@ bool Cooking::Hooks::Install() {
         logger::error("Crafting callsite has been replaced by another hook.");
         return false;
     }
-    constexpr std::size_t trampolineSize = 32;
+    constexpr std::size_t trampolineSize = 48;
     constexpr std::size_t addObjectToContainerIndex = 0x5A;
     constexpr std::size_t removeItemIndex = 0x56;
     constexpr std::size_t activateIndex = 0x37;
@@ -140,5 +192,7 @@ bool Cooking::Hooks::Install() {
     REL::Relocation furnitureTable{RE::VTABLE_TESFurniture[0]};
     ActivatePotHook::func = furnitureTable.write_vfunc(activateIndex, ActivatePotHook::thunk);
     Clone3DHook::Install();
+    StealingFlagsHook::Install();
+    InstallQuickLoot();
     return true;
 }

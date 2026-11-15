@@ -48,19 +48,42 @@ bool Cooking::NPC::CollectFood(RE::Actor* actor, RE::TESObjectREFR* chest, const
     return collected;
 }
 
+RE::TESObjectREFR* Cooking::NPC::GetTheftStation(const RE::TESObjectREFR* inventory) {
+    const auto storage = Manager::GetSingleton()->Storage();
+    const auto station = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetLinkedForm(inventory->GetFormID()));
+    const auto furniture = station ? station->GetBaseObject()->As<RE::TESFurniture>() : nullptr;
+    return furniture && config.GetStationLimit(furniture) ? station : nullptr;
+}
+
+bool Cooking::NPC::IsTheft(RE::TESForm* owner, const std::int32_t value) {
+    return owner && !RE::PlayerCharacter::GetSingleton()->IsAllowedToTakeItem(owner, value);
+}
+
+void Cooking::NPC::ShowTheftHand(const RE::InventoryEntryData* entry, RE::GFxValue& row, const char* flag) {
+    if (entry->countDelta <= 0 || !entry->extraLists || !IsBatchOutput(entry->object) || IsBatchItem(entry->object)) {
+        return;
+    }
+    const auto value = entry->object->GetGoldValue();
+    auto remaining = entry->countDelta;
+    for (const auto instance : *entry->extraLists) {
+        if (!instance || !IsTheft(instance->GetOwner(), value)) {
+            return;
+        }
+        remaining -= instance->GetCount();
+    }
+    if (remaining == 0 && !row.SetMember(flag, RE::GFxValue(true))) {
+        logger::trace("Could not set the cooking theft indicator.");
+    }
+}
+
 void Cooking::NPC::ReportTheft(const RE::TESObjectREFR* from, RE::TESBoundObject* item, std::int32_t count,
                                RE::TESForm* owner) {
-    const auto storage = Manager::GetSingleton()->Storage();
-    const auto target = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetLinkedForm(from->GetFormID()));
+    const auto target = GetTheftStation(from);
     if (!target) {
         return;
     }
-    const auto furniture = target->GetBaseObject()->As<RE::TESFurniture>();
-    if (!furniture || !config.GetStationLimit(furniture)) {
-        return;
-    }
     const auto value = item->GetGoldValue();
-    if (RE::PlayerCharacter::GetSingleton()->IsAllowedToTakeItem(owner, value)) {
+    if (!IsTheft(owner, value)) {
         return;
     }
     const auto handle = target->GetHandle();

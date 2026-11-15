@@ -5,6 +5,13 @@ namespace Cooking::Hooks {
     inline std::optional<CraftContext> craft;
     void FullMessage();
     bool Install();
+    void InstallQuickLoot();
+
+    struct StealingFlagsHook {
+        static void Install();
+        static void thunk(const RE::BSTArray<RE::ItemList::Item*>& items, const RE::ContainerMenu::ItemOwner& owner);
+        static inline REL::Relocation<decltype(thunk)> func;
+    };
 
     struct Clone3DHook {
         static void Install();

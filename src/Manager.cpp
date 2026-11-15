@@ -1,6 +1,7 @@
 #include "Manager.h"
 #include "NPC.h"
 #include "Portable.h"
+#include "Serialization.h"
 
 std::int32_t Cooking::CountItems(RE::TESObjectREFR* owner, RE::TESBoundObject* item) {
     if (const auto changes = owner->GetInventoryChanges())
@@ -31,16 +32,28 @@ std::size_t Cooking::CountBatches(const RE::TESObjectREFR* station) {
 }
 
 bool Cooking::IsFull(RE::TESObjectREFR* station) {
-    if (!config.timedCooking.load()) {
+    if (!config.timedCooking.enabled.load()) {
         return false;
     }
     const auto limit = config.GetStationLimit(station->GetBaseObject());
     return limit && CountBatches(station) >= limit;
 }
 
+bool Cooking::HasPlayableContents(RE::TESObjectREFR* chest) {
+    const auto changes = chest->GetInventoryChanges(true);
+    return changes && changes->entryList && std::ranges::any_of(*changes->entryList, [](const auto entry) {
+        return entry && entry->object && entry->countDelta > 0 && entry->object->GetPlayable();
+    });
+}
+
 bool Cooking::IsBatchItem(const RE::TESBoundObject* item) {
     const auto batch = item->As<RE::TESObjectMISC>();
     return batch && batch->HasKeyword(config.loreKeyword);
+}
+
+bool Cooking::IsBatchOutput(const RE::TESBoundObject* item) {
+    return item != config.batch && item != config.timer && item != config.ready && item != config.cooling &&
+           !IsIngredientContainer(item);
 }
 
 bool Cooking::IsIngredientContainer(const RE::TESBoundObject* item) {
@@ -112,7 +125,7 @@ std::optional<Cooking::CraftContext> Cooking::Manager::Prepare(const RE::TESObje
         Discard(fake);
         return std::nullopt;
     }
-    SetSpeed(chest, recipe);
+    SetSpeed(RE::TESForm::LookupByID<RE::TESObjectMISC>(ingredientsFake), recipe);
     {
         std::unique_lock lock(mutex);
         batchRecipes[chest->GetFormID()] = recipe->GetFormID();
@@ -144,9 +157,9 @@ void Cooking::Manager::UpdateModel(const RE::FormID chestID) const {
         return;
     }
     for (const auto& [item, count] : chest->GetInventoryCounts()) {
-        if (count <= 0 || item == config.batch || item == config.timer || item == config.ready || item == config.cooling ||
-            IsIngredientContainer(item))
+        if (count <= 0 || !IsBatchOutput(item)) {
             continue;
+        }
         if (const auto model = item->As<RE::TESModelTextureSwap>()) {
             batch->As<RE::TESModelTextureSwap>()->CopyComponent(model);
             return;
@@ -224,7 +237,7 @@ void Cooking::Manager::Settle(RE::FormID fake, bool cancelled) {
     }
 }
 
-void Cooking::Manager::FinishReadyTransfer(RE::TESObjectREFR* destination, const std::int32_t count) {
+void Cooking::Manager::FinishReadyTransfer(RE::TESObjectREFR* destination, const std::int32_t count) const {
     destination->RemoveItem(config.ready, count, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
     const auto station = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetLinkedForm(destination->GetFormID()));
     if (station) {
@@ -280,7 +293,7 @@ void Cooking::Manager::OnGameLoaded() {
         }
         if (const auto recipe = RE::TESForm::LookupByID<RE::BGSConstructibleObject>(recipeID)) {
             if (const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(chestID)) {
-                SetSpeed(chest, recipe);
+                SetSpeed(FindIngredients(chest), recipe);
             }
         }
         UpdateModel(chestID);
@@ -293,18 +306,36 @@ void Cooking::Manager::Reset() {
     batchRecipes.clear();
 }
 
-void Cooking::Manager::SetSpeed(RE::TESObjectREFR* chest, const RE::BGSConstructibleObject* recipe) const {
+void Cooking::Manager::SetSpeed(RE::TESBoundObject* ingredients, const RE::BGSConstructibleObject* recipe) {
     const auto configured = config.recipes.find(recipe);
-    if (configured == config.recipes.end()) {
+    if (!ingredients || configured == config.recipes.end()) {
         return;
     }
-    if (const auto ingredients = FindIngredients(chest)) {
-        const auto keywords = ingredients->As<RE::BGSKeywordForm>();
-        for (const auto speed : config.recipes | std::views::values) {
-            if (speed != configured->second) {
-                keywords->RemoveKeyword(speed);
-            }
+    const auto keywords = ingredients->As<RE::BGSKeywordForm>();
+    for (const auto speed : config.recipes | std::views::values) {
+        if (speed != configured->second) {
+            keywords->RemoveKeyword(speed);
         }
-        keywords->AddKeyword(configured->second);
+    }
+    keywords->AddKeyword(configured->second);
+}
+
+bool Cooking::Manager::RegisterSerialization() {
+    using ::Serialization::V2::Type;
+    return records.Register(Serialization::batchRecord, Serialization::version, batchRecipes, Type::FormID,
+                            Type::FormID);
+}
+
+void Cooking::Manager::Save(const SKSE::SerializationInterface* serialization) const {
+    std::shared_lock lock(mutex);
+    if (!records.Save(serialization)) {
+        logger::error("Could not save cooking recipes.");
+    }
+}
+
+void Cooking::Manager::Load(const SKSE::SerializationInterface* serialization) const {
+    std::unique_lock lock(mutex);
+    if (!records.Load(serialization)) {
+        logger::error("Could not load cooking recipes.");
     }
 }

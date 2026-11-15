@@ -33,7 +33,7 @@ void Cooking::Portable::Initialize() {
 }
 
 bool Cooking::Portable::CanCook(RE::TESObjectREFR* pot) const {
-    if (!config.portableCooking.load() || !pot || pot->IsDeleted() ||
+    if (!config.portableCooking.enabled.load() || !pot || pot->IsDeleted() ||
         RE::PlayerCharacter::GetSingleton()->GetGrabbedRef().get() == pot ||
         !pot->GetBaseObject()->Is(RE::FormType::Misc) ||
         !config.GetStationLimit(pot->GetBaseObject())) {
@@ -70,13 +70,6 @@ void Cooking::Portable::UpdateCookingLink(const RE::FormID chestID) const {
     SetCookingLink(pot, chest && HasPlayableContents(chest));
 }
 
-bool Cooking::Portable::HasPlayableContents(RE::TESObjectREFR* chest) {
-    const auto changes = chest->GetInventoryChanges(true);
-    return changes && changes->entryList && std::ranges::any_of(*changes->entryList, [](const auto entry) {
-        return entry && entry->object && entry->countDelta > 0 && entry->object->GetPlayable();
-    });
-}
-
 void Cooking::Portable::SetCookingLink(RE::TESObjectREFR* pot, const bool cooking) const {
     const auto target = cooking ? pot : nullptr;
     if (cookingKeyword && pot->GetLinkedRef(cookingKeyword) != target) {
@@ -90,16 +83,17 @@ void Cooking::Portable::UpdateHeat(RE::TESObjectREFR* pot) const {
     }
     const auto storage = Manager::GetSingleton()->Storage();
     const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(pot->GetFormID()));
-    if (!chest) {
+    const auto changes = chest ? chest->GetInventoryChanges(true) : nullptr;
+    if (!changes || !changes->entryList) {
         SetCookingLink(pot, false);
         return;
     }
     const auto heated = HasHeat(pot);
-    for (const auto& [item, count] : chest->GetInventoryCounts()) {
-        if (count <= 0 || !IsBatchItem(item)) {
+    for (const auto entry : *changes->entryList) {
+        if (!entry || !entry->object || entry->countDelta <= 0 || !IsBatchItem(entry->object)) {
             continue;
         }
-        const auto batch = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(item->GetFormID()));
+        const auto batch = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(entry->object->GetFormID()));
         if (!batch) {
             continue;
         }

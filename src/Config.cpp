@@ -12,34 +12,15 @@ std::vector<const CSimpleIniA::TKeyVal::value_type*> Cooking::GetEntries(const C
     return entries;
 }
 
-void Cooking::Config::SetTimedCooking(const bool enabled) {
-    timedCooking.store(enabled);
-    SaveFeature("CookingTakesTime", enabled);
-}
-
-void Cooking::Config::SetNPCCooking(const bool enabled) {
-    npcCooking.store(enabled);
-    SaveFeature("NPCsMakeMeals", enabled);
-}
-
-void Cooking::Config::SetPortableCooking(const bool enabled) {
-    portableCooking.store(enabled);
-    SaveFeature("PortableCooking", enabled);
-}
-
-void Cooking::Config::SetNPCsKeepCollectedFood(const bool enabled) {
-    npcsKeepCollectedFood.store(enabled);
-    SaveFeature("NPCsKeepCollectedFood", enabled);
-}
-
-void Cooking::Config::SaveFeature(const char* key, const bool enabled) {
+void Cooking::Config::SetFeature(FeatureToggle& toggle, const bool enabled) {
+    toggle.enabled.store(enabled);
     CSimpleIniA ini;
     ini.SetUnicode();
     if (std::filesystem::exists(settingsPath) && ini.LoadFile(settingsPath) < 0) {
         logger::error("Could not read Immersive Cooking settings.");
         return;
     }
-    if (ini.SetBoolValue("Features", key, enabled) < 0 || ini.SaveFile(settingsPath) < 0) {
+    if (ini.SetBoolValue("Features", toggle.key, enabled) < 0 || ini.SaveFile(settingsPath) < 0) {
         logger::error("Could not save Immersive Cooking settings.");
     }
 }
@@ -49,10 +30,10 @@ bool Cooking::Config::Load() {
     settings.SetUnicode();
     if (std::filesystem::exists(settingsPath)) {
         if (settings.LoadFile(settingsPath) >= 0) {
-            timedCooking.store(settings.GetBoolValue("Features", "CookingTakesTime", true));
-            npcCooking.store(settings.GetBoolValue("Features", "NPCsMakeMeals", true));
-            portableCooking.store(settings.GetBoolValue("Features", "PortableCooking", true));
-            npcsKeepCollectedFood.store(settings.GetBoolValue("Features", "NPCsKeepCollectedFood", false));
+            for (const auto member : featureToggles) {
+                auto& toggle = this->*member;
+                toggle.enabled.store(settings.GetBoolValue("Features", toggle.key, toggle.defaultEnabled));
+            }
         } else {
             logger::error("Could not read Immersive Cooking settings.");
         }
@@ -237,7 +218,7 @@ void Cooking::Config::ApplyRecipes(RE::TESFurniture* furniture, RE::TESBoundObje
     if (!configured) {
         return;
     }
-    for (const auto& [name, keyword] : recipeGroups) {
+    for (const auto& keyword : recipeGroups | std::views::values) {
         furniture->RemoveKeyword(keyword);
     }
     for (const auto keyword : configured->recipes) {

@@ -5,6 +5,7 @@
 #include "Config.h"
 #include "Containerize/API.h"
 #include <REX/REX/Singleton.h>
+#include <unordered_set>
 
 namespace Cooking {
     struct CraftContext {
@@ -19,7 +20,9 @@ namespace Cooking {
 
     std::size_t CountBatches(const RE::TESObjectREFR* station);
     bool IsFull(RE::TESObjectREFR* station);
+    bool HasPlayableContents(RE::TESObjectREFR* chest);
     bool IsBatchItem(const RE::TESBoundObject* item);
+    bool IsBatchOutput(const RE::TESBoundObject* item);
     bool IsIngredientContainer(const RE::TESBoundObject* item);
     RE::TESBoundObject* FindIngredients(RE::TESObjectREFR* chest);
     bool RemoveIngredientContainer(RE::TESObjectREFR* chest, RE::TESBoundObject* item, bool consume);
@@ -36,8 +39,8 @@ namespace Cooking {
         void UpdateModel(RE::FormID chestID) const;
         void Discard(RE::FormID fake);
         bool RegisterSerialization();
-        void Save(SKSE::SerializationInterface* serialization) const;
-        void Load(SKSE::SerializationInterface* serialization);
+        void Save(const SKSE::SerializationInterface* serialization) const;
+        void Load(const SKSE::SerializationInterface* serialization) const;
         void Reset();
         RE::BSEventNotifyControl ProcessEvent(const RE::TESContainerChangedEvent* event,
                                               RE::BSTEventSource<RE::TESContainerChangedEvent>*) override;
@@ -48,10 +51,10 @@ namespace Cooking {
 
     private:
         bool DeRegisterBatch(RE::FormID fake, RE::TESObjectREFR* chest);
-        void SetSpeed(RE::TESObjectREFR* chest, const RE::BGSConstructibleObject* recipe) const;
+        static void SetSpeed(RE::TESBoundObject* ingredients, const RE::BGSConstructibleObject* recipe);
         void Settle(RE::FormID fake, bool cancelled);
         void QueueSettlement(RE::FormID fake, bool cancelled);
-        void FinishReadyTransfer(RE::TESObjectREFR* destination, std::int32_t count);
+        void FinishReadyTransfer(RE::TESObjectREFR* destination, std::int32_t count) const;
         const ContainerizeAPI::Interface* storage{};
         const AoT_API::Interface* aot{};
         std::unordered_set<RE::FormID> settling;

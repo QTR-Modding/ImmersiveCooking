@@ -1,5 +1,4 @@
 #pragma once
-#include <unordered_set>
 #include <ClibUtil/detail/SimpleIni.h>
 
 namespace Cooking {
@@ -18,6 +17,13 @@ namespace Cooking {
         std::vector<RE::BGSKeyword*> recipes;
     };
 
+    struct FeatureToggle {
+        const char* key;
+        const char* label;
+        bool defaultEnabled;
+        std::atomic_bool enabled{defaultEnabled};
+    };
+
     struct Config {
         RE::TESBoundObject* batch{};
         RE::TESBoundObject* timer{};
@@ -25,29 +31,26 @@ namespace Cooking {
         RE::TESBoundObject* cooling{};
         RE::TESObjectMISC* ingredients{};
         RE::BGSKeyword* loreKeyword{};
-        std::atomic_bool timedCooking{true};
-        std::atomic_bool npcCooking{true};
-        std::atomic_bool portableCooking{true};
-        std::atomic_bool npcsKeepCollectedFood{false};
+        FeatureToggle timedCooking{"CookingTakesTime", "Cooking Takes Time", true};
+        FeatureToggle npcCooking{"NPCsMakeMeals", "NPCs Make Meals", true};
+        FeatureToggle npcsKeepCollectedFood{"NPCsKeepCollectedFood", "NPCs Keep Collected Food", false};
+        FeatureToggle portableCooking{"PortableCooking", "Portable Cooking", true};
+        static constexpr std::array featureToggles{
+            &Config::timedCooking, &Config::npcCooking, &Config::npcsKeepCollectedFood, &Config::portableCooking
+        };
         LoreboxColors lorebox;
         std::unordered_map<const RE::BGSConstructibleObject*, RE::BGSKeyword*> recipes;
         std::unordered_map<std::string, RE::BGSKeyword*> recipeGroups;
         std::unordered_map<RE::TESBoundObject*, Station> stations;
         std::unordered_map<RE::BGSKeyword*, Station> keywordStations;
         bool Load();
-        void SetTimedCooking(bool enabled);
-        void SetNPCCooking(bool enabled);
-        void SetPortableCooking(bool enabled);
-        void SetNPCsKeepCollectedFood(bool enabled);
+        static void SetFeature(FeatureToggle& toggle, bool enabled);
         bool LoadRecipes(const CSimpleIniA& ini,
                          std::unordered_map<RE::BGSConstructibleObject*, RE::BGSKeyword*>& workbenchKeywords);
         bool LoadStations(const CSimpleIniA& ini);
         const Station* GetStation(RE::TESBoundObject* station) const;
         void ApplyRecipes(RE::TESFurniture* furniture, RE::TESBoundObject* station) const;
         std::uint32_t GetStationLimit(RE::TESBoundObject* station) const;
-
-    private:
-        static void SaveFeature(const char* key, bool enabled);
     };
 
     inline Config config;

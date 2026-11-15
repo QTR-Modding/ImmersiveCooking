@@ -25,7 +25,6 @@ namespace Cooking {
                                               RE::BSTEventSource<RE::MenuOpenCloseEvent>*) override;
 
     private:
-        static bool HasPlayableContents(RE::TESObjectREFR* chest);
         bool CanCook(RE::TESObjectREFR* pot) const;
         void UpdateHeat(RE::TESObjectREFR* pot) const;
         void SetCookingLink(RE::TESObjectREFR* pot, bool cooking) const;

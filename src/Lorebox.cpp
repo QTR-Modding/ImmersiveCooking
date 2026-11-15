@@ -39,9 +39,9 @@ std::wstring Cooking::Manager::BuildLore(const RE::FormID fake) const {
     }
     std::wstring text;
     for (const auto& [item, count] : chest->GetInventoryCounts()) {
-        if (count <= 0 || item == config.batch || item == config.timer || item == config.ready || item == config.cooling ||
-            IsIngredientContainer(item))
+        if (count <= 0 || !IsBatchOutput(item)) {
             continue;
+        }
         if (!text.empty()) text += std::format(L"<br><font color=\"{}\">-</font><br>", config.lorebox.separator);
         const auto name = SKSE::stl::utf8_to_utf16(item->GetName()).value_or(L"");
         text += std::format(L"<font color=\"{}\">{}x {}{}</font>", inactive ? config.lorebox.cooling : config.lorebox.cooking,
@@ -59,13 +59,8 @@ extern "C" __declspec(dllexport) const wchar_t* OnDynamicTranslationRequest(cons
     if (key == "IC_CheckFood") {
         if (const auto station = RE::CrosshairPickData::GetSingleton()->GetActiveTarget().get()) {
             const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(station->GetFormID()));
-            const auto changes = chest ? chest->GetInventoryChanges(true) : nullptr;
-            if (changes && changes->entryList) {
-                for (const auto entry : *changes->entryList) {
-                    if (entry && entry->object && entry->countDelta > 0 && entry->object->GetPlayable()) {
-                        return Cooking::config.timedCooking.load() ? L"" : L"$IC_CheckFoodNoLimit";
-                    }
-                }
+            if (chest && Cooking::HasPlayableContents(chest)) {
+                return Cooking::config.timedCooking.enabled.load() ? L"" : L"$IC_CheckFoodNoLimit";
             }
         }
         return L" ";

@@ -68,7 +68,7 @@ RE::ObjectRefHandle* Cooking::Hooks::RemoveIngredientHook::thunk(RE::PlayerChara
 }
 
 bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* recipe) {
-    if (!config.timedCooking.load()) {
+    if (!config.timedCooking.enabled.load()) {
         return func(recipe);
     }
     auto manager = Manager::GetSingleton();

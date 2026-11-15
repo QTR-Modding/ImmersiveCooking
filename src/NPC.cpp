@@ -9,13 +9,12 @@ RE::TESNPC* Cooking::NPC::GetOwner(RE::Actor* actor) {
     return actor->GetActorBase();
 }
 
-RE::BGSConstructibleObject* Cooking::NPC::SelectRecipe(RE::Actor* actor, RE::TESFurniture* furniture) {
+const RE::BGSConstructibleObject* Cooking::NPC::SelectRecipe(RE::Actor* actor, RE::TESFurniture* furniture) {
     const auto [it, inserted] = recipes.try_emplace(furniture);
     auto& candidates = it->second;
     if (inserted) {
-        for (const auto recipe : RE::TESDataHandler::GetSingleton()->GetFormArray<RE::BGSConstructibleObject>()) {
-            if (recipe && config.recipes.contains(recipe) && recipe->data.numConstructed &&
-                recipe->CanBeCreatedOnWorkbench(furniture, false)) {
+        for (const auto recipe : config.recipes | std::views::keys) {
+            if (recipe->data.numConstructed && recipe->CanBeCreatedOnWorkbench(furniture, false)) {
                 candidates.push_back(recipe);
             }
         }
@@ -32,8 +31,8 @@ RE::BGSConstructibleObject* Cooking::NPC::SelectRecipe(RE::Actor* actor, RE::TES
     return nullptr;
 }
 
-void Cooking::NPC::CollectFood(RE::Actor* actor, RE::TESObjectREFR* chest, RE::TESNPC* owner) {
-    const auto destination = config.npcsKeepCollectedFood.load() ? actor : nullptr;
+void Cooking::NPC::CollectFood(RE::Actor* actor, RE::TESObjectREFR* chest, const RE::TESNPC* owner) {
+    const auto destination = config.npcsKeepCollectedFood.enabled.load() ? actor : nullptr;
     for (const auto& [item, entry] : chest->GetInventory()) {
         if (entry.first <= 0 || IsBatchItem(item) || !entry.second->extraLists) {
             continue;
@@ -103,7 +102,7 @@ void Cooking::NPC::UpdateNPC(RE::Actor* actor, RE::TESObjectREFR* station) {
     if (const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(station->GetFormID()))) {
         CollectFood(actor, chest, owner);
     }
-    if (!config.npcCooking.load() || IsFull(station)) {
+    if (!config.npcCooking.enabled.load() || IsFull(station)) {
         return;
     }
     const auto recipe = SelectRecipe(actor, furniture);
@@ -111,7 +110,7 @@ void Cooking::NPC::UpdateNPC(RE::Actor* actor, RE::TESObjectREFR* station) {
         return;
     }
     const auto output = recipe->createdItem->As<RE::TESBoundObject>();
-    if (!config.timedCooking.load()) {
+    if (!config.timedCooking.enabled.load()) {
         actor->AddObjectToContainer(output, nullptr, recipe->data.numConstructed, nullptr);
         return;
     }

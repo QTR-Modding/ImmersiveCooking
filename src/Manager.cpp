@@ -79,8 +79,6 @@ bool Cooking::RemoveIngredientContainer(RE::TESObjectREFR* chest, RE::TESBoundOb
     if (!ingredients) {
         return false;
     }
-    const auto previous = NPC::returningIngredients;
-    const SKSE::stl::scope_exit cleanup{[previous] { NPC::returningIngredients = previous; }};
     if (consume) {
         for (const auto& [object, entry] : ingredients->GetInventory())
             if (entry.first > 0 && object != config.ingredients)
@@ -89,7 +87,6 @@ bool Cooking::RemoveIngredientContainer(RE::TESObjectREFR* chest, RE::TESBoundOb
         const auto player = RE::PlayerCharacter::GetSingleton();
         chest->RemoveItem(item, 1, RE::ITEM_REMOVE_REASON::kRemove, nullptr, player);
         chest = player;
-        NPC::returningIngredients = ingredients;
     }
     if (!storage->DeRegister(item->GetFormID())) return false;
     chest->RemoveItem(config.ingredients, 1, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);

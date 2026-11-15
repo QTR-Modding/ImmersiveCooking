@@ -44,7 +44,8 @@ std::wstring Cooking::Manager::BuildLore(const RE::FormID fake) const {
         }
         if (!text.empty()) text += std::format(L"<br><font color=\"{}\">-</font><br>", config.lorebox.separator);
         const auto name = SKSE::stl::utf8_to_utf16(item->GetName()).value_or(L"");
-        text += std::format(L"<font color=\"{}\">{}x {}{}</font>", inactive ? config.lorebox.cooling : config.lorebox.cooking,
+        text += std::format(L"<font color=\"{}\">{}x {}{}</font>",
+                            inactive ? config.lorebox.cooling : config.lorebox.cooking,
                             count, name, timing);
     }
     if (text.empty()) return {};

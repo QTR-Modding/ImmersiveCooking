@@ -32,10 +32,12 @@ namespace Cooking {
         void Hide();
         void Open(RE::TESObjectREFR* pot);
         void Finish();
+
         struct Session {
             RE::ObjectRefHandle pot;
             RE::ObjectRefHandle furniture;
         } session;
+
         SkyPromptAPI::ClientID client{};
         SkyPromptAPI::Prompt prompt{"$IC_Cook", 0, 0, SkyPromptAPI::kHold};
         RE::TESFurniture* menuFurniture{};

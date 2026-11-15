@@ -50,7 +50,7 @@ namespace Cooking {
 
     private:
         bool DeRegisterBatch(RE::FormID fake, RE::TESObjectREFR* chest);
-        void SetSpeed(RE::TESObjectREFR* chest, const RE::BGSConstructibleObject* recipe) const;
+        void SetSpeed(RE::TESBoundObject* ingredients, const RE::BGSConstructibleObject* recipe) const;
         void Settle(RE::FormID fake, bool cancelled);
         void QueueSettlement(RE::FormID fake, bool cancelled);
         void FinishReadyTransfer(RE::TESObjectREFR* destination, std::int32_t count);

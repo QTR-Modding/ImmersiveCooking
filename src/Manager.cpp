@@ -124,7 +124,7 @@ std::optional<Cooking::CraftContext> Cooking::Manager::Prepare(const RE::TESObje
         Discard(fake);
         return std::nullopt;
     }
-    SetSpeed(chest, recipe);
+    SetSpeed(RE::TESForm::LookupByID<RE::TESObjectMISC>(ingredientsFake), recipe);
     {
         std::unique_lock lock(mutex);
         batchRecipes[chest->GetFormID()] = recipe->GetFormID();
@@ -292,7 +292,7 @@ void Cooking::Manager::OnGameLoaded() {
         }
         if (const auto recipe = RE::TESForm::LookupByID<RE::BGSConstructibleObject>(recipeID)) {
             if (const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(chestID)) {
-                SetSpeed(chest, recipe);
+                SetSpeed(FindIngredients(chest), recipe);
             }
         }
         UpdateModel(chestID);
@@ -305,18 +305,16 @@ void Cooking::Manager::Reset() {
     batchRecipes.clear();
 }
 
-void Cooking::Manager::SetSpeed(RE::TESObjectREFR* chest, const RE::BGSConstructibleObject* recipe) const {
+void Cooking::Manager::SetSpeed(RE::TESBoundObject* ingredients, const RE::BGSConstructibleObject* recipe) const {
     const auto configured = config.recipes.find(recipe);
-    if (configured == config.recipes.end()) {
+    if (!ingredients || configured == config.recipes.end()) {
         return;
     }
-    if (const auto ingredients = FindIngredients(chest)) {
-        const auto keywords = ingredients->As<RE::BGSKeywordForm>();
-        for (const auto speed : config.recipes | std::views::values) {
-            if (speed != configured->second) {
-                keywords->RemoveKeyword(speed);
-            }
+    const auto keywords = ingredients->As<RE::BGSKeywordForm>();
+    for (const auto speed : config.recipes | std::views::values) {
+        if (speed != configured->second) {
+            keywords->RemoveKeyword(speed);
         }
-        keywords->AddKeyword(configured->second);
     }
+    keywords->AddKeyword(configured->second);
 }

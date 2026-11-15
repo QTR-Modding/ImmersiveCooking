@@ -239,7 +239,7 @@ void Cooking::Manager::FinishReadyTransfer(RE::TESObjectREFR* destination, const
     const auto station = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetLinkedForm(destination->GetFormID()));
     if (station) {
         if (const auto actor = NPC::FindUser(station).get()) {
-            NPC::UpdateNPC(actor.get(), station);
+            NPC::UpdateNPC(actor.get(), station, NPC::CookingTrigger::BatchFinished);
         }
     }
 }

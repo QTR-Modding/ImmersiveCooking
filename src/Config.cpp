@@ -1,6 +1,7 @@
 #include "Config.h"
 #include <ClibUtil/distribution.hpp>
 #include "CLibUtilsQTR/PresetHelpers/PresetHelpersTXT.hpp"
+#include "CLibUtilsQTR/Translator.hpp"
 
 std::vector<const CSimpleIniA::TKeyVal::value_type*> Cooking::GetEntries(const CSimpleIniA& ini, const char* section) {
     std::vector<const CSimpleIniA::TKeyVal::value_type*> entries;
@@ -62,6 +63,8 @@ bool Cooking::Config::Load() {
             *color = SKSE::stl::utf8_to_utf16(values.back().pItem).value_or(*color);
         }
     }
+    LoadLoreboxHeading();
+
     constexpr RE::FormID batchID = 0x800;
     constexpr RE::FormID timerID = 0x801;
     constexpr RE::FormID readyID = 0x802;
@@ -90,6 +93,24 @@ bool Cooking::Config::Load() {
         }
     }
     return true;
+}
+
+void Cooking::Config::LoadLoreboxHeading() {
+    constexpr auto headingKey = "$IC_BatchHeading";
+    const auto setting = RE::GetINISetting("sLanguage:General");
+    const auto value = setting ? setting->GetString() : nullptr;
+    const std::string_view language = value && *value ? value : "ENGLISH";
+
+    clib_utilsQTR::Translator translations(clib_utilsQTR::Translator::Table{{headingKey, ""}});
+    translations.Load(std::format("Data/Interface/Translations/ImmersiveCooking_{}.txt", language));
+    if (language != "ENGLISH" && translations.Get(headingKey).empty()) {
+        translations.Load("Data/Interface/Translations/ImmersiveCooking_ENGLISH.txt");
+    }
+
+    lorebox.heading = SKSE::stl::utf8_to_utf16(translations.Get(headingKey)).value_or(L"");
+    if (lorebox.heading.empty()) {
+        logger::warn("The LoreBox cooking heading has no translation.");
+    }
 }
 
 bool Cooking::Config::LoadRecipes(

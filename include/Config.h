@@ -5,7 +5,8 @@ namespace Cooking {
     constexpr auto pluginFile = "ImmersiveCooking.esp";
     constexpr auto settingsPath = "Data/SKSE/Plugins/ImmersiveCooking.ini";
 
-    struct LoreboxColors {
+    struct LoreboxSettings {
+        std::wstring heading;
         std::wstring title = L"#E9954A";
         std::wstring cooking = L"#FFCC80";
         std::wstring cooling = L"#9AA0A6";
@@ -38,7 +39,7 @@ namespace Cooking {
         static constexpr std::array featureToggles{
             &Config::timedCooking, &Config::npcCooking, &Config::npcsKeepCollectedFood, &Config::portableCooking
         };
-        LoreboxColors lorebox;
+        LoreboxSettings lorebox;
         std::unordered_map<const RE::BGSConstructibleObject*, RE::BGSKeyword*> recipes;
         std::unordered_map<std::string, RE::BGSKeyword*> recipeGroups;
         std::unordered_map<RE::TESBoundObject*, Station> stations;
@@ -51,6 +52,9 @@ namespace Cooking {
         const Station* GetStation(RE::TESBoundObject* station) const;
         void ApplyRecipes(RE::TESFurniture* furniture, RE::TESBoundObject* station) const;
         std::uint32_t GetStationLimit(RE::TESBoundObject* station) const;
+
+    private:
+        void LoadLoreboxHeading();
     };
 
     inline Config config;

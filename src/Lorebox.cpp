@@ -48,8 +48,9 @@ std::wstring Cooking::Manager::BuildLore(const RE::FormID fake) const {
                             inactive ? config.lorebox.cooling : config.lorebox.cooking,
                             count, name, timing);
     }
-    if (text.empty()) return {};
-    return std::format(L"<b><font color=\"{}\">Cooking Takes Time</font></b><br>{}", config.lorebox.title, text);
+    if (text.empty() || config.lorebox.heading.empty()) return text;
+    return std::format(L"<b><font color=\"{}\">{}</font></b><br>{}",
+                       config.lorebox.title, config.lorebox.heading, text);
 }
 
 extern "C" __declspec(dllexport) const wchar_t* OnDynamicTranslationRequest(const std::string_view key) {

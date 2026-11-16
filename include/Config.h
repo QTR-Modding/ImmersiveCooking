@@ -10,6 +10,10 @@ namespace Cooking {
     constexpr auto stationFullKey = "$IC_StationFull";
     constexpr auto storageUnavailableKey = "$IC_StorageUnavailable";
     constexpr auto settingsLabelKey = "$IC_Settings";
+    constexpr auto timeDaysKey = "$IC_TimeDays";
+    constexpr auto timeHoursKey = "$IC_TimeHours";
+    constexpr auto timeMinutesKey = "$IC_TimeMinutes";
+    constexpr auto timeSecondsKey = "$IC_TimeSeconds";
 
     struct LoreboxSettings {
         std::wstring heading;

@@ -101,7 +101,8 @@ void Cooking::Config::LoadTranslations() {
     english.Load(std::format(path, "ENGLISH"));
 
     clib_utilsQTR::Translator::Table defaults;
-    for (const auto key : {batchHeadingKey, batchNameKey, stationFullKey, storageUnavailableKey, settingsLabelKey}) {
+    for (const auto key : {batchHeadingKey, batchNameKey, stationFullKey, storageUnavailableKey, settingsLabelKey,
+                           timeDaysKey, timeHoursKey, timeMinutesKey, timeSecondsKey}) {
         defaults.emplace(key, english.Get(key));
     }
     for (const auto member : featureToggles) {

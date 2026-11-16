@@ -85,9 +85,6 @@ target_include_directories(
 	${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
-target_compile_options(${PROJECT_NAME} PRIVATE /Zi)
-target_link_options(${PROJECT_NAME} PRIVATE /DEBUG /INCREMENTAL:NO)
-
 target_compile_definitions(${PROJECT_NAME} PRIVATE IS_HOST_PLUGIN)
 
 set(wildlander_output false)

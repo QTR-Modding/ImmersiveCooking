@@ -2,6 +2,7 @@
 #include "MCP.h"
 #include "Manager.h"
 #include "Portable.h"
+#include "QuickLoot.h"
 #include "Serialization.h"
 #include "CLibUtilsQTR/Logging.hpp"
 
@@ -17,20 +18,21 @@ namespace {
             if (!Cooking::Manager::GetSingleton()->Initialize()) return;
 
             Cooking::Hooks::Install();
+            Cooking::InstallQuickLoot();
             Cooking::MCP::Register();
             Cooking::Portable::GetSingleton()->Initialize();
 
             const auto events = RE::ScriptEventSourceHolder::GetSingleton();
             events->AddEventSink<RE::TESContainerChangedEvent>(Cooking::Manager::GetSingleton());
             events->AddEventSink<RE::TESFurnitureEvent>(Cooking::Manager::GetSingleton());
-        } 
+        }
         if (message->type == SKSE::MessagingInterface::kPreLoadGame ||
-                   message->type == SKSE::MessagingInterface::kNewGame) {
+            message->type == SKSE::MessagingInterface::kNewGame) {
             Cooking::Manager::GetSingleton()->Reset();
             Cooking::Portable::GetSingleton()->Reset();
-        } 
+        }
         if (message->type == SKSE::MessagingInterface::kPostLoadGame ||
-                   message->type == SKSE::MessagingInterface::kNewGame) {
+            message->type == SKSE::MessagingInterface::kNewGame) {
             const auto manager = Cooking::Manager::GetSingleton();
             if (manager->Storage()) {
                 manager->OnGameLoaded();

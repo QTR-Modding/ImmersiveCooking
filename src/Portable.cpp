@@ -2,15 +2,11 @@
 #include "Manager.h"
 
 void Cooking::Portable::Initialize() {
-    constexpr RE::FormID furnitureID = 0x805;
-    menuFurniture = RE::TESDataHandler::GetSingleton()->LookupForm<RE::TESFurniture>(furnitureID, pluginFile);
-    constexpr RE::FormID cookingKeywordID = 0x80D;
-    cookingKeyword = RE::TESDataHandler::GetSingleton()->LookupForm<RE::BGSKeyword>(cookingKeywordID, pluginFile);
+    menuFurniture = RE::TESDataHandler::GetSingleton()->LookupForm<RE::TESFurniture>(0x805, pluginFile);
+    cookingKeyword = RE::TESDataHandler::GetSingleton()->LookupForm<RE::BGSKeyword>(0x80D, pluginFile);
     const auto data = RE::TESDataHandler::GetSingleton();
-    constexpr RE::FormID hasContentsID = 0x80F;
-    constexpr RE::FormID alwaysID = 0x810;
-    hasContentsPerk = data->LookupForm<RE::BGSPerk>(hasContentsID, pluginFile);
-    alwaysPerk = data->LookupForm<RE::BGSPerk>(alwaysID, pluginFile);
+    hasContentsPerk = data->LookupForm<RE::BGSPerk>(0x80F, pluginFile);
+    alwaysPerk = data->LookupForm<RE::BGSPerk>(0x810, pluginFile);
     aot = AoT_API::RequestAPI();
     client = SkyPromptAPI::RequestClientID();
     if (!menuFurniture || !aot || !client) {
@@ -39,7 +35,8 @@ bool Cooking::Portable::CanCook(RE::TESObjectREFR* pot) const {
         !config.GetStationLimit(pot->GetBaseObject())) {
         return false;
     }
-    if (const auto ui = RE::UI::GetSingleton(); ui->GameIsPaused() || ui->IsItemMenuOpen() || ui->IsApplicationMenuOpen() ||
+    if (const auto ui = RE::UI::GetSingleton(); ui->GameIsPaused() || ui->IsItemMenuOpen() || ui->
+                                                IsApplicationMenuOpen() ||
                                                 ui->IsModalMenuOpen() || ui->IsMenuOpen(RE::DialogueMenu::MENU_NAME)) {
         return false;
     }
@@ -134,8 +131,7 @@ void Cooking::Portable::ProcessEvent(const SkyPromptAPI::PromptEvent event) cons
     }
     const SKSE::CrosshairRefEvent clear{};
     SKSE::GetCrosshairRefEventSource()->SendEvent(&clear);
-    const auto reference = RE::TESForm::LookupByID<RE::TESObjectREFR>(event.prompt.refid);
-    if (reference) {
+    if (const auto reference = RE::TESForm::LookupByID<RE::TESObjectREFR>(event.prompt.refid)) {
         const auto pot = reference->GetHandle();
         SKSE::GetTaskInterface()->AddTask([pot] {
             if (const auto ref = pot.get()) {

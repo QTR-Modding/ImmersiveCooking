@@ -3,7 +3,10 @@
 #include "NPC.h"
 #include "Portable.h"
 
-void Cooking::Hooks::FullMessage() { RE::SendHUDMessage::ShowHUDMessage(config.translations.Get(stationFullKey).data()); }
+
+void Cooking::Hooks::FullMessage() {
+    RE::SendHUDMessage::ShowHUDMessage(config.translations.Get(stationFullKey).data());
+}
 
 bool Cooking::Hooks::ActivatePotHook::thunk(RE::TESFurniture* furniture, RE::TESObjectREFR* target,
                                             RE::TESObjectREFR* actor,
@@ -57,7 +60,7 @@ bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* rec
     if (!config.timedCooking.enabled.load()) {
         return func(recipe);
     }
-    auto manager = Manager::GetSingleton();
+    const auto manager = Manager::GetSingleton();
     const auto occupied = RE::PlayerCharacter::GetSingleton()->GetOccupiedFurniture().get();
     const auto station = Portable::GetSingleton()->GetStation(occupied.get());
     if (!station) return func(recipe);
@@ -76,7 +79,7 @@ bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* rec
     }
     craft->output = recipe->createdItem->As<RE::TESBoundObject>();
     const auto success = func(recipe);
-    auto finished = std::move(*craft);
+    const auto finished = std::move(*craft);
     craft.reset();
     if (!success || !finished.received) {
         manager->Discard(finished.fake);
@@ -96,7 +99,7 @@ bool Cooking::Hooks::Clone3DHook::thunk(RE::TESBoundObject* object, RE::TESObjec
 }
 
 void Cooking::Hooks::StealingFlagsHook::thunk(const RE::BSTArray<RE::ItemList::Item*>& items,
-                                             const RE::ContainerMenu::ItemOwner& owner) {
+                                              const RE::ContainerMenu::ItemOwner& owner) {
     func(items, owner);
     if (owner.isNPCMode) {
         return;
@@ -129,8 +132,7 @@ void Cooking::Hooks::Install() {
     REL::Relocation clone3D{RE::TESBoundObject::CLONE_3D, REL::Relocate(0x1EA, 0x30E)};
     Clone3DHook::func = clone3D.write_call<5>(Clone3DHook::thunk);
 
-    REL::Relocation stealingFlags{RE::ContainerMenu::STEALING_FLAGS_CALLER, RE::ContainerMenu::GetStealingFlagsCallOffset()};
+    REL::Relocation stealingFlags{RE::ContainerMenu::STEALING_FLAGS_CALLER,
+                                  RE::ContainerMenu::GetStealingFlagsCallOffset()};
     StealingFlagsHook::func = stealingFlags.write_call<5>(StealingFlagsHook::thunk);
-
-    InstallQuickLoot();
 }

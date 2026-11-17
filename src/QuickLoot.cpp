@@ -1,8 +1,9 @@
-#include "Hooks.h"
-#include "NPC.h"
+#include "QuickLoot.h"
 #include <QuickLootAPI.h>
+#include "Manager.h"
+#include "NPC.h"
 
-void Cooking::Hooks::InstallQuickLoot() {
+void Cooking::InstallQuickLoot() {
     using QuickLoot::API::QuickLootAPI;
     if (!QuickLootAPI::Init(SKSE::PluginDeclaration::GetSingleton()->GetName().data())) {
         return;

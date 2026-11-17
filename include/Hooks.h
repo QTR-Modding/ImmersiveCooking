@@ -5,7 +5,6 @@ namespace Cooking::Hooks {
     inline std::optional<CraftContext> craft;
     void FullMessage();
     void Install();
-    void InstallQuickLoot();
 
     struct StealingFlagsHook {
         static void thunk(const RE::BSTArray<RE::ItemList::Item*>& items, const RE::ContainerMenu::ItemOwner& owner);

@@ -223,7 +223,7 @@ bool Cooking::Config::LoadStations(const CSimpleIniA& ini) {
             return false;
         };
         if (const auto forms = PresetHelpers::TXT_Helpers::LoadFormGroup(
-                "Data/SKSE/Plugins/Containerize/formGroups", name)) {
+            "Data/SKSE/Plugins/Containerize/formGroups", name)) {
             for (const auto form : *forms) {
                 if (!assign(form)) {
                     return false;

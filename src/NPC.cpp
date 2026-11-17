@@ -142,11 +142,6 @@ void Cooking::NPC::UpdateNPC(RE::Actor* actor, RE::TESObjectREFR* station, const
     }
     batch->output = output;
     chest->AddObjectToContainer(batch->output, nullptr, recipe->data.numConstructed, nullptr);
-    if (CountItems(chest, batch->output) != recipe->data.numConstructed) {
-        manager->Discard(batch->fake);
-        logger::error("NPC cooking storage rejected recipe {:08X}.", recipe->GetFormID());
-        return;
-    }
     manager->RefreshBatch(*batch);
     storage->Refresh(storage->GetChest(station->GetFormID()));
 }

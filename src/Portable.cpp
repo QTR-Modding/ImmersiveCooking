@@ -120,6 +120,7 @@ void Cooking::Portable::UpdatePrompt(RE::TESObjectREFR* pot) {
         prompt.refid = pot->GetFormID();
     }
     if (!SkyPromptAPI::SendPrompt(this, client)) {
+        logger::trace("Could not send the portable cooking prompt.");
     }
 }
 

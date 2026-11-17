@@ -34,6 +34,7 @@ bool Cooking::Config::Load() {
                 auto& toggle = this->*member;
                 toggle.enabled.store(settings.GetBoolValue("Features", toggle.key, toggle.defaultEnabled));
             }
+            LoadLoreboxColors(settings);
         } else {
             logger::error("Could not read Immersive Cooking settings.");
         }
@@ -44,26 +45,6 @@ bool Cooking::Config::Load() {
         logger::error("Cooking preset folder '{}' is missing.", presetsPath);
         return false;
     }
-    CSimpleIniA ini;
-    ini.SetUnicode();
-    ini.SetMultiKey();
-    for (const auto& file : clib_util::distribution::get_configs(presetsPath)) {
-        if (ini.LoadFile(file.c_str()) < 0) {
-            logger::error("Could not read cooking preset '{}'.", file);
-            return false;
-        }
-    }
-    for (const auto [key, color] : std::array{
-             std::pair{"TitleColor", &lorebox.title}, std::pair{"CookingColor", &lorebox.cooking},
-             std::pair{"CoolingColor", &lorebox.cooling}, std::pair{"SeparatorColor", &lorebox.separator}}) {
-        CSimpleIniA::TNamesDepend values;
-        if (ini.GetAllValues("Lorebox", key, values)) {
-            values.sort(CSimpleIniA::Entry::LoadOrder());
-            *color = SKSE::stl::utf8_to_utf16(values.back().pItem).value_or(*color);
-        }
-    }
-    LoadTranslations();
-
     constexpr RE::FormID batchID = 0x800;
     constexpr RE::FormID timerID = 0x801;
     constexpr RE::FormID readyID = 0x802;
@@ -73,17 +54,39 @@ bool Cooking::Config::Load() {
     timer = data->LookupForm<RE::TESObjectMISC>(timerID, pluginFile);
     ready = data->LookupForm<RE::TESObjectMISC>(readyID, pluginFile);
     cooling = data->LookupForm<RE::TESObjectMISC>(coolingID, pluginFile);
-    loreKeyword = RE::BGSKeyword::CreateKeyword("LoreBox_CookingTakesTime");
-    if (batch && loreKeyword) batch->As<RE::TESObjectMISC>()->AddKeyword(loreKeyword);
     ingredients = data->LookupForm<RE::TESObjectMISC>(ingredientsID, pluginFile);
-    PresetHelpers::TXT_Helpers::GatherForms("Data/SKSE/Plugins/Containerize/formGroups");
-    PresetHelpers::TXT_Helpers::GatherForms("Data/SKSE/Plugins/ImmersiveCooking/formGroups");
-    std::unordered_map<RE::BGSConstructibleObject*, RE::BGSKeyword*> workbenchKeywords;
-    if (!batch || !timer || !ready || !cooling || !ingredients || !loreKeyword ||
-        !LoadRecipes(ini, workbenchKeywords) || !LoadStations(ini)) {
+    if (!batch || !timer || !ready || !cooling || !ingredients) {
         return false;
     }
-    for (const auto& [recipe, keyword] : workbenchKeywords) {
+
+    std::unordered_map<RE::BGSConstructibleObject*, RE::BGSKeyword*> recipeWorkbenchKeywords;
+    for (const auto& file : clib_util::distribution::get_configs(presetsPath)) {
+        CSimpleIniA ini;
+        ini.SetUnicode();
+        ini.SetMultiKey();
+        if (ini.LoadFile(file.c_str()) < 0) {
+            logger::error("Could not read cooking preset '{}'.", file);
+            return false;
+        }
+        if (!LoadRecipes(ini, recipeWorkbenchKeywords) || !LoadStations(ini)) {
+            return false;
+        }
+    }
+    if (recipes.empty()) {
+        return false;
+    }
+    if (stations.empty() && keywordStations.empty()) {
+        logger::error("Station configuration is missing or empty.");
+        return false;
+    }
+
+    LoadTranslations();
+    loreKeyword = RE::BGSKeyword::CreateKeyword("LoreBox_ImmersiveCooking");
+    if (!loreKeyword) {
+        return false;
+    }
+    batch->As<RE::TESObjectMISC>()->AddKeyword(loreKeyword);
+    for (const auto& [recipe, keyword] : recipeWorkbenchKeywords) {
         recipe->benchKeyword = keyword;
     }
     for (const auto furniture : data->GetFormArray<RE::TESFurniture>()) {
@@ -92,6 +95,16 @@ bool Cooking::Config::Load() {
         }
     }
     return true;
+}
+
+void Cooking::Config::LoadLoreboxColors(const CSimpleIniA& ini) {
+    for (const auto [key, color] : std::array{
+             std::pair{"TitleColor", &lorebox.title}, std::pair{"CookingColor", &lorebox.cooking},
+             std::pair{"CoolingColor", &lorebox.cooling}, std::pair{"SeparatorColor", &lorebox.separator}}) {
+        if (const auto value = ini.GetValue("Lorebox", key)) {
+            *color = SKSE::stl::utf8_to_utf16(value).value_or(*color);
+        }
+    }
 }
 
 void Cooking::Config::LoadTranslations() {
@@ -128,18 +141,20 @@ void Cooking::Config::LoadTranslations() {
 
 bool Cooking::Config::LoadRecipes(
     const CSimpleIniA& ini,
-    std::unordered_map<RE::BGSConstructibleObject*, RE::BGSKeyword*>& workbenchKeywords) {
+    std::unordered_map<RE::BGSConstructibleObject*, RE::BGSKeyword*>& recipeWorkbenchKeywords) {
     for (const auto entry : GetEntries(ini, "CookingSpeeds")) {
-        const auto group = PresetHelpers::formGroups.find(entry->first.pItem);
-        if (group == PresetHelpers::formGroups.end()) {
-            logger::error("Cooking form group '{}' does not exist.", entry->first.pItem);
+        const auto name = entry->first.pItem;
+        const auto forms = PresetHelpers::TXT_Helpers::LoadFormGroup(
+            "Data/SKSE/Plugins/ImmersiveCooking/formGroups", name);
+        if (!forms) {
+            logger::error("Could not read cooking form group '{}'.", name);
             return false;
         }
         const std::string_view amount(entry->second);
         float speed{};
         const auto parsed = std::from_chars(amount.data(), amount.data() + amount.size(), speed);
         if (parsed.ec != std::errc{} || parsed.ptr != amount.data() + amount.size() || !std::isfinite(speed)) {
-            logger::error("Cooking speed for '{}' must be a finite number.", entry->first.pItem);
+            logger::error("Cooking speed for '{}' must be a finite number.", name);
             return false;
         }
         auto editorID = std::format("AoT_NKW_{}", speed == 0.f ? 0.f : speed);
@@ -151,25 +166,21 @@ bool Cooking::Config::LoadRecipes(
             logger::error("Cooking keyword '{}' does not exist.", editorID);
             return false;
         }
-        const auto [found, inserted] = recipeGroups.try_emplace(entry->first.pItem);
+        const auto [found, inserted] = workbenchKeywordsByName.try_emplace(name);
         if (inserted) {
-            found->second = RE::BGSKeyword::CreateKeyword(entry->first.pItem);
+            found->second = RE::BGSKeyword::CreateKeyword(name);
         }
-        for (const auto id : group->second) {
-            const auto form = FormReader::GetFormByID(id);
-            if (!form) {
-                continue;
-            }
+        for (const auto form : *forms) {
             const auto recipe = form->As<RE::BGSConstructibleObject>();
             if (!recipe || !recipe->createdItem || !recipe->createdItem->IsBoundObject()) {
-                logger::error("Cooking group '{}' must contain recipes with inventory outputs.", entry->first.pItem);
+                logger::error("Cooking form group '{}' must contain recipes with inventory outputs.", name);
                 return false;
             }
-            workbenchKeywords[recipe] = found->second;
+            recipeWorkbenchKeywords[recipe] = found->second;
             recipes[recipe] = keyword;
         }
     }
-    return !recipes.empty();
+    return true;
 }
 
 bool Cooking::Config::LoadStations(const CSimpleIniA& ini) {
@@ -177,7 +188,7 @@ bool Cooking::Config::LoadStations(const CSimpleIniA& ini) {
         const std::string name(entry->first.pItem);
         const auto fields = FormReader::split(entry->second, "|");
         if (fields.empty() || fields.size() > 2) {
-            logger::error("Station '{}' must use capacity|recipe groups.", name);
+            logger::error("Station '{}' must use capacity|workbench keywords.", name);
             return false;
         }
         const auto capacity = StringHelpers::trim(fields.front());
@@ -190,14 +201,10 @@ bool Cooking::Config::LoadStations(const CSimpleIniA& ini) {
             return false;
         }
         if (fields.size() == 2) {
-            if (!StringHelpers::trim(fields.back()).empty()) {
-                for (const auto& value : FormReader::split(fields.back(), ",")) {
-                    const auto group = recipeGroups.find(StringHelpers::trim(value));
-                    if (group == recipeGroups.end()) {
-                        logger::error("Station '{}' uses unknown recipe group '{}'.", name, value);
-                        return false;
-                    }
-                    station.recipes.push_back(group->second);
+            for (const auto& value : FormReader::split(fields.back(), ",")) {
+                if (const auto keyword = workbenchKeywordsByName.find(StringHelpers::trim(value));
+                    keyword != workbenchKeywordsByName.end()) {
+                    station.workbenchKeywords.push_back(keyword->second);
                 }
             }
         }
@@ -215,15 +222,16 @@ bool Cooking::Config::LoadStations(const CSimpleIniA& ini) {
             logger::error("Station '{}' must resolve to furniture, cookware or a keyword.", name);
             return false;
         };
-        if (const auto group = PresetHelpers::formGroups.find(name); group != PresetHelpers::formGroups.end()) {
-            for (const auto id : group->second)
-                if (!assign(FormReader::GetFormByID(id))) return false;
-        } else if (!assign(FormReader::GetFormFromString(name)))
+        if (const auto forms = PresetHelpers::TXT_Helpers::LoadFormGroup(
+                "Data/SKSE/Plugins/Containerize/formGroups", name)) {
+            for (const auto form : *forms) {
+                if (!assign(form)) {
+                    return false;
+                }
+            }
+        } else if (!assign(FormReader::GetFormFromString(name))) {
             return false;
-    }
-    if (stations.empty() && keywordStations.empty()) {
-        logger::error("Station configuration is missing or empty.");
-        return false;
+        }
     }
     return true;
 }
@@ -252,10 +260,10 @@ void Cooking::Config::ApplyRecipes(RE::TESFurniture* furniture, RE::TESBoundObje
     if (!configured) {
         return;
     }
-    for (const auto& keyword : recipeGroups | std::views::values) {
+    for (const auto& keyword : workbenchKeywordsByName | std::views::values) {
         furniture->RemoveKeyword(keyword);
     }
-    for (const auto keyword : configured->recipes) {
+    for (const auto keyword : configured->workbenchKeywords) {
         furniture->AddKeyword(keyword);
     }
 }

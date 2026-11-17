@@ -9,24 +9,14 @@ containers:
 - FormEditorID: 0x804~ImmersiveCooking.esp
   token_mode: true
 - FormEditorID: ImmersiveCookingPots
-  skyprompt:
+  skyprompt: &cookingPrompt
     attach: true
     theme: Immersive Cooking
     labels:
       open: $IC_CheckFood
       rename: ''
 - FormEditorID: ImmersiveCookingOvens
-  skyprompt:
-    attach: true
-    theme: Immersive Cooking
-    labels:
-      open: $IC_CheckFood
-      rename: ''
+  skyprompt: *cookingPrompt
 - FormEditorID: ImmersiveCookingPortables
   world_storage: true
-  skyprompt:
-    attach: true
-    theme: Immersive Cooking
-    labels:
-      open: $IC_CheckFood
-      rename: ''
+  skyprompt: *cookingPrompt

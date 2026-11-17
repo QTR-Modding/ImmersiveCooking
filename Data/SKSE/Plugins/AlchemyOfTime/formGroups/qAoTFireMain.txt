@@ -129,6 +129,7 @@ CraftingCookingPotSm
 CraftingCookingPotLG
 CraftingCookingPotSmNoHandle
 CraftingCookingFireSpit
+0x804~ccQDRSSE002-Firewood.esl
 00035F47
 0010D820
 00101A51

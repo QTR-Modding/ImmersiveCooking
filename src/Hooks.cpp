@@ -129,7 +129,7 @@ void Cooking::Hooks::Install() {
     REL::Relocation clone3D{RE::TESBoundObject::CLONE_3D, REL::Relocate(0x1EA, 0x30E)};
     Clone3DHook::func = clone3D.write_call<5>(Clone3DHook::thunk);
 
-    REL::Relocation stealingFlags{RE::ContainerMenu::STEALING_FLAGS_CALLER, RE::ContainerMenu::STEALING_FLAGS_CALL_OFFSET};
+    REL::Relocation stealingFlags{RE::ContainerMenu::STEALING_FLAGS_CALLER, RE::ContainerMenu::GetStealingFlagsCallOffset()};
     StealingFlagsHook::func = stealingFlags.write_call<5>(StealingFlagsHook::thunk);
 
     InstallQuickLoot();

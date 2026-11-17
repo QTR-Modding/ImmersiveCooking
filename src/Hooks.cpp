@@ -27,19 +27,8 @@ void Cooking::Hooks::AddOutputHook::thunk(RE::PlayerCharacter* player, RE::TESBo
     if (craft && !craft->received && item == craft->output) {
         if (const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(
             Manager::GetSingleton()->Storage()->GetChest(craft->fake))) {
-            const auto before = CountItems(chest, item);
             craft->received = true;
             chest->AddObjectToContainer(item, extra, count, from);
-            const auto accepted = std::clamp(CountItems(chest, item) - before, 0, count);
-            if (accepted != count) {
-                if (accepted > 0)
-                    chest->RemoveItem(item, accepted, RE::ITEM_REMOVE_REASON::kRemove, nullptr, player);
-                if (count > accepted) func(player, item, nullptr, count - accepted, from);
-                craft->received = false;
-                RE::DebugMessageBox(
-                    "Cooking storage rejected the food; the crafted result was returned to you.");
-                logger::error("Cooking storage accepted {} of {} output items.", accepted, count);
-            }
             return;
         }
     }

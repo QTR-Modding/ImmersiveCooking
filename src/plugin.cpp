@@ -15,21 +15,22 @@ namespace {
                 return;
             }
             if (!Cooking::Manager::GetSingleton()->Initialize()) return;
+
             Cooking::Hooks::Install();
             Cooking::MCP::Register();
             Cooking::Portable::GetSingleton()->Initialize();
+
             const auto events = RE::ScriptEventSourceHolder::GetSingleton();
             events->AddEventSink<RE::TESContainerChangedEvent>(Cooking::Manager::GetSingleton());
             events->AddEventSink<RE::TESFurnitureEvent>(Cooking::Manager::GetSingleton());
-        } else if (message->type == SKSE::MessagingInterface::kPreLoadGame) {
+        } 
+        if (message->type == SKSE::MessagingInterface::kPreLoadGame ||
+                   message->type == SKSE::MessagingInterface::kNewGame) {
             Cooking::Manager::GetSingleton()->Reset();
             Cooking::Portable::GetSingleton()->Reset();
-        } else if (message->type == SKSE::MessagingInterface::kPostLoadGame ||
+        } 
+        if (message->type == SKSE::MessagingInterface::kPostLoadGame ||
                    message->type == SKSE::MessagingInterface::kNewGame) {
-            if (message->type == SKSE::MessagingInterface::kNewGame) {
-                Cooking::Manager::GetSingleton()->Reset();
-                Cooking::Portable::GetSingleton()->Reset();
-            }
             const auto manager = Cooking::Manager::GetSingleton();
             if (manager->Storage()) {
                 manager->OnGameLoaded();

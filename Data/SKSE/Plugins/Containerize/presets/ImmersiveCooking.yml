@@ -15,9 +15,6 @@ containers:
     labels:
       open: $IC_CheckFood
       rename: ''
-  initial_items:
-  - FormEditorID: 0x803~ImmersiveCooking.esp
-    count: 1
 - FormEditorID: ImmersiveCookingOvens
   skyprompt:
     attach: true
@@ -25,9 +22,6 @@ containers:
     labels:
       open: $IC_CheckFood
       rename: ''
-  initial_items:
-  - FormEditorID: 0x803~ImmersiveCooking.esp
-    count: 1
 - FormEditorID: ImmersiveCookingPortables
   world_storage: true
   skyprompt:
@@ -36,6 +30,3 @@ containers:
     labels:
       open: $IC_CheckFood
       rename: ''
-  initial_items:
-  - FormEditorID: 0x803~ImmersiveCooking.esp
-    count: 1

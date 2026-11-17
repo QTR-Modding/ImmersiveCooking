@@ -1,0 +1,156 @@
+0x25BBA~Campfire.esm
+0x25BBB~Campfire.esm
+0x25BBC~Campfire.esm
+0x25BBD~Campfire.esm
+0x328B9~Campfire.esm
+0x33E69~Campfire.esm
+0x33E67~Campfire.esm
+0x328A8~Campfire.esm
+0x328A6~Campfire.esm
+DLC1DawnguardCraftingBlackSmithForge
+DweForgeFurniture01nif
+0x80A~Diverse Campfires BOS.esp
+0x80B~Diverse Campfires BOS.esp
+0x80C~Diverse Campfires BOS.esp
+0x80D~Diverse Campfires BOS.esp
+0x80E~Diverse Campfires BOS.esp
+0x80F~Diverse Campfires BOS.esp
+0x810~Diverse Campfires BOS.esp
+0x811~Diverse Campfires BOS.esp
+0x812~Diverse Campfires BOS.esp
+0x813~Diverse Campfires BOS.esp
+0x814~Diverse Campfires BOS.esp
+0x800~Diverse Campfires BOS.esp
+0x801~Diverse Campfires BOS.esp
+0x802~Diverse Campfires BOS.esp
+0x803~Diverse Campfires BOS.esp
+0x804~Diverse Campfires BOS.esp
+0x805~Diverse Campfires BOS.esp
+0x806~Diverse Campfires BOS.esp
+0x807~Diverse Campfires BOS.esp
+0x808~Diverse Campfires BOS.esp
+0x809~Diverse Campfires BOS.esp
+0x81C~Diverse Campfires BOS.esp
+0x81D~Diverse Campfires BOS.esp
+0x815~Diverse Campfires BOS.esp
+0x816~Diverse Campfires BOS.esp
+0x817~Diverse Campfires BOS.esp
+0x818~Diverse Campfires BOS.esp
+0x819~Diverse Campfires BOS.esp
+0x81A~Diverse Campfires BOS.esp
+0x81B~Diverse Campfires BOS.esp
+DLC2CraftingBlackSmithSkaalForge
+DLC2CraftingBlackSmithForge
+0403CF6E
+0402B074
+0401A56A
+0401A56B
+040289E8
+0402C0B0
+GiantCampfire01BurningDirt02Blank_DynDOLOD_BASE
+GiantCampfire01BurningDirt02_DynDOLOD_BASE
+GiantCampfire01BurningDirt01_DynDOLOD_BASE
+GiantCampfire01BurningNoLand_DynDOLOD_BASE
+GiantCampfire01BurningSnow01_DynDOLOD_BASE
+GiantCampfire01Burning_DynDOLOD_BASE
+Campfire01Burning_DynDOLOD_BASE
+Campfire01LandBurningCoastalBeach01_DynDOLOD_BASE
+Campfire01LandBurningDirt01_DynDOLOD_BASE
+Campfire01LandBurningDirtPath01_DynDOLOD_BASE
+Campfire01LandBurningFallForestDirt01_DynDOLOD_BASE
+Campfire01LandBurningFieldGrass01_DynDOLOD_BASE
+Campfire01LandBurningFrozenMarshDirtSlope01_DynDOLOD_BASE
+Campfire01LandBurningGrassSnow01_DynDOLOD_BASE
+Campfire01LandBurningReachDirt01_DynDOLOD_BASE
+Campfire01LandBurningRocks01_DynDOLOD_BASE
+Campfire01LandBurningTundra01_DynDOLOD_BASE
+Campfire01LandBurning_Ash_DynDOLOD_BASE
+Campfire01LandBurning_DynDOLOD_BASE
+Campfire01LandBurning_Heavy_SN_DynDOLOD_BASE
+Campfire01LandBurning_LDirtSnowPath_DynDOLOD_BASE
+Campfire01LandBurning_ReachDirt01_DynDOLOD_BASE
+0x2851~Embers HD.esp
+0x13010e~Embers XD.esp
+0xe92ff~Embers XD.esp
+0x6a956~Embers XD.esp
+0x102800~Embers XD.esp
+0xc5bb1~Embers XD.esp
+0x982a3~Embers XD.esp
+0x135210~Embers XD.esp
+0x171E23~Embers XD.esp
+0x17C025~Embers XD.esp
+0x17C026~Embers XD.esp
+0x19F73F~Embers XD.esp
+0x19F741~Embers XD.esp
+0x04C351~Embers XD.esp
+00RBC_Campfire_Burning
+00RBC_Campfire_LandBurning
+000d61b6
+0003bd2e
+000e4e23
+00035f49
+00058301
+00035f47
+00030b39
+00033da9
+000ef77f
+000ef2d6
+0003103f
+000aa71c
+000d61be
+00108d70
+0010acc0
+00106112
+00013b40
+000fff43
+00108d7a
+0010d820
+00016d4b
+0004c5cf
+00033da4
+0004318b
+00051577
+000f6304
+00013b42
+000e4e24
+0003103c
+000e4e22
+000f597f
+001092e2
+000cd824
+00035f4a
+00108d74
+00090ca4
+000cd823
+CraftingBlackSmithForgeSkyforge
+CraftingBlackSmithForgeWR
+CraftingBlackSmithForge
+CraftingCookingPotSm
+CraftingCookingPotLG
+CraftingCookingPotSmNoHandle
+CraftingCookingFireSpit
+00035F47
+0010D820
+00101A51
+000C2BF1
+000DB682
+000C6918
+000FB9B0
+000CBB23
+000B6C08
+000951D8
+000E7C9A
+000CBB2F
+000A9230
+00090CA4
+0004C5CE
+000AF8BA
+000622F0
+000F2AC3
+000F2AC6
+000877F3
+001094AB
+0009C6CE
+000D5E82
+000B345A
+000B345B

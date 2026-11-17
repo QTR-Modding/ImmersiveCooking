@@ -114,20 +114,23 @@ void Cooking::Hooks::StealingFlagsHook::thunk(const RE::BSTArray<RE::ItemList::I
 }
 
 void Cooking::Hooks::Install() {
-    REL::Relocation craftSite{RELOCATION_ID(50476, 51369), REL::Relocate(0x3A, 0x43)};
-    constexpr std::size_t addObjectToContainerIndex = 0x5A;
-    constexpr std::size_t removeItemIndex = 0x56;
-    constexpr std::size_t activateIndex = 0x37;
     SKSE::AllocTrampoline(48);
+
+    REL::Relocation craftSite{RELOCATION_ID(50476, 51369), REL::Relocate(0x3A, 0x43)};
     CreateFoodHook::func = craftSite.write_call<5>(CreateFoodHook::thunk);
+
     REL::Relocation playerTable{RE::VTABLE_PlayerCharacter[0]};
-    AddOutputHook::func = playerTable.write_vfunc(addObjectToContainerIndex, AddOutputHook::thunk);
-    RemoveIngredientHook::func = playerTable.write_vfunc(removeItemIndex, RemoveIngredientHook::thunk);
+    AddOutputHook::func = playerTable.write_vfunc(0x5A, AddOutputHook::thunk);
+    RemoveIngredientHook::func = playerTable.write_vfunc(0x56, RemoveIngredientHook::thunk);
+
     REL::Relocation furnitureTable{RE::VTABLE_TESFurniture[0]};
-    ActivatePotHook::func = furnitureTable.write_vfunc(activateIndex, ActivatePotHook::thunk);
+    ActivatePotHook::func = furnitureTable.write_vfunc(0x37, ActivatePotHook::thunk);
+
     REL::Relocation clone3D{RE::TESBoundObject::CLONE_3D, REL::Relocate(0x1EA, 0x30E)};
     Clone3DHook::func = clone3D.write_call<5>(Clone3DHook::thunk);
+
     REL::Relocation stealingFlags{RE::ContainerMenu::STEALING_FLAGS_CALLER, RE::ContainerMenu::STEALING_FLAGS_CALL_OFFSET};
     StealingFlagsHook::func = stealingFlags.write_call<5>(StealingFlagsHook::thunk);
+
     InstallQuickLoot();
 }

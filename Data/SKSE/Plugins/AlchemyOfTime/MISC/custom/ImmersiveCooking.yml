@@ -8,13 +8,13 @@ ownerLists:
   timeModulators:
   - FormEditorID: 0x806~ImmersiveCooking.esp
     magnitude: -0.5
-  - FormEditorID: 12.000005
-  - FormEditorID: 5.9999986
+  - FormEditorID: 12
+  - FormEditorID: 6
   - FormEditorID: 4
-  - FormEditorID: 3.0000002
+  - FormEditorID: 3
   - FormEditorID: 2
-  - FormEditorID: 1.3333334
+  - FormEditorID: 1.33
   - FormEditorID: 1
-  - FormEditorID: 0.6666667
+  - FormEditorID: 0.67
   - FormEditorID: 0.5
-  - FormEditorID: 0.33333334
+  - FormEditorID: 0.33

@@ -1,4 +1,4 @@
 {
     "skse": "ImmersiveCooking",
-    "strings": ["LoreBox_CookingTakesTime", "IC_Slots", "IC_CheckFood"]
+    "strings": ["LoreBox_ImmersiveCooking", "IC_Slots", "IC_CheckFood"]
 }

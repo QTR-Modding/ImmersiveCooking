@@ -1,11 +1,22 @@
 #pragma once
 #include <ClibUtil/detail/SimpleIni.h>
+#include "CLibUtilsQTR/Translator.hpp"
 
 namespace Cooking {
     constexpr auto pluginFile = "ImmersiveCooking.esp";
     constexpr auto settingsPath = "Data/SKSE/Plugins/ImmersiveCooking.ini";
+    constexpr auto batchHeadingKey = "$IC_BatchHeading";
+    constexpr auto batchNameKey = "$IC_BatchName";
+    constexpr auto stationFullKey = "$IC_StationFull";
+    constexpr auto storageUnavailableKey = "$IC_StorageUnavailable";
+    constexpr auto settingsLabelKey = "$IC_Settings";
+    constexpr auto timeDaysKey = "$IC_TimeDays";
+    constexpr auto timeHoursKey = "$IC_TimeHours";
+    constexpr auto timeMinutesKey = "$IC_TimeMinutes";
+    constexpr auto timeSecondsKey = "$IC_TimeSeconds";
 
-    struct LoreboxColors {
+    struct LoreboxSettings {
+        std::wstring heading;
         std::wstring title = L"#E9954A";
         std::wstring cooking = L"#FFCC80";
         std::wstring cooling = L"#9AA0A6";
@@ -19,7 +30,7 @@ namespace Cooking {
 
     struct FeatureToggle {
         const char* key;
-        const char* label;
+        const char* labelKey;
         bool defaultEnabled;
         std::atomic_bool enabled{defaultEnabled};
     };
@@ -31,14 +42,15 @@ namespace Cooking {
         RE::TESBoundObject* cooling{};
         RE::TESObjectMISC* ingredients{};
         RE::BGSKeyword* loreKeyword{};
-        FeatureToggle timedCooking{"CookingTakesTime", "Cooking Takes Time", true};
-        FeatureToggle npcCooking{"NPCsMakeMeals", "NPCs Make Meals", true};
-        FeatureToggle npcsKeepCollectedFood{"NPCsKeepCollectedFood", "NPCs Keep Collected Food", false};
-        FeatureToggle portableCooking{"PortableCooking", "Portable Cooking", true};
+        FeatureToggle timedCooking{"CookingTakesTime", "$IC_TimedCooking", true};
+        FeatureToggle npcCooking{"NPCsMakeMeals", "$IC_NPCsMakeMeals", true};
+        FeatureToggle npcsKeepCollectedFood{"NPCsKeepCollectedFood", "$IC_NPCsKeepCollectedFood", false};
+        FeatureToggle portableCooking{"PortableCooking", "$IC_PortableCooking", true};
         static constexpr std::array featureToggles{
             &Config::timedCooking, &Config::npcCooking, &Config::npcsKeepCollectedFood, &Config::portableCooking
         };
-        LoreboxColors lorebox;
+        LoreboxSettings lorebox;
+        clib_utilsQTR::Translator translations{clib_utilsQTR::Translator::Table{}};
         std::unordered_map<const RE::BGSConstructibleObject*, RE::BGSKeyword*> recipes;
         std::unordered_map<std::string, RE::BGSKeyword*> recipeGroups;
         std::unordered_map<RE::TESBoundObject*, Station> stations;
@@ -51,6 +63,9 @@ namespace Cooking {
         const Station* GetStation(RE::TESBoundObject* station) const;
         void ApplyRecipes(RE::TESFurniture* furniture, RE::TESBoundObject* station) const;
         std::uint32_t GetStationLimit(RE::TESBoundObject* station) const;
+
+    private:
+        void LoadTranslations();
     };
 
     inline Config config;

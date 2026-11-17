@@ -2,19 +2,34 @@
 
 
 std::wstring Cooking::FormatTime(const float hours) {
-    if (hours < 0.f) return L"0s";
+    if (hours < 0.f) {
+        return SKSE::stl::utf8_to_utf16(config.translations.Format(timeSecondsKey, 0)).value_or(L"");
+    }
+
     constexpr auto minutesPerHour = std::chrono::minutes{std::chrono::hours{1}}.count();
     std::chrono::minutes remaining{std::lround(hours * minutesPerHour)};
     const auto days = std::chrono::duration_cast<std::chrono::days>(remaining);
     remaining -= days;
     const auto hoursPart = std::chrono::duration_cast<std::chrono::hours>(remaining);
     remaining -= hoursPart;
-    std::wstring text;
-    if (days.count()) text = std::format(L"{}d", days.count());
-    if (hoursPart.count()) text += std::format(L"{}{}h", text.empty() ? L"" : L" ", hoursPart.count());
-    if (remaining.count() || text.empty())
-        text += std::format(L"{}{}m", text.empty() ? L"" : L" ", remaining.count());
-    return text;
+
+    std::string text;
+    const auto append = [&text](const char* key, const auto count) {
+        if (!text.empty()) {
+            text += ' ';
+        }
+        text += config.translations.Format(key, count);
+    };
+    if (days.count()) {
+        append(timeDaysKey, days.count());
+    }
+    if (hoursPart.count()) {
+        append(timeHoursKey, hoursPart.count());
+    }
+    if (remaining.count() || text.empty()) {
+        append(timeMinutesKey, remaining.count());
+    }
+    return SKSE::stl::utf8_to_utf16(text).value_or(L"");
 }
 
 std::wstring Cooking::Manager::BuildLore(const RE::FormID fake) const {
@@ -48,8 +63,9 @@ std::wstring Cooking::Manager::BuildLore(const RE::FormID fake) const {
                             inactive ? config.lorebox.cooling : config.lorebox.cooking,
                             count, name, timing);
     }
-    if (text.empty()) return {};
-    return std::format(L"<b><font color=\"{}\">Cooking Takes Time</font></b><br>{}", config.lorebox.title, text);
+    if (text.empty() || config.lorebox.heading.empty()) return text;
+    return std::format(L"<b><font color=\"{}\">{}</font></b><br>{}",
+                       config.lorebox.title, config.lorebox.heading, text);
 }
 
 extern "C" __declspec(dllexport) const wchar_t* OnDynamicTranslationRequest(const std::string_view key) {

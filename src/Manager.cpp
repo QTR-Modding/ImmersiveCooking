@@ -140,7 +140,7 @@ std::optional<Cooking::CraftContext> Cooking::Manager::Prepare(const RE::TESObje
 
 void Cooking::Manager::RefreshBatch(const CraftContext& batch) const {
     const auto ingredientsChest = batch.ingredientsChest.get();
-    storage->Rename(batch.fake, std::format("{} (Cooking)", batch.output->GetName()).c_str());
+    storage->Rename(batch.fake, config.translations.Format(batchNameKey, batch.output->GetName()).c_str());
     storage->Refresh(ingredientsChest->GetFormID());
     UpdateModel(storage->GetChest(batch.fake));
 }

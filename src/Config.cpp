@@ -62,6 +62,8 @@ bool Cooking::Config::Load() {
             *color = SKSE::stl::utf8_to_utf16(values.back().pItem).value_or(*color);
         }
     }
+    LoadTranslations();
+
     constexpr RE::FormID batchID = 0x800;
     constexpr RE::FormID timerID = 0x801;
     constexpr RE::FormID readyID = 0x802;
@@ -90,6 +92,38 @@ bool Cooking::Config::Load() {
         }
     }
     return true;
+}
+
+void Cooking::Config::LoadTranslations() {
+    constexpr auto path = "Data/Interface/Translations/ImmersiveCooking_{}.txt";
+    const auto reportError = [](std::string_view error) { logger::warn("{}", error); };
+    clib_utilsQTR::Translator english({}, reportError);
+    english.Load(std::format(path, "ENGLISH"));
+
+    clib_utilsQTR::Translator::Table defaults;
+    for (const auto key : {batchHeadingKey, batchNameKey, stationFullKey, storageUnavailableKey, settingsLabelKey,
+                           timeDaysKey, timeHoursKey, timeMinutesKey, timeSecondsKey}) {
+        defaults.emplace(key, english.Get(key));
+    }
+    for (const auto member : featureToggles) {
+        const auto key = (this->*member).labelKey;
+        defaults.emplace(key, english.Get(key));
+    }
+    translations = clib_utilsQTR::Translator(std::move(defaults), reportError);
+
+    const auto setting = RE::GetINISetting("sLanguage:General");
+    const auto language = setting ? setting->GetString() : nullptr;
+    if (language && *language && std::string_view(language) != "ENGLISH") {
+        const auto languageFile = std::format(path, language);
+        if (std::filesystem::is_regular_file(languageFile)) {
+            translations.Load(languageFile);
+        }
+    }
+
+    const auto heading = translations.Get(batchHeadingKey);
+    if (heading != batchHeadingKey) {
+        lorebox.heading = SKSE::stl::utf8_to_utf16(heading).value_or(L"");
+    }
 }
 
 bool Cooking::Config::LoadRecipes(

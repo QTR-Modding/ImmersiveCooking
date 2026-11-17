@@ -3,7 +3,7 @@
 #include "NPC.h"
 #include "Portable.h"
 
-void Cooking::Hooks::FullMessage() { RE::SendHUDMessage::ShowHUDMessage("This cooking station is full."); }
+void Cooking::Hooks::FullMessage() { RE::SendHUDMessage::ShowHUDMessage(config.translations.Get(stationFullKey).data()); }
 
 bool Cooking::Hooks::ActivatePotHook::thunk(RE::TESFurniture* furniture, RE::TESObjectREFR* target,
                                             RE::TESObjectREFR* actor,
@@ -71,7 +71,7 @@ bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* rec
     if (craft) return func(recipe);
     craft = manager->Prepare(station.get(), recipe);
     if (!craft) {
-        RE::SendHUDMessage::ShowHUDMessage("Cooking storage could not be prepared.");
+        RE::SendHUDMessage::ShowHUDMessage(config.translations.Get(storageUnavailableKey).data());
         return false;
     }
     craft->output = recipe->createdItem->As<RE::TESBoundObject>();

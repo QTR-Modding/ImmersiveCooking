@@ -322,9 +322,11 @@ void Cooking::Manager::SetSpeed(RE::TESBoundObject* ingredients, const RE::BGSCo
         return;
     }
     const auto keywords = ingredients->As<RE::BGSKeywordForm>();
-    for (const auto speed : config.recipes | std::views::values) {
-        if (speed != configured->second) {
-            keywords->RemoveKeyword(speed);
+    for (auto remaining = keywords->GetNumKeywords(); remaining > 0; --remaining) {
+        const auto index = remaining - 1;
+        const auto keyword = keywords->GetKeywords()[index];
+        if (keyword != configured->second && config.speedKeywords.contains(keyword)) {
+            keywords->RemoveKeyword(index);
         }
     }
     keywords->AddKeyword(configured->second);

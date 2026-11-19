@@ -80,6 +80,10 @@ bool Cooking::Config::Load() {
         return false;
     }
 
+    for (const auto speed : recipes | std::views::values) {
+        speedKeywords.insert(speed);
+    }
+
     LoadTranslations();
     loreKeyword = RE::BGSKeyword::CreateKeyword("LoreBox_ImmersiveCooking");
     if (!loreKeyword) {

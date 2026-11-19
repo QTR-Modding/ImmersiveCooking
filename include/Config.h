@@ -1,5 +1,6 @@
 #pragma once
 #include <ClibUtil/detail/SimpleIni.h>
+#include <unordered_set>
 #include "CLibUtilsQTR/Translator.hpp"
 
 namespace Cooking {
@@ -52,6 +53,7 @@ namespace Cooking {
         LoreboxSettings lorebox;
         clib_utilsQTR::Translator translations{clib_utilsQTR::Translator::Table{}};
         std::unordered_map<const RE::BGSConstructibleObject*, RE::BGSKeyword*> recipes;
+        std::unordered_set<RE::BGSKeyword*> speedKeywords;
         std::unordered_map<std::string, RE::BGSKeyword*> workbenchKeywordsByName;
         std::unordered_map<RE::TESBoundObject*, Station> stations;
         std::unordered_map<RE::BGSKeyword*, Station> keywordStations;

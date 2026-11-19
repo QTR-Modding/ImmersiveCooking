@@ -142,26 +142,21 @@ void Cooking::Manager::RefreshBatch(const CraftContext& batch) const {
     const auto ingredientsChest = batch.ingredientsChest.get();
     storage->Rename(batch.fake, config.translations.Format(batchNameKey, batch.output->GetName()).c_str());
     storage->Refresh(ingredientsChest->GetFormID());
-    UpdateModel(storage->GetChest(batch.fake));
+    UpdateModel(batch.fake, batch.output);
 }
 
-void Cooking::Manager::UpdateModel(const RE::FormID chestID) const {
-    const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(chestID);
-    const auto fake = storage->GetLinkedForm(chestID);
-    const auto batch = RE::TESForm::LookupByID<RE::TESObjectMISC>(fake);
-    if (!batch || !chest) {
-        logger::error("Cooking batch {:08X} has no item or storage.", fake);
-        return;
+bool Cooking::Manager::UpdateModel(const RE::FormID batchID, RE::TESBoundObject* food) {
+    const auto model = food->As<RE::TESModelTextureSwap>();
+    if (!model) {
+        return false;
     }
-    for (const auto& [item, count] : chest->GetInventoryCounts()) {
-        if (count <= 0 || !IsBatchOutput(item)) {
-            continue;
-        }
-        if (const auto model = item->As<RE::TESModelTextureSwap>()) {
-            batch->As<RE::TESModelTextureSwap>()->CopyComponent(model);
-            return;
-        }
+    const auto batch = RE::TESForm::LookupByID<RE::TESObjectMISC>(batchID);
+    if (!batch) {
+        logger::error("Cooking batch {:08X} has no item.", batchID);
+        return false;
     }
+    batch->As<RE::TESModelTextureSwap>()->CopyComponent(model);
+    return true;
 }
 
 bool Cooking::Manager::DeRegisterBatch(const RE::FormID fake, RE::TESObjectREFR* chest) {
@@ -291,6 +286,11 @@ void Cooking::Manager::OnGameLoaded() {
     std::vector<RE::FormID> chests(storage->GetChests(config.batch->GetFormID(), {}));
     storage->GetChests(config.batch->GetFormID(), chests);
     for (const auto chestID : chests) {
+        const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(chestID);
+        if (!chest) {
+            logger::error("Cooking batch storage {:08X} is unavailable.", chestID);
+            continue;
+        }
         RE::FormID recipeID{};
         {
             std::shared_lock lock(mutex);
@@ -299,11 +299,14 @@ void Cooking::Manager::OnGameLoaded() {
             }
         }
         if (const auto recipe = RE::TESForm::LookupByID<RE::BGSConstructibleObject>(recipeID)) {
-            if (const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(chestID)) {
-                SetSpeed(FindIngredients(chest), recipe);
+            SetSpeed(FindIngredients(chest), recipe);
+        }
+        const auto batchID = storage->GetLinkedForm(chestID);
+        for (const auto& [item, count] : chest->GetInventoryCounts()) {
+            if (count > 0 && IsBatchOutput(item) && UpdateModel(batchID, item)) {
+                break;
             }
         }
-        UpdateModel(chestID);
     }
 }
 

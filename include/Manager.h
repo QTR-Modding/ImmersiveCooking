@@ -36,7 +36,6 @@ namespace Cooking {
         std::optional<CraftContext> Prepare(const RE::TESObjectREFR* station,
                                             const RE::BGSConstructibleObject* recipe, RE::TESForm* owner = nullptr);
         void RefreshBatch(const CraftContext& batch) const;
-        void UpdateModel(RE::FormID chestID) const;
         void Discard(RE::FormID fake);
         bool RegisterSerialization();
         void Save(const SKSE::SerializationInterface* serialization) const;
@@ -52,6 +51,7 @@ namespace Cooking {
         std::wstring BuildLore(RE::FormID fake) const;
 
     private:
+        static bool UpdateModel(RE::FormID batchID, RE::TESBoundObject* food);
         bool DeRegisterBatch(RE::FormID fake, RE::TESObjectREFR* chest);
         static void SetSpeed(RE::TESBoundObject* ingredients, const RE::BGSConstructibleObject* recipe);
         void Settle(RE::FormID fake, bool cancelled);

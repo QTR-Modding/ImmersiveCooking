@@ -31,8 +31,7 @@ void Cooking::Hooks::AddOutputHook::thunk(RE::PlayerCharacter* player, RE::TESBo
                                           RE::ExtraDataList* extra,
                                           std::int32_t count, RE::TESObjectREFR* from) {
     if (craft && !craft->received && item == craft->output) {
-        if (const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(
-            Manager::GetSingleton()->Storage()->GetChest(craft->fake))) {
+        if (const auto chest = craft->batchChest.get()) {
             craft->received = true;
             chest->AddObjectToContainer(item, extra, count, from);
             return;
@@ -81,7 +80,6 @@ bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* rec
         RE::SendHUDMessage::ShowHUDMessage(config.translations.Get(storageUnavailableKey).data());
         return false;
     }
-    craft->output = recipe->createdItem->As<RE::TESBoundObject>();
     const auto success = func(recipe);
     const auto finished = std::move(*craft);
     craft.reset();

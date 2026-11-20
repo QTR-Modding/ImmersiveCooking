@@ -135,7 +135,12 @@ std::optional<Cooking::CraftContext> Cooking::Manager::Prepare(const RE::TESObje
         chest->SetOwner(owner);
         ingredientsChest->SetOwner(owner);
     }
-    return CraftContext{.fake = fake, .ingredientsChest = ingredientsChest->CreateRefHandle()};
+    return CraftContext{
+        .fake = fake,
+        .batchChest = chest->CreateRefHandle(),
+        .ingredientsChest = ingredientsChest->CreateRefHandle(),
+        .output = recipe->createdItem->As<RE::TESBoundObject>()
+    };
 }
 
 void Cooking::Manager::RefreshBatch(const CraftContext& batch) const {

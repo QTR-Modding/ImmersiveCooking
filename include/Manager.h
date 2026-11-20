@@ -10,6 +10,7 @@
 namespace Cooking {
     struct CraftContext {
         RE::FormID fake{};
+        RE::ObjectRefHandle batchChest;
         RE::ObjectRefHandle ingredientsChest;
         RE::TESBoundObject* output{};
         bool received{};

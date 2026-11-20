@@ -125,9 +125,9 @@ void Cooking::NPC::UpdateNPC(RE::Actor* actor, RE::TESObjectREFR* station, const
     if (!recipe) {
         return;
     }
-    const auto output = recipe->createdItem->As<RE::TESBoundObject>();
     if (!config.timedCooking.enabled.load()) {
-        actor->AddObjectToContainer(output, nullptr, recipe->data.numConstructed, nullptr);
+        actor->AddObjectToContainer(recipe->createdItem->As<RE::TESBoundObject>(), nullptr,
+                                    recipe->data.numConstructed, nullptr);
         return;
     }
     auto batch = manager->Prepare(station, recipe, owner);
@@ -135,13 +135,12 @@ void Cooking::NPC::UpdateNPC(RE::Actor* actor, RE::TESObjectREFR* station, const
         logger::error("Could not prepare NPC cooking storage at {:08X}.", station->GetFormID());
         return;
     }
-    const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(batch->fake));
+    const auto chest = batch->batchChest.get();
     const auto ingredients = batch->ingredientsChest.get();
     for (const auto entry : std::span(recipe->requiredItems.containerObjects,
                                       recipe->requiredItems.numContainerObjects)) {
         ingredients->AddObjectToContainer(entry->obj, nullptr, std::abs(entry->count), nullptr);
     }
-    batch->output = output;
     chest->AddObjectToContainer(batch->output, nullptr, recipe->data.numConstructed, nullptr);
     manager->RefreshBatch(*batch);
     storage->Refresh(storage->GetChest(station->GetFormID()));

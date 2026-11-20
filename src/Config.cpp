@@ -197,8 +197,8 @@ bool Cooking::Config::LoadStations(const CSimpleIniA& ini, const WorkbenchKeywor
         StationSettings station;
         auto& limit = station.limit;
         const auto parsed = std::from_chars(amount.data(), amount.data() + amount.size(), limit);
-        if (parsed.ec != std::errc{} || parsed.ptr != amount.data() + amount.size() || limit == 0) {
-            logger::error("Station limit for '{}' must be a positive integer.", name);
+        if (parsed.ec != std::errc{} || parsed.ptr != amount.data() + amount.size()) {
+            logger::error("Station limit for '{}' must be a non-negative integer.", name);
             return false;
         }
         if (fields.size() == 2) {
@@ -249,11 +249,6 @@ const Cooking::StationSettings* Cooking::Config::GetStationSettings(RE::TESBound
         }
     }
     return nullptr;
-}
-
-std::uint32_t Cooking::Config::GetStationLimit(RE::TESBoundObject* station) const {
-    const auto configured = GetStationSettings(station);
-    return configured ? configured->limit : 0;
 }
 
 void Cooking::Config::AddRecipeKeywordsToStation(RE::TESFurniture* furniture, RE::TESBoundObject* stationBase) {

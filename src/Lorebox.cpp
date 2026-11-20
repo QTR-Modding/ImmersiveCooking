@@ -77,15 +77,19 @@ extern "C" __declspec(dllexport) const wchar_t* OnDynamicTranslationRequest(cons
         if (const auto station = RE::CrosshairPickData::GetSingleton()->GetActiveTarget().get()) {
             const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(station->GetFormID()));
             if (chest && Cooking::HasPlayableContents(chest)) {
-                return Cooking::config.timedCooking.enabled.load() ? L"" : L"$IC_CheckFoodNoLimit";
+                const auto settings = Cooking::config.GetStationSettings(station->GetBaseObject());
+                return Cooking::config.timedCooking.enabled.load() && settings && settings->limit
+                           ? L""
+                           : L"$IC_CheckFoodNoLimit";
             }
         }
         return L" ";
     }
     if (key == "IC_Slots") {
         if (const auto station = RE::CrosshairPickData::GetSingleton()->GetActiveTarget().get()) {
-            if (const auto limit = Cooking::config.GetStationLimit(station->GetBaseObject())) {
-                text = std::format(L"{}/{}", Cooking::CountBatches(station.get()), limit);
+            if (const auto settings = Cooking::config.GetStationSettings(station->GetBaseObject());
+                settings && settings->limit) {
+                text = std::format(L"{}/{}", Cooking::CountBatches(station.get()), settings->limit);
             }
         }
         return text.c_str();

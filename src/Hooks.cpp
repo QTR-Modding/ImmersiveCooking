@@ -67,9 +67,10 @@ bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* rec
     const auto occupied = RE::PlayerCharacter::GetSingleton()->GetOccupiedFurniture().get();
     const auto station = Portable::GetSingleton()->GetStation(occupied.get());
     if (!station) return func(recipe);
-    const auto limit = config.GetStationLimit(station->GetBaseObject());
-    if (!limit) return func(recipe);
-    if (CountBatches(station.get()) >= limit) {
+    const auto settings = config.GetStationSettings(station->GetBaseObject());
+    if (!settings) return func(recipe);
+    const auto limit = settings->limit;
+    if (limit && CountBatches(station.get()) >= limit) {
         FullMessage();
         return false;
     }
@@ -89,12 +90,12 @@ bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* rec
         return success;
     }
     manager->RefreshBatch(finished);
-    if (CountBatches(station.get()) >= limit) SKSE::GetTaskInterface()->AddTask(RE::CraftingMenu::QuitMenu);
+    if (limit && CountBatches(station.get()) >= limit) SKSE::GetTaskInterface()->AddTask(RE::CraftingMenu::QuitMenu);
     return true;
 }
 
 bool Cooking::Hooks::Clone3DHook::thunk(RE::TESBoundObject* object, RE::TESObjectREFR* ref) {
-    if (ref && ref->GetParentCell() && object->Is(RE::FormType::Misc) && config.GetStationLimit(object) &&
+    if (ref && ref->GetParentCell() && object->Is(RE::FormType::Misc) && config.GetStationSettings(object) &&
         ref != RE::Inventory3DManager::GetSingleton()->tempRef) {
         return true;
     }

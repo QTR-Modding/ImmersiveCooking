@@ -32,7 +32,7 @@ bool Cooking::Portable::CanCook(RE::TESObjectREFR* pot) const {
     if (!config.portableCooking.enabled.load() || !pot || pot->IsDeleted() ||
         RE::PlayerCharacter::GetSingleton()->GetGrabbedRef().get() == pot ||
         !pot->GetBaseObject()->Is(RE::FormType::Misc) ||
-        !config.GetStationLimit(pot->GetBaseObject())) {
+        !config.GetStationSettings(pot->GetBaseObject())) {
         return false;
     }
     if (const auto ui = RE::UI::GetSingleton(); ui->GameIsPaused() || ui->IsItemMenuOpen() || ui->
@@ -58,7 +58,7 @@ void Cooking::Portable::UpdateCookingLink(const RE::FormID chestID) const {
         return;
     }
     const auto pot = Manager::GetSingleton()->GetLinkedReference(chestID);
-    if (!pot || !pot->GetBaseObject()->Is(RE::FormType::Misc) || !config.GetStationLimit(pot->GetBaseObject())) {
+    if (!pot || !pot->GetBaseObject()->Is(RE::FormType::Misc) || !config.GetStationSettings(pot->GetBaseObject())) {
         return;
     }
     const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(chestID);
@@ -72,7 +72,7 @@ void Cooking::Portable::SetCookingLink(RE::TESObjectREFR* pot, const bool cookin
 }
 
 void Cooking::Portable::UpdateHeat(RE::TESObjectREFR* pot) const {
-    if (!pot->GetBaseObject()->Is(RE::FormType::Misc) || !config.GetStationLimit(pot->GetBaseObject())) {
+    if (!pot->GetBaseObject()->Is(RE::FormType::Misc) || !config.GetStationSettings(pot->GetBaseObject())) {
         return;
     }
     const auto storage = Manager::GetSingleton()->Storage();

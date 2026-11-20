@@ -35,8 +35,8 @@ bool Cooking::IsFull(RE::TESObjectREFR* station) {
     if (!config.timedCooking.enabled.load()) {
         return false;
     }
-    const auto limit = config.GetStationLimit(station->GetBaseObject());
-    return limit && CountBatches(station) >= limit;
+    const auto settings = config.GetStationSettings(station->GetBaseObject());
+    return settings && settings->limit && CountBatches(station) >= settings->limit;
 }
 
 bool Cooking::HasPlayableContents(RE::TESObjectREFR* chest) {
@@ -236,7 +236,7 @@ RE::TESObjectREFR* Cooking::Manager::GetLinkedReference(const RE::FormID chestID
 RE::TESObjectREFR* Cooking::Manager::FindCookingStationForChest(const RE::TESObjectREFR* chest) const {
     const auto station = GetLinkedReference(chest->GetFormID());
     const auto furniture = station ? station->GetBaseObject()->As<RE::TESFurniture>() : nullptr;
-    return furniture && config.GetStationLimit(furniture) ? station : nullptr;
+    return furniture && config.GetStationSettings(furniture) ? station : nullptr;
 }
 
 void Cooking::Manager::FinishReadyTransfer(RE::TESObjectREFR* destination, const std::int32_t count) const {

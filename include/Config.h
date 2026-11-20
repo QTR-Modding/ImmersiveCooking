@@ -60,7 +60,6 @@ namespace Cooking {
         static void SetFeature(FeatureToggle& toggle, bool enabled);
         const StationSettings* GetStationSettings(RE::TESBoundObject* station) const;
         void AddRecipeKeywordsToStation(RE::TESFurniture* furniture, RE::TESBoundObject* stationBase = nullptr);
-        std::uint32_t GetStationLimit(RE::TESBoundObject* station) const;
 
     private:
         using WorkbenchKeywordsByName = std::unordered_map<std::string, RE::BGSKeyword*>;

@@ -105,7 +105,7 @@ void Cooking::NPC::UpdateNPC(RE::Actor* actor, RE::TESObjectREFR* station, const
     if (!furniture) {
         return;
     }
-    if (const auto limit = config.GetStationLimit(furniture); !limit) {
+    if (!config.GetStationSettings(furniture)) {
         return;
     }
     const auto owner = GetOwner(actor);
@@ -150,7 +150,8 @@ void Cooking::NPC::UpdateNPC(RE::Actor* actor, RE::TESObjectREFR* station, const
 RE::BSEventNotifyControl Cooking::Manager::ProcessEvent(const RE::TESFurnitureEvent* event,
                                                         RE::BSTEventSource<RE::TESFurnitureEvent>*) {
     if (!event || event->type != RE::TESFurnitureEvent::FurnitureEventType::kEnter ||
-        !event->actor || event->actor->IsPlayerRef() || !event->targetFurniture) {
+        !event->actor || event->actor->IsPlayerRef() || !event->targetFurniture ||
+        !config.GetStationSettings(event->targetFurniture->GetBaseObject())) {
         return RE::BSEventNotifyControl::kContinue;
     }
     const auto actor = event->actor->CreateRefHandle();

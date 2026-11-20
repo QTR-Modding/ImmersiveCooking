@@ -245,8 +245,8 @@ void Cooking::Manager::FinishReadyTransfer(RE::TESObjectREFR* destination, const
     destination->RemoveItem(config.ready, count, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
     const auto station = GetLinkedReference(destination->GetFormID());
     if (station) {
-        if (const auto actor = NPC::FindUser(station).get()) {
-            NPC::UpdateNPC(actor.get(), station, NPC::CookingTrigger::BatchFinished);
+        if (const auto a_actor = NPC::FindUser(station)) {
+            NPC::UpdateNPC(a_actor.get(), station, NPC::CookingTrigger::BatchFinished);
         }
     }
 }
@@ -293,10 +293,11 @@ RE::BSEventNotifyControl Cooking::Manager::ProcessEvent(const RE::TESFurnitureEv
     const auto actor = event->actor->CreateRefHandle();
     const auto station = event->targetFurniture->CreateRefHandle();
     SKSE::GetTaskInterface()->AddTask([actor, station] {
-        const auto npc = actor.get();
+        const auto a_actorRef = actor.get();
         const auto furniture = station.get();
-        if (npc && furniture && npc->As<RE::Actor>()->GetOccupiedFurniture() == station) {
-            NPC::UpdateNPC(npc->As<RE::Actor>(), furniture.get(), NPC::CookingTrigger::FurnitureEnter);
+        if (const auto a_npc = a_actorRef ? a_actorRef->As<RE::Actor>() : nullptr;
+            a_npc && furniture && a_npc->GetOccupiedFurniture() == station) {
+            NPC::UpdateNPC(a_npc, furniture.get(), NPC::CookingTrigger::FurnitureEnter);
         }
     });
     return RE::BSEventNotifyControl::kContinue;

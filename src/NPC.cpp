@@ -89,12 +89,12 @@ void Cooking::NPC::ReportTheft(const RE::TESObjectREFR* from, RE::TESBoundObject
     });
 }
 
-RE::ActorHandle Cooking::NPC::FindUser(RE::TESObjectREFR* station) {
+RE::NiPointer<RE::Actor> Cooking::NPC::FindUser(RE::TESObjectREFR* station) {
     if (const auto markers = station->extraList.GetByType<RE::ExtraUsedMarkers>()) {
         for (const auto& marker : markers->usedMarkers) {
-            if (const auto actor = marker.actorinMarker.get();
-                actor && !actor->IsPlayerRef() && actor->GetOccupiedFurniture() == station->GetHandle()) {
-                return marker.actorinMarker;
+            if (auto a_actor = marker.actorinMarker.get();
+                a_actor && !a_actor->IsPlayerRef() && a_actor->GetOccupiedFurniture() == station->GetHandle()) {
+                return a_actor;
             }
         }
     }

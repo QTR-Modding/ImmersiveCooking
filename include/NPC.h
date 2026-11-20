@@ -18,6 +18,6 @@ namespace Cooking::NPC {
     bool IsTheft(RE::TESForm* owner, std::int32_t value);
     void ShowTheftHand(const RE::InventoryEntryData* entry, RE::GFxValue& row, const char* flag);
     void ReportTheft(const RE::TESObjectREFR* from, RE::TESBoundObject* item, std::int32_t count, RE::TESForm* owner);
-    RE::ActorHandle FindUser(RE::TESObjectREFR* station);
+    RE::NiPointer<RE::Actor> FindUser(RE::TESObjectREFR* station);
     void UpdateNPC(RE::Actor* actor, RE::TESObjectREFR* station, CookingTrigger trigger);
 }

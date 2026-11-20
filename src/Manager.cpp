@@ -31,12 +31,8 @@ std::size_t Cooking::CountBatches(const RE::TESObjectREFR* station) {
     return count;
 }
 
-bool Cooking::IsFull(RE::TESObjectREFR* station) {
-    if (!config.timedCooking.enabled.load()) {
-        return false;
-    }
-    const auto settings = config.GetStationSettings(station->GetBaseObject());
-    return settings && settings->limit && CountBatches(station) >= settings->limit;
+bool Cooking::IsFull(RE::TESObjectREFR* station, const std::uint32_t limit) {
+    return limit && config.timedCooking.enabled.load() && CountBatches(station) >= limit;
 }
 
 bool Cooking::HasPlayableContents(RE::TESObjectREFR* chest) {

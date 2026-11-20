@@ -59,7 +59,8 @@ namespace Cooking {
         bool Load();
         static void SetFeature(FeatureToggle& toggle, bool enabled);
         const StationSettings* GetStationSettings(RE::TESBoundObject* station) const;
-        void AddRecipeKeywordsToStation(RE::TESFurniture* furniture, RE::TESBoundObject* stationBase = nullptr);
+        void AddRecipeKeywordsToStation(RE::TESFurniture* furniture, const StationSettings& settings,
+                                        bool sharedMenu = false);
 
     private:
         using WorkbenchKeywordsByName = std::unordered_map<std::string, RE::BGSKeyword*>;

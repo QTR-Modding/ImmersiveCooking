@@ -251,29 +251,22 @@ const Cooking::StationSettings* Cooking::Config::GetStationSettings(RE::TESBound
     return nullptr;
 }
 
-void Cooking::Config::AddRecipeKeywordsToStation(RE::TESFurniture* furniture, RE::TESBoundObject* stationBase) {
-    const bool sharedMenu = stationBase != nullptr;
-    if (!stationBase) {
-        stationBase = furniture;
-    }
+void Cooking::Config::AddRecipeKeywordsToStation(RE::TESFurniture* furniture, const StationSettings& settings,
+                                                const bool sharedMenu) {
     if (!sharedMenu && furnitureWithRecipes.contains(furniture)) {
         return;
     }
-    const auto a_settings = GetStationSettings(stationBase);
-    if (!a_settings) {
-        return;
-    }
     if (sharedMenu) {
-        if (last_portable_kws && *last_portable_kws == a_settings->workbenchKeywords) {
+        if (last_portable_kws && *last_portable_kws == settings.workbenchKeywords) {
             return;
         }
         if (last_portable_kws && !last_portable_kws->empty()) {
             furniture->RemoveKeywords(*last_portable_kws);
         }
-        last_portable_kws = &a_settings->workbenchKeywords;
+        last_portable_kws = &settings.workbenchKeywords;
     }
-    if (!a_settings->workbenchKeywords.empty()) {
-        furniture->AddKeywords(a_settings->workbenchKeywords);
+    if (!settings.workbenchKeywords.empty()) {
+        furniture->AddKeywords(settings.workbenchKeywords);
         if (!sharedMenu) {
             furnitureWithRecipes.insert(furniture);
         }

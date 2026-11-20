@@ -16,12 +16,14 @@ bool Cooking::Hooks::ActivatePotHook::thunk(RE::TESFurniture* furniture, RE::TES
         if (!station) {
             return false;
         }
-        if (IsFull(station.get())) {
-            FullMessage();
-            return false;
-        }
         if (station.get() == target) {
-            config.AddRecipeKeywordsToStation(furniture);
+            if (const auto a_settings = config.GetStationSettings(furniture)) {
+                if (IsFull(station.get(), a_settings->limit)) {
+                    FullMessage();
+                    return false;
+                }
+                config.AddRecipeKeywordsToStation(furniture, *a_settings);
+            }
         }
     }
     return func(furniture, target, actor, arg, object, count);

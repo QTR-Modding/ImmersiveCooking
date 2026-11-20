@@ -9,11 +9,12 @@ RE::TESNPC* Cooking::NPC::GetOwner(RE::Actor* actor) {
     return actor->GetActorBase();
 }
 
-const RE::BGSConstructibleObject* Cooking::NPC::SelectRecipe(RE::Actor* actor, RE::TESFurniture* furniture) {
+const RE::BGSConstructibleObject* Cooking::NPC::SelectRecipe(RE::Actor* actor, RE::TESFurniture* furniture,
+                                                             const StationSettings& settings) {
     const auto [it, inserted] = recipes.try_emplace(furniture);
     auto& candidates = it->second;
     if (inserted) {
-        config.AddRecipeKeywordsToStation(furniture);
+        config.AddRecipeKeywordsToStation(furniture, settings);
         for (const auto recipe : config.recipes | std::views::keys) {
             if (recipe->data.numConstructed && recipe->CanBeCreatedOnWorkbench(furniture, false)) {
                 candidates.push_back(recipe);
@@ -105,7 +106,8 @@ void Cooking::NPC::UpdateNPC(RE::Actor* actor, RE::TESObjectREFR* station, const
     if (!furniture) {
         return;
     }
-    if (!config.GetStationSettings(furniture)) {
+    const auto a_settings = config.GetStationSettings(furniture);
+    if (!a_settings) {
         return;
     }
     const auto owner = GetOwner(actor);
@@ -118,10 +120,10 @@ void Cooking::NPC::UpdateNPC(RE::Actor* actor, RE::TESObjectREFR* station, const
     const auto stationChest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(station->GetFormID()));
     const bool collected = stationChest && CollectFood(actor, stationChest, owner);
     if ((trigger == CookingTrigger::BatchFinished && !collected) ||
-        !config.npcCooking.enabled.load() || IsFull(station)) {
+        !config.npcCooking.enabled.load() || IsFull(station, a_settings->limit)) {
         return;
     }
-    const auto recipe = SelectRecipe(actor, furniture);
+    const auto recipe = SelectRecipe(actor, furniture, *a_settings);
     if (!recipe) {
         return;
     }

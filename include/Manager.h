@@ -20,7 +20,7 @@ namespace Cooking {
     std::int32_t CountItems(RE::TESObjectREFR* owner, RE::TESBoundObject* item);
 
     std::size_t CountBatches(const RE::TESObjectREFR* station);
-    bool IsFull(RE::TESObjectREFR* station);
+    bool IsFull(RE::TESObjectREFR* station, std::uint32_t limit);
     bool HasPlayableContents(RE::TESObjectREFR* chest);
     bool IsBatchItem(const RE::TESBoundObject* item);
     bool IsBatchOutput(const RE::TESBoundObject* item);

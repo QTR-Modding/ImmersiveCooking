@@ -5,7 +5,6 @@
 #include "Config.h"
 #include "Containerize/API.h"
 #include <REX/REX/Singleton.h>
-#include <unordered_set>
 
 namespace Cooking {
     struct CraftContext {

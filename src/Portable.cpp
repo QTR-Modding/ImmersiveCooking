@@ -40,7 +40,8 @@ const Cooking::StationSettings* Cooking::Portable::GetCookableStationSettings(RE
         return nullptr;
     }
     if (const auto ui = RE::UI::GetSingleton(); ui->GameIsPaused() || ui->IsItemMenuOpen() ||
-        ui->IsApplicationMenuOpen() || ui->IsModalMenuOpen() || ui->IsMenuOpen(RE::DialogueMenu::MENU_NAME)) {
+                                                ui->IsApplicationMenuOpen() || ui->IsModalMenuOpen() || ui->IsMenuOpen(
+                                                    RE::DialogueMenu::MENU_NAME)) {
         return nullptr;
     }
     return HasHeat(pot) ? a_settings : nullptr;

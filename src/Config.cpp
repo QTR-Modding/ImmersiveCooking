@@ -252,7 +252,7 @@ const Cooking::StationSettings* Cooking::Config::GetStationSettings(RE::TESBound
 }
 
 void Cooking::Config::AddRecipeKeywordsToStation(RE::TESFurniture* furniture, const StationSettings& settings,
-                                                const bool sharedMenu) {
+                                                 const bool sharedMenu) {
     if (!sharedMenu && furnitureWithRecipes.contains(furniture)) {
         return;
     }

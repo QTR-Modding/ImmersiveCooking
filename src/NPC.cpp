@@ -147,22 +147,3 @@ void Cooking::NPC::UpdateNPC(RE::Actor* actor, RE::TESObjectREFR* station, const
     manager->RefreshBatch(*batch);
     storage->Refresh(storage->GetChest(station->GetFormID()));
 }
-
-RE::BSEventNotifyControl Cooking::Manager::ProcessEvent(const RE::TESFurnitureEvent* event,
-                                                        RE::BSTEventSource<RE::TESFurnitureEvent>*) {
-    if (!event || event->type != RE::TESFurnitureEvent::FurnitureEventType::kEnter ||
-        !event->actor || event->actor->IsPlayerRef() || !event->targetFurniture ||
-        !config.GetStationSettings(event->targetFurniture->GetBaseObject())) {
-        return RE::BSEventNotifyControl::kContinue;
-    }
-    const auto actor = event->actor->CreateRefHandle();
-    const auto station = event->targetFurniture->CreateRefHandle();
-    SKSE::GetTaskInterface()->AddTask([actor, station] {
-        const auto npc = actor.get();
-        const auto furniture = station.get();
-        if (npc && furniture && npc->As<RE::Actor>()->GetOccupiedFurniture() == station) {
-            NPC::UpdateNPC(npc->As<RE::Actor>(), furniture.get(), NPC::CookingTrigger::FurnitureEnter);
-        }
-    });
-    return RE::BSEventNotifyControl::kContinue;
-}

@@ -68,10 +68,11 @@ bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* rec
     const auto occupied = RE::PlayerCharacter::GetSingleton()->GetOccupiedFurniture().get();
     const auto station = Portable::GetSingleton()->GetStation(occupied.get());
     if (!station) return func(recipe);
-    const auto settings = config.GetStationSettings(station->GetBaseObject());
-    if (!settings) return func(recipe);
-    const auto limit = settings->limit;
-    if (limit && CountBatches(station.get()) >= limit) {
+    const auto a_settings = config.GetStationSettings(station->GetBaseObject());
+    if (!a_settings) {
+        return func(recipe);
+    }
+    if (IsFull(station.get(), a_settings->limit)) {
         FullMessage();
         return false;
     }
@@ -90,7 +91,9 @@ bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* rec
         return success;
     }
     manager->RefreshBatch(finished);
-    if (limit && CountBatches(station.get()) >= limit) SKSE::GetTaskInterface()->AddTask(RE::CraftingMenu::QuitMenu);
+    if (IsFull(station.get(), a_settings->limit)) {
+        SKSE::GetTaskInterface()->AddTask(RE::CraftingMenu::QuitMenu);
+    }
     return true;
 }
 

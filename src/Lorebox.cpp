@@ -77,8 +77,8 @@ extern "C" __declspec(dllexport) const wchar_t* OnDynamicTranslationRequest(cons
         if (const auto station = RE::CrosshairPickData::GetSingleton()->GetActiveTarget().get()) {
             const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(station->GetFormID()));
             if (chest && Cooking::HasPlayableContents(chest)) {
-                const auto settings = Cooking::config.GetStationSettings(station->GetBaseObject());
-                return Cooking::config.timedCooking.enabled.load() && settings && settings->limit
+                const auto a_settings = Cooking::config.GetStationSettings(station->GetBaseObject());
+                return Cooking::config.timedCooking.enabled.load() && a_settings && a_settings->limit
                            ? L""
                            : L"$IC_CheckFoodNoLimit";
             }
@@ -87,9 +87,9 @@ extern "C" __declspec(dllexport) const wchar_t* OnDynamicTranslationRequest(cons
     }
     if (key == "IC_Slots") {
         if (const auto station = RE::CrosshairPickData::GetSingleton()->GetActiveTarget().get()) {
-            if (const auto settings = Cooking::config.GetStationSettings(station->GetBaseObject());
-                settings && settings->limit) {
-                text = std::format(L"{}/{}", Cooking::CountBatches(station.get()), settings->limit);
+            if (const auto a_settings = Cooking::config.GetStationSettings(station->GetBaseObject());
+                a_settings && a_settings->limit) {
+                text = std::format(L"{}/{}", Cooking::CountBatches(station.get()), a_settings->limit);
             }
         }
         return text.c_str();

@@ -52,16 +52,20 @@ std::wstring Cooking::Manager::BuildLore(const RE::FormID fake) const {
             timing = std::format(L" | {} ({}%)", eta, percentage);
         }
     }
+    const auto a_changes = chest->GetInventoryChanges(true);
+    if (!a_changes || !a_changes->entryList) {
+        return {};
+    }
     std::wstring text;
-    for (const auto& [item, count] : chest->GetInventoryCounts()) {
-        if (count <= 0 || !IsBatchOutput(item)) {
+    for (const auto entry : *a_changes->entryList) {
+        if (!entry || !entry->object || entry->countDelta <= 0 || !IsBatchOutput(entry->object)) {
             continue;
         }
         if (!text.empty()) text += std::format(L"<br><font color=\"{}\">-</font><br>", config.lorebox.separator);
-        const auto name = SKSE::stl::utf8_to_utf16(item->GetName()).value_or(L"");
+        const auto name = SKSE::stl::utf8_to_utf16(entry->object->GetName()).value_or(L"");
         text += std::format(L"<font color=\"{}\">{}x {}{}</font>",
                             inactive ? config.lorebox.cooling : config.lorebox.cooking,
-                            count, name, timing);
+                            entry->countDelta, name, timing);
     }
     if (text.empty() || config.lorebox.heading.empty()) return text;
     return std::format(L"<b><font color=\"{}\">{}</font></b><br>{}",

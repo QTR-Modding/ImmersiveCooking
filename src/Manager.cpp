@@ -321,9 +321,14 @@ void Cooking::Manager::OnGameLoaded() {
         if (const auto recipe = RE::TESForm::LookupByID<RE::BGSConstructibleObject>(recipeID)) {
             SetSpeed(FindIngredients(chest), recipe);
         }
+        const auto a_changes = chest->GetInventoryChanges(true);
+        if (!a_changes || !a_changes->entryList) {
+            continue;
+        }
         const auto batchID = storage->GetLinkedForm(chestID);
-        for (const auto& [item, count] : chest->GetInventoryCounts()) {
-            if (count > 0 && IsBatchOutput(item) && UpdateModel(batchID, item)) {
+        for (const auto entry : *a_changes->entryList) {
+            if (entry && entry->object && entry->countDelta > 0 &&
+                IsBatchOutput(entry->object) && UpdateModel(batchID, entry->object)) {
                 break;
             }
         }

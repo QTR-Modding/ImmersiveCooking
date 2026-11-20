@@ -264,7 +264,7 @@ void Cooking::Config::AddRecipeKeywordsToStation(RE::TESFurniture* furniture, RE
         return;
     }
     if (sharedMenu) {
-        if (last_portable_kws == &a_settings->workbenchKeywords) {
+        if (last_portable_kws && *last_portable_kws == a_settings->workbenchKeywords) {
             return;
         }
         if (last_portable_kws && !last_portable_kws->empty()) {

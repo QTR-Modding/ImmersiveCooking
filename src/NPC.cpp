@@ -9,10 +9,12 @@ RE::TESNPC* Cooking::NPC::GetOwner(RE::Actor* actor) {
     return actor->GetActorBase();
 }
 
-const RE::BGSConstructibleObject* Cooking::NPC::SelectRecipe(RE::Actor* actor, RE::TESFurniture* furniture) {
+const RE::BGSConstructibleObject* Cooking::NPC::SelectRecipe(RE::Actor* actor, RE::TESFurniture* furniture,
+                                                             const StationSettings& settings) {
     const auto [it, inserted] = recipes.try_emplace(furniture);
     auto& candidates = it->second;
     if (inserted) {
+        config.AddRecipeKeywordsToStation(furniture, settings);
         for (const auto recipe : config.recipes | std::views::keys) {
             if (recipe->data.numConstructed && recipe->CanBeCreatedOnWorkbench(furniture, false)) {
                 candidates.push_back(recipe);
@@ -87,12 +89,12 @@ void Cooking::NPC::ReportTheft(const RE::TESObjectREFR* from, RE::TESBoundObject
     });
 }
 
-RE::ActorHandle Cooking::NPC::FindUser(RE::TESObjectREFR* station) {
+RE::NiPointer<RE::Actor> Cooking::NPC::FindUser(RE::TESObjectREFR* station) {
     if (const auto markers = station->extraList.GetByType<RE::ExtraUsedMarkers>()) {
         for (const auto& marker : markers->usedMarkers) {
-            if (const auto actor = marker.actorinMarker.get();
-                actor && !actor->IsPlayerRef() && actor->GetOccupiedFurniture() == station->GetHandle()) {
-                return marker.actorinMarker;
+            if (auto a_actor = marker.actorinMarker.get();
+                a_actor && !a_actor->IsPlayerRef() && a_actor->GetOccupiedFurniture() == station->GetHandle()) {
+                return a_actor;
             }
         }
     }
@@ -104,7 +106,8 @@ void Cooking::NPC::UpdateNPC(RE::Actor* actor, RE::TESObjectREFR* station, const
     if (!furniture) {
         return;
     }
-    if (const auto limit = config.GetStationLimit(furniture); !limit) {
+    const auto a_settings = config.GetStationSettings(furniture);
+    if (!a_settings) {
         return;
     }
     const auto owner = GetOwner(actor);
@@ -117,16 +120,16 @@ void Cooking::NPC::UpdateNPC(RE::Actor* actor, RE::TESObjectREFR* station, const
     const auto stationChest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(station->GetFormID()));
     const bool collected = stationChest && CollectFood(actor, stationChest, owner);
     if ((trigger == CookingTrigger::BatchFinished && !collected) ||
-        !config.npcCooking.enabled.load() || IsFull(station)) {
+        !config.npcCooking.enabled.load() || IsFull(station, a_settings->limit)) {
         return;
     }
-    const auto recipe = SelectRecipe(actor, furniture);
+    const auto recipe = SelectRecipe(actor, furniture, *a_settings);
     if (!recipe) {
         return;
     }
-    const auto output = recipe->createdItem->As<RE::TESBoundObject>();
     if (!config.timedCooking.enabled.load()) {
-        actor->AddObjectToContainer(output, nullptr, recipe->data.numConstructed, nullptr);
+        actor->AddObjectToContainer(recipe->createdItem->As<RE::TESBoundObject>(), nullptr,
+                                    recipe->data.numConstructed, nullptr);
         return;
     }
     auto batch = manager->Prepare(station, recipe, owner);
@@ -134,32 +137,13 @@ void Cooking::NPC::UpdateNPC(RE::Actor* actor, RE::TESObjectREFR* station, const
         logger::error("Could not prepare NPC cooking storage at {:08X}.", station->GetFormID());
         return;
     }
-    const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(batch->fake));
+    const auto chest = batch->batchChest.get();
     const auto ingredients = batch->ingredientsChest.get();
     for (const auto entry : std::span(recipe->requiredItems.containerObjects,
                                       recipe->requiredItems.numContainerObjects)) {
         ingredients->AddObjectToContainer(entry->obj, nullptr, std::abs(entry->count), nullptr);
     }
-    batch->output = output;
     chest->AddObjectToContainer(batch->output, nullptr, recipe->data.numConstructed, nullptr);
     manager->RefreshBatch(*batch);
     storage->Refresh(storage->GetChest(station->GetFormID()));
-}
-
-RE::BSEventNotifyControl Cooking::Manager::ProcessEvent(const RE::TESFurnitureEvent* event,
-                                                        RE::BSTEventSource<RE::TESFurnitureEvent>*) {
-    if (!event || event->type != RE::TESFurnitureEvent::FurnitureEventType::kEnter ||
-        !event->actor || event->actor->IsPlayerRef() || !event->targetFurniture) {
-        return RE::BSEventNotifyControl::kContinue;
-    }
-    const auto actor = event->actor->CreateRefHandle();
-    const auto station = event->targetFurniture->CreateRefHandle();
-    SKSE::GetTaskInterface()->AddTask([actor, station] {
-        const auto npc = actor.get();
-        const auto furniture = station.get();
-        if (npc && furniture && npc->As<RE::Actor>()->GetOccupiedFurniture() == station) {
-            NPC::UpdateNPC(npc->As<RE::Actor>(), furniture.get(), NPC::CookingTrigger::FurnitureEnter);
-        }
-    });
-    return RE::BSEventNotifyControl::kContinue;
 }

@@ -52,16 +52,20 @@ std::wstring Cooking::Manager::BuildLore(const RE::FormID fake) const {
             timing = std::format(L" | {} ({}%)", eta, percentage);
         }
     }
+    const auto a_changes = chest->GetInventoryChanges(true);
+    if (!a_changes || !a_changes->entryList) {
+        return {};
+    }
     std::wstring text;
-    for (const auto& [item, count] : chest->GetInventoryCounts()) {
-        if (count <= 0 || !IsBatchOutput(item)) {
+    for (const auto entry : *a_changes->entryList) {
+        if (!entry || !entry->object || entry->countDelta <= 0 || !IsBatchOutput(entry->object)) {
             continue;
         }
         if (!text.empty()) text += std::format(L"<br><font color=\"{}\">-</font><br>", config.lorebox.separator);
-        const auto name = SKSE::stl::utf8_to_utf16(item->GetName()).value_or(L"");
+        const auto name = SKSE::stl::utf8_to_utf16(entry->object->GetName()).value_or(L"");
         text += std::format(L"<font color=\"{}\">{}x {}{}</font>",
                             inactive ? config.lorebox.cooling : config.lorebox.cooking,
-                            count, name, timing);
+                            entry->countDelta, name, timing);
     }
     if (text.empty() || config.lorebox.heading.empty()) return text;
     return std::format(L"<b><font color=\"{}\">{}</font></b><br>{}",
@@ -77,15 +81,19 @@ extern "C" __declspec(dllexport) const wchar_t* OnDynamicTranslationRequest(cons
         if (const auto station = RE::CrosshairPickData::GetSingleton()->GetActiveTarget().get()) {
             const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(station->GetFormID()));
             if (chest && Cooking::HasPlayableContents(chest)) {
-                return Cooking::config.timedCooking.enabled.load() ? L"" : L"$IC_CheckFoodNoLimit";
+                const auto a_settings = Cooking::config.GetStationSettings(station->GetBaseObject());
+                return Cooking::config.timedCooking.enabled.load() && a_settings && a_settings->limit
+                           ? L""
+                           : L"$IC_CheckFoodNoLimit";
             }
         }
         return L" ";
     }
     if (key == "IC_Slots") {
         if (const auto station = RE::CrosshairPickData::GetSingleton()->GetActiveTarget().get()) {
-            if (const auto limit = Cooking::config.GetStationLimit(station->GetBaseObject())) {
-                text = std::format(L"{}/{}", Cooking::CountBatches(station.get()), limit);
+            if (const auto a_settings = Cooking::config.GetStationSettings(station->GetBaseObject());
+                a_settings && a_settings->limit) {
+                text = std::format(L"{}/{}", Cooking::CountBatches(station.get()), a_settings->limit);
             }
         }
         return text.c_str();

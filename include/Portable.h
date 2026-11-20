@@ -1,4 +1,5 @@
 #pragma once
+#include "Config.h"
 #include "SkyPrompt/API.hpp"
 #include "AlchemyOfTime/API.h"
 #include <REX/REX/Singleton.h>
@@ -25,7 +26,7 @@ namespace Cooking {
                                               RE::BSTEventSource<RE::MenuOpenCloseEvent>*) override;
 
     private:
-        bool CanCook(RE::TESObjectREFR* pot) const;
+        const StationSettings* GetCookableStationSettings(RE::TESObjectREFR* pot) const;
         void UpdateHeat(RE::TESObjectREFR* pot) const;
         void SetCookingLink(RE::TESObjectREFR* pot, bool cooking) const;
         void UpdatePrompt(RE::TESObjectREFR* pot);

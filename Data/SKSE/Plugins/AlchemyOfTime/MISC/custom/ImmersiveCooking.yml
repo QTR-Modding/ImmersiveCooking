@@ -2,7 +2,6 @@ ownerLists:
 - owners: 0x801~ImmersiveCooking.esp
   stages:
   - no: 0
-    name: ""
     duration: 1
   finalFormEditorID: 0x802~ImmersiveCooking.esp
   timeModulators:

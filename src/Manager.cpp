@@ -31,12 +31,8 @@ std::size_t Cooking::CountBatches(const RE::TESObjectREFR* station) {
     return count;
 }
 
-bool Cooking::IsFull(RE::TESObjectREFR* station) {
-    if (!config.timedCooking.enabled.load()) {
-        return false;
-    }
-    const auto limit = config.GetStationLimit(station->GetBaseObject());
-    return limit && CountBatches(station) >= limit;
+bool Cooking::IsFull(RE::TESObjectREFR* station, const std::uint32_t limit) {
+    return limit && config.timedCooking.enabled.load() && CountBatches(station) >= limit;
 }
 
 bool Cooking::HasPlayableContents(RE::TESObjectREFR* chest) {
@@ -135,33 +131,33 @@ std::optional<Cooking::CraftContext> Cooking::Manager::Prepare(const RE::TESObje
         chest->SetOwner(owner);
         ingredientsChest->SetOwner(owner);
     }
-    return CraftContext{.fake = fake, .ingredientsChest = ingredientsChest->CreateRefHandle()};
+    return CraftContext{
+        .fake = fake,
+        .batchChest = chest->CreateRefHandle(),
+        .ingredientsChest = ingredientsChest->CreateRefHandle(),
+        .output = recipe->createdItem->As<RE::TESBoundObject>()
+    };
 }
 
 void Cooking::Manager::RefreshBatch(const CraftContext& batch) const {
     const auto ingredientsChest = batch.ingredientsChest.get();
     storage->Rename(batch.fake, config.translations.Format(batchNameKey, batch.output->GetName()).c_str());
     storage->Refresh(ingredientsChest->GetFormID());
-    UpdateModel(storage->GetChest(batch.fake));
+    UpdateModel(batch.fake, batch.output);
 }
 
-void Cooking::Manager::UpdateModel(const RE::FormID chestID) const {
-    const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(chestID);
-    const auto fake = storage->GetLinkedForm(chestID);
-    const auto batch = RE::TESForm::LookupByID<RE::TESObjectMISC>(fake);
-    if (!batch || !chest) {
-        logger::error("Cooking batch {:08X} has no item or storage.", fake);
-        return;
+bool Cooking::Manager::UpdateModel(const RE::FormID batchID, RE::TESBoundObject* food) {
+    const auto model = food->As<RE::TESModelTextureSwap>();
+    if (!model) {
+        return false;
     }
-    for (const auto& [item, count] : chest->GetInventoryCounts()) {
-        if (count <= 0 || !IsBatchOutput(item)) {
-            continue;
-        }
-        if (const auto model = item->As<RE::TESModelTextureSwap>()) {
-            batch->As<RE::TESModelTextureSwap>()->CopyComponent(model);
-            return;
-        }
+    const auto batch = RE::TESForm::LookupByID<RE::TESObjectMISC>(batchID);
+    if (!batch) {
+        logger::error("Cooking batch {:08X} has no item.", batchID);
+        return false;
     }
+    batch->As<RE::TESModelTextureSwap>()->CopyComponent(model);
+    return true;
 }
 
 bool Cooking::Manager::DeRegisterBatch(const RE::FormID fake, RE::TESObjectREFR* chest) {
@@ -235,21 +231,22 @@ void Cooking::Manager::Settle(RE::FormID fake, bool cancelled) {
 }
 
 RE::TESObjectREFR* Cooking::Manager::GetLinkedReference(const RE::FormID chestID) const {
-    return RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetLinkedForm(chestID));
+    const auto a_linkedFormID = storage->GetLinkedForm(chestID);
+    return a_linkedFormID ? RE::TESForm::LookupByID<RE::TESObjectREFR>(a_linkedFormID) : nullptr;
 }
 
 RE::TESObjectREFR* Cooking::Manager::FindCookingStationForChest(const RE::TESObjectREFR* chest) const {
     const auto station = GetLinkedReference(chest->GetFormID());
     const auto furniture = station ? station->GetBaseObject()->As<RE::TESFurniture>() : nullptr;
-    return furniture && config.GetStationLimit(furniture) ? station : nullptr;
+    return furniture && config.GetStationSettings(furniture) ? station : nullptr;
 }
 
 void Cooking::Manager::FinishReadyTransfer(RE::TESObjectREFR* destination, const std::int32_t count) const {
     destination->RemoveItem(config.ready, count, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
     const auto station = GetLinkedReference(destination->GetFormID());
     if (station) {
-        if (const auto actor = NPC::FindUser(station).get()) {
-            NPC::UpdateNPC(actor.get(), station, NPC::CookingTrigger::BatchFinished);
+        if (const auto a_actor = NPC::FindUser(station)) {
+            NPC::UpdateNPC(a_actor.get(), station, NPC::CookingTrigger::BatchFinished);
         }
     }
 }
@@ -260,7 +257,6 @@ RE::BSEventNotifyControl Cooking::Manager::ProcessEvent(const RE::TESContainerCh
         return RE::BSEventNotifyControl::kContinue;
     }
     const auto item = RE::TESForm::LookupByID<RE::TESBoundObject>(event->baseObj);
-    const bool is_batch = item && IsBatchItem(item);
     if (item && item->GetPlayable()) {
         const auto portable = Portable::GetSingleton();
         portable->UpdateCookingLink(event->oldContainer);
@@ -281,9 +277,29 @@ RE::BSEventNotifyControl Cooking::Manager::ProcessEvent(const RE::TESContainerCh
                 }
             });
         }
-    } else if (is_batch && event->newContainer == player_refid) {
+    } else if (event->newContainer == player_refid && item && IsBatchItem(item)) {
         QueueSettlement(event->baseObj, true);
     }
+    return RE::BSEventNotifyControl::kContinue;
+}
+
+RE::BSEventNotifyControl Cooking::Manager::ProcessEvent(const RE::TESFurnitureEvent* event,
+                                                        RE::BSTEventSource<RE::TESFurnitureEvent>*) {
+    if (!event || event->type != RE::TESFurnitureEvent::FurnitureEventType::kEnter ||
+        !event->actor || event->actor->IsPlayerRef() || !event->targetFurniture ||
+        !config.GetStationSettings(event->targetFurniture->GetBaseObject())) {
+        return RE::BSEventNotifyControl::kContinue;
+    }
+    const auto actor = event->actor->CreateRefHandle();
+    const auto station = event->targetFurniture->CreateRefHandle();
+    SKSE::GetTaskInterface()->AddTask([actor, station] {
+        const auto a_actorRef = actor.get();
+        const auto furniture = station.get();
+        if (const auto a_npc = a_actorRef ? a_actorRef->As<RE::Actor>() : nullptr;
+            a_npc && furniture && a_npc->GetOccupiedFurniture() == station) {
+            NPC::UpdateNPC(a_npc, furniture.get(), NPC::CookingTrigger::FurnitureEnter);
+        }
+    });
     return RE::BSEventNotifyControl::kContinue;
 }
 
@@ -291,6 +307,11 @@ void Cooking::Manager::OnGameLoaded() {
     std::vector<RE::FormID> chests(storage->GetChests(config.batch->GetFormID(), {}));
     storage->GetChests(config.batch->GetFormID(), chests);
     for (const auto chestID : chests) {
+        const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(chestID);
+        if (!chest) {
+            logger::error("Cooking batch storage {:08X} is unavailable.", chestID);
+            continue;
+        }
         RE::FormID recipeID{};
         {
             std::shared_lock lock(mutex);
@@ -299,11 +320,19 @@ void Cooking::Manager::OnGameLoaded() {
             }
         }
         if (const auto recipe = RE::TESForm::LookupByID<RE::BGSConstructibleObject>(recipeID)) {
-            if (const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(chestID)) {
-                SetSpeed(FindIngredients(chest), recipe);
+            SetSpeed(FindIngredients(chest), recipe);
+        }
+        const auto a_changes = chest->GetInventoryChanges(true);
+        if (!a_changes || !a_changes->entryList) {
+            continue;
+        }
+        const auto batchID = storage->GetLinkedForm(chestID);
+        for (const auto entry : *a_changes->entryList) {
+            if (entry && entry->object && entry->countDelta > 0 &&
+                IsBatchOutput(entry->object) && UpdateModel(batchID, entry->object)) {
+                break;
             }
         }
-        UpdateModel(chestID);
     }
 }
 
@@ -319,9 +348,11 @@ void Cooking::Manager::SetSpeed(RE::TESBoundObject* ingredients, const RE::BGSCo
         return;
     }
     const auto keywords = ingredients->As<RE::BGSKeywordForm>();
-    for (const auto speed : config.recipes | std::views::values) {
-        if (speed != configured->second) {
-            keywords->RemoveKeyword(speed);
+    for (auto remaining = keywords->GetNumKeywords(); remaining > 0; --remaining) {
+        const auto index = remaining - 1;
+        const auto keyword = keywords->GetKeywords()[index];
+        if (keyword != configured->second && config.speedKeywords.contains(keyword)) {
+            keywords->RemoveKeyword(index);
         }
     }
     keywords->AddKeyword(configured->second);

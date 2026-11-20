@@ -16,9 +16,14 @@ bool Cooking::Hooks::ActivatePotHook::thunk(RE::TESFurniture* furniture, RE::TES
         if (!station) {
             return false;
         }
-        if (IsFull(station.get())) {
-            FullMessage();
-            return false;
+        if (station.get() == target) {
+            if (const auto a_settings = config.GetStationSettings(furniture)) {
+                if (IsFull(station.get(), a_settings->limit)) {
+                    FullMessage();
+                    return false;
+                }
+                config.AddRecipeKeywordsToStation(furniture, *a_settings);
+            }
         }
     }
     return func(furniture, target, actor, arg, object, count);
@@ -28,8 +33,7 @@ void Cooking::Hooks::AddOutputHook::thunk(RE::PlayerCharacter* player, RE::TESBo
                                           RE::ExtraDataList* extra,
                                           std::int32_t count, RE::TESObjectREFR* from) {
     if (craft && !craft->received && item == craft->output) {
-        if (const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(
-            Manager::GetSingleton()->Storage()->GetChest(craft->fake))) {
+        if (const auto chest = craft->batchChest.get()) {
             craft->received = true;
             chest->AddObjectToContainer(item, extra, count, from);
             return;
@@ -64,9 +68,11 @@ bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* rec
     const auto occupied = RE::PlayerCharacter::GetSingleton()->GetOccupiedFurniture().get();
     const auto station = Portable::GetSingleton()->GetStation(occupied.get());
     if (!station) return func(recipe);
-    const auto limit = config.GetStationLimit(station->GetBaseObject());
-    if (!limit) return func(recipe);
-    if (CountBatches(station.get()) >= limit) {
+    const auto a_settings = config.GetStationSettings(station->GetBaseObject());
+    if (!a_settings) {
+        return func(recipe);
+    }
+    if (IsFull(station.get(), a_settings->limit)) {
         FullMessage();
         return false;
     }
@@ -77,7 +83,6 @@ bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* rec
         RE::SendHUDMessage::ShowHUDMessage(config.translations.Get(storageUnavailableKey).data());
         return false;
     }
-    craft->output = recipe->createdItem->As<RE::TESBoundObject>();
     const auto success = func(recipe);
     const auto finished = std::move(*craft);
     craft.reset();
@@ -86,12 +91,14 @@ bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* rec
         return success;
     }
     manager->RefreshBatch(finished);
-    if (CountBatches(station.get()) >= limit) SKSE::GetTaskInterface()->AddTask(RE::CraftingMenu::QuitMenu);
+    if (IsFull(station.get(), a_settings->limit)) {
+        SKSE::GetTaskInterface()->AddTask(RE::CraftingMenu::QuitMenu);
+    }
     return true;
 }
 
 bool Cooking::Hooks::Clone3DHook::thunk(RE::TESBoundObject* object, RE::TESObjectREFR* ref) {
-    if (ref && ref->GetParentCell() && object->Is(RE::FormType::Misc) && config.GetStationLimit(object) &&
+    if (ref && ref->GetParentCell() && object->Is(RE::FormType::Misc) && config.GetStationSettings(object) &&
         ref != RE::Inventory3DManager::GetSingleton()->tempRef) {
         return true;
     }

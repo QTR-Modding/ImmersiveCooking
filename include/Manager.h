@@ -5,11 +5,11 @@
 #include "Config.h"
 #include "Containerize/API.h"
 #include <REX/REX/Singleton.h>
-#include <unordered_set>
 
 namespace Cooking {
     struct CraftContext {
         RE::FormID fake{};
+        RE::ObjectRefHandle batchChest;
         RE::ObjectRefHandle ingredientsChest;
         RE::TESBoundObject* output{};
         bool received{};
@@ -19,7 +19,7 @@ namespace Cooking {
     std::int32_t CountItems(RE::TESObjectREFR* owner, RE::TESBoundObject* item);
 
     std::size_t CountBatches(const RE::TESObjectREFR* station);
-    bool IsFull(RE::TESObjectREFR* station);
+    bool IsFull(RE::TESObjectREFR* station, std::uint32_t limit);
     bool HasPlayableContents(RE::TESObjectREFR* chest);
     bool IsBatchItem(const RE::TESBoundObject* item);
     bool IsBatchOutput(const RE::TESBoundObject* item);
@@ -36,7 +36,6 @@ namespace Cooking {
         std::optional<CraftContext> Prepare(const RE::TESObjectREFR* station,
                                             const RE::BGSConstructibleObject* recipe, RE::TESForm* owner = nullptr);
         void RefreshBatch(const CraftContext& batch) const;
-        void UpdateModel(RE::FormID chestID) const;
         void Discard(RE::FormID fake);
         bool RegisterSerialization();
         void Save(const SKSE::SerializationInterface* serialization) const;
@@ -52,6 +51,7 @@ namespace Cooking {
         std::wstring BuildLore(RE::FormID fake) const;
 
     private:
+        static bool UpdateModel(RE::FormID batchID, RE::TESBoundObject* food);
         bool DeRegisterBatch(RE::FormID fake, RE::TESObjectREFR* chest);
         static void SetSpeed(RE::TESBoundObject* ingredients, const RE::BGSConstructibleObject* recipe);
         void Settle(RE::FormID fake, bool cancelled);

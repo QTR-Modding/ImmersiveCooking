@@ -1,4 +1,5 @@
 #include "Portable.h"
+#include "Hooks.h"
 #include "Manager.h"
 
 void Cooking::Portable::Initialize() {
@@ -28,19 +29,22 @@ void Cooking::Portable::Initialize() {
     RE::UI::GetSingleton()->AddEventSink<RE::MenuOpenCloseEvent>(this);
 }
 
-bool Cooking::Portable::CanCook(RE::TESObjectREFR* pot) const {
+const Cooking::StationSettings* Cooking::Portable::GetCookableStationSettings(RE::TESObjectREFR* pot) const {
     if (!config.portableCooking.enabled.load() || !pot || pot->IsDeleted() ||
         RE::PlayerCharacter::GetSingleton()->GetGrabbedRef().get() == pot ||
-        !pot->GetBaseObject()->Is(RE::FormType::Misc) ||
-        !config.GetStationLimit(pot->GetBaseObject())) {
-        return false;
+        !pot->GetBaseObject()->Is(RE::FormType::Misc)) {
+        return nullptr;
     }
-    if (const auto ui = RE::UI::GetSingleton(); ui->GameIsPaused() || ui->IsItemMenuOpen() || ui->
-                                                IsApplicationMenuOpen() ||
-                                                ui->IsModalMenuOpen() || ui->IsMenuOpen(RE::DialogueMenu::MENU_NAME)) {
-        return false;
+    const auto a_settings = config.GetStationSettings(pot->GetBaseObject());
+    if (!a_settings) {
+        return nullptr;
     }
-    return HasHeat(pot);
+    if (const auto ui = RE::UI::GetSingleton(); ui->GameIsPaused() || ui->IsItemMenuOpen() ||
+                                                ui->IsApplicationMenuOpen() || ui->IsModalMenuOpen() || ui->IsMenuOpen(
+                                                    RE::DialogueMenu::MENU_NAME)) {
+        return nullptr;
+    }
+    return HasHeat(pot) ? a_settings : nullptr;
 }
 
 bool Cooking::Portable::HasHeat(const RE::TESObjectREFR* pot) const {
@@ -57,11 +61,14 @@ void Cooking::Portable::UpdateCookingLink(const RE::FormID chestID) const {
     if (!cookingKeyword || !chestID) {
         return;
     }
-    const auto pot = Manager::GetSingleton()->GetLinkedReference(chestID);
-    if (!pot || !pot->GetBaseObject()->Is(RE::FormType::Misc) || !config.GetStationLimit(pot->GetBaseObject())) {
+    const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(chestID);
+    if (const auto base = chest ? chest->GetBaseObject() : nullptr; base && !base->Is(RE::FormType::Container)) {
         return;
     }
-    const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(chestID);
+    const auto pot = Manager::GetSingleton()->GetLinkedReference(chestID);
+    if (!pot || !pot->GetBaseObject()->Is(RE::FormType::Misc) || !config.GetStationSettings(pot->GetBaseObject())) {
+        return;
+    }
     SetCookingLink(pot, chest && HasPlayableContents(chest));
 }
 
@@ -72,7 +79,7 @@ void Cooking::Portable::SetCookingLink(RE::TESObjectREFR* pot, const bool cookin
 }
 
 void Cooking::Portable::UpdateHeat(RE::TESObjectREFR* pot) const {
-    if (!pot->GetBaseObject()->Is(RE::FormType::Misc) || !config.GetStationLimit(pot->GetBaseObject())) {
+    if (!pot->GetBaseObject()->Is(RE::FormType::Misc) || !config.GetStationSettings(pot->GetBaseObject())) {
         return;
     }
     const auto storage = Manager::GetSingleton()->Storage();
@@ -108,7 +115,8 @@ void Cooking::Portable::Hide() {
 }
 
 void Cooking::Portable::UpdatePrompt(RE::TESObjectREFR* pot) {
-    if (!CanCook(pot) || IsFull(pot)) {
+    const auto a_settings = GetCookableStationSettings(pot);
+    if (!a_settings || IsFull(pot, a_settings->limit)) {
         Hide();
         return;
     }
@@ -142,10 +150,15 @@ void Cooking::Portable::ProcessEvent(const SkyPromptAPI::PromptEvent event) cons
 }
 
 void Cooking::Portable::Open(RE::TESObjectREFR* pot) {
-    if (session.furniture || !CanCook(pot)) {
+    const auto a_settings = session.furniture ? nullptr : GetCookableStationSettings(pot);
+    if (!a_settings) {
         return;
     }
-    config.ApplyRecipes(menuFurniture, pot->GetBaseObject());
+    if (IsFull(pot, a_settings->limit)) {
+        Hooks::FullMessage();
+        return;
+    }
+    config.AddRecipeKeywordsToStation(menuFurniture, *a_settings, true);
     const auto player = RE::PlayerCharacter::GetSingleton();
     const auto furniture = player->PlaceObjectAtMe(menuFurniture, false);
     if (!furniture) {

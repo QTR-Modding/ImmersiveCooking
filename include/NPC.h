@@ -1,4 +1,5 @@
 #pragma once
+#include "Config.h"
 #include <ClibUtil/rng.hpp>
 
 namespace Cooking::NPC {
@@ -11,11 +12,12 @@ namespace Cooking::NPC {
     };
 
     RE::TESNPC* GetOwner(RE::Actor* actor);
-    const RE::BGSConstructibleObject* SelectRecipe(RE::Actor* actor, RE::TESFurniture* furniture);
+    const RE::BGSConstructibleObject* SelectRecipe(RE::Actor* actor, RE::TESFurniture* furniture,
+                                                   const StationSettings& settings);
     bool CollectFood(RE::Actor* actor, RE::TESObjectREFR* chest, const RE::TESNPC* owner);
     bool IsTheft(RE::TESForm* owner, std::int32_t value);
     void ShowTheftHand(const RE::InventoryEntryData* entry, RE::GFxValue& row, const char* flag);
     void ReportTheft(const RE::TESObjectREFR* from, RE::TESBoundObject* item, std::int32_t count, RE::TESForm* owner);
-    RE::ActorHandle FindUser(RE::TESObjectREFR* station);
+    RE::NiPointer<RE::Actor> FindUser(RE::TESObjectREFR* station);
     void UpdateNPC(RE::Actor* actor, RE::TESObjectREFR* station, CookingTrigger trigger);
 }

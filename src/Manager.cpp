@@ -231,7 +231,8 @@ void Cooking::Manager::Settle(RE::FormID fake, bool cancelled) {
 }
 
 RE::TESObjectREFR* Cooking::Manager::GetLinkedReference(const RE::FormID chestID) const {
-    return RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetLinkedForm(chestID));
+    const auto a_linkedFormID = storage->GetLinkedForm(chestID);
+    return a_linkedFormID ? RE::TESForm::LookupByID<RE::TESObjectREFR>(a_linkedFormID) : nullptr;
 }
 
 RE::TESObjectREFR* Cooking::Manager::FindCookingStationForChest(const RE::TESObjectREFR* chest) const {

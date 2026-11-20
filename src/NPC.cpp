@@ -13,6 +13,7 @@ const RE::BGSConstructibleObject* Cooking::NPC::SelectRecipe(RE::Actor* actor, R
     const auto [it, inserted] = recipes.try_emplace(furniture);
     auto& candidates = it->second;
     if (inserted) {
+        config.AddRecipeKeywordsToStation(furniture);
         for (const auto recipe : config.recipes | std::views::keys) {
             if (recipe->data.numConstructed && recipe->CanBeCreatedOnWorkbench(furniture, false)) {
                 candidates.push_back(recipe);

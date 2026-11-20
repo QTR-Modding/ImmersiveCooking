@@ -145,7 +145,7 @@ void Cooking::Portable::Open(RE::TESObjectREFR* pot) {
     if (session.furniture || !CanCook(pot)) {
         return;
     }
-    config.ApplyRecipes(menuFurniture, pot->GetBaseObject());
+    config.AddRecipeKeywordsToStation(menuFurniture, pot->GetBaseObject());
     const auto player = RE::PlayerCharacter::GetSingleton();
     const auto furniture = player->PlaceObjectAtMe(menuFurniture, false);
     if (!furniture) {

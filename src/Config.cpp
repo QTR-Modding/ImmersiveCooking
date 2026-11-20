@@ -59,6 +59,7 @@ bool Cooking::Config::Load() {
         return false;
     }
 
+    WorkbenchKeywordsByName workbenchKeywordsByName;
     std::unordered_map<RE::BGSConstructibleObject*, RE::BGSKeyword*> recipeWorkbenchKeywords;
     for (const auto& file : clib_util::distribution::get_configs(presetsPath)) {
         CSimpleIniA ini;
@@ -68,7 +69,8 @@ bool Cooking::Config::Load() {
             logger::error("Could not read cooking preset '{}'.", file);
             return false;
         }
-        if (!LoadRecipes(ini, recipeWorkbenchKeywords) || !LoadStations(ini)) {
+        if (!LoadRecipes(ini, workbenchKeywordsByName, recipeWorkbenchKeywords) ||
+            !LoadStations(ini, workbenchKeywordsByName)) {
             return false;
         }
     }
@@ -92,11 +94,6 @@ bool Cooking::Config::Load() {
     batch->As<RE::TESObjectMISC>()->AddKeyword(loreKeyword);
     for (const auto& [recipe, keyword] : recipeWorkbenchKeywords) {
         recipe->benchKeyword = keyword;
-    }
-    for (const auto furniture : data->GetFormArray<RE::TESFurniture>()) {
-        if (furniture) {
-            ApplyRecipes(furniture, furniture);
-        }
     }
     return true;
 }
@@ -144,7 +141,7 @@ void Cooking::Config::LoadTranslations() {
 }
 
 bool Cooking::Config::LoadRecipes(
-    const CSimpleIniA& ini,
+    const CSimpleIniA& ini, WorkbenchKeywordsByName& workbenchKeywordsByName,
     std::unordered_map<RE::BGSConstructibleObject*, RE::BGSKeyword*>& recipeWorkbenchKeywords) {
     for (const auto entry : GetEntries(ini, "CookingSpeeds")) {
         const auto name = entry->first.pItem;
@@ -187,7 +184,7 @@ bool Cooking::Config::LoadRecipes(
     return true;
 }
 
-bool Cooking::Config::LoadStations(const CSimpleIniA& ini) {
+bool Cooking::Config::LoadStations(const CSimpleIniA& ini, const WorkbenchKeywordsByName& workbenchKeywordsByName) {
     for (const auto entry : GetEntries(ini, "Stations")) {
         const std::string name(entry->first.pItem);
         const auto fields = FormReader::split(entry->second, "|");
@@ -197,7 +194,7 @@ bool Cooking::Config::LoadStations(const CSimpleIniA& ini) {
         }
         const auto capacity = StringHelpers::trim(fields.front());
         const std::string_view amount(capacity);
-        Station station;
+        StationSettings station;
         auto& limit = station.limit;
         const auto parsed = std::from_chars(amount.data(), amount.data() + amount.size(), limit);
         if (parsed.ec != std::errc{} || parsed.ptr != amount.data() + amount.size() || limit == 0) {
@@ -240,7 +237,7 @@ bool Cooking::Config::LoadStations(const CSimpleIniA& ini) {
     return true;
 }
 
-const Cooking::Station* Cooking::Config::GetStation(RE::TESBoundObject* station) const {
+const Cooking::StationSettings* Cooking::Config::GetStationSettings(RE::TESBoundObject* station) const {
     if (const auto found = stations.find(station); found != stations.end()) {
         return &found->second;
     }
@@ -255,19 +252,35 @@ const Cooking::Station* Cooking::Config::GetStation(RE::TESBoundObject* station)
 }
 
 std::uint32_t Cooking::Config::GetStationLimit(RE::TESBoundObject* station) const {
-    const auto configured = GetStation(station);
+    const auto configured = GetStationSettings(station);
     return configured ? configured->limit : 0;
 }
 
-void Cooking::Config::ApplyRecipes(RE::TESFurniture* furniture, RE::TESBoundObject* station) const {
-    const auto configured = GetStation(station);
-    if (!configured) {
+void Cooking::Config::AddRecipeKeywordsToStation(RE::TESFurniture* furniture, RE::TESBoundObject* stationBase) {
+    const bool sharedMenu = stationBase != nullptr;
+    if (!stationBase) {
+        stationBase = furniture;
+    }
+    if (!sharedMenu && furnitureWithRecipes.contains(furniture)) {
         return;
     }
-    for (const auto& keyword : workbenchKeywordsByName | std::views::values) {
-        furniture->RemoveKeyword(keyword);
+    const auto a_settings = GetStationSettings(stationBase);
+    if (!a_settings) {
+        return;
     }
-    for (const auto keyword : configured->workbenchKeywords) {
-        furniture->AddKeyword(keyword);
+    if (sharedMenu) {
+        if (last_portable_kws == &a_settings->workbenchKeywords) {
+            return;
+        }
+        if (last_portable_kws && !last_portable_kws->empty()) {
+            furniture->RemoveKeywords(*last_portable_kws);
+        }
+        last_portable_kws = &a_settings->workbenchKeywords;
+    }
+    if (!a_settings->workbenchKeywords.empty()) {
+        furniture->AddKeywords(a_settings->workbenchKeywords);
+        if (!sharedMenu) {
+            furnitureWithRecipes.insert(furniture);
+        }
     }
 }

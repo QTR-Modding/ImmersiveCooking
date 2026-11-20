@@ -24,7 +24,7 @@ namespace Cooking {
         std::wstring separator = L"#9AA0A6";
     };
 
-    struct Station {
+    struct StationSettings {
         std::uint32_t limit{};
         std::vector<RE::BGSKeyword*> workbenchKeywords;
     };
@@ -54,21 +54,24 @@ namespace Cooking {
         clib_utilsQTR::Translator translations{clib_utilsQTR::Translator::Table{}};
         std::unordered_map<const RE::BGSConstructibleObject*, RE::BGSKeyword*> recipes;
         std::unordered_set<RE::BGSKeyword*> speedKeywords;
-        std::unordered_map<std::string, RE::BGSKeyword*> workbenchKeywordsByName;
-        std::unordered_map<RE::TESBoundObject*, Station> stations;
-        std::unordered_map<RE::BGSKeyword*, Station> keywordStations;
+        std::unordered_map<RE::TESBoundObject*, StationSettings> stations;
+        std::unordered_map<RE::BGSKeyword*, StationSettings> keywordStations;
         bool Load();
         static void SetFeature(FeatureToggle& toggle, bool enabled);
-        const Station* GetStation(RE::TESBoundObject* station) const;
-        void ApplyRecipes(RE::TESFurniture* furniture, RE::TESBoundObject* station) const;
+        const StationSettings* GetStationSettings(RE::TESBoundObject* station) const;
+        void AddRecipeKeywordsToStation(RE::TESFurniture* furniture, RE::TESBoundObject* stationBase = nullptr);
         std::uint32_t GetStationLimit(RE::TESBoundObject* station) const;
 
     private:
+        using WorkbenchKeywordsByName = std::unordered_map<std::string, RE::BGSKeyword*>;
+
         void LoadLoreboxColors(const CSimpleIniA& ini);
         void LoadTranslations();
-        bool LoadRecipes(const CSimpleIniA& ini,
+        bool LoadRecipes(const CSimpleIniA& ini, WorkbenchKeywordsByName& workbenchKeywordsByName,
                          std::unordered_map<RE::BGSConstructibleObject*, RE::BGSKeyword*>& recipeWorkbenchKeywords);
-        bool LoadStations(const CSimpleIniA& ini);
+        bool LoadStations(const CSimpleIniA& ini, const WorkbenchKeywordsByName& workbenchKeywordsByName);
+        std::unordered_set<RE::TESFurniture*> furnitureWithRecipes;
+        const std::vector<RE::BGSKeyword*>* last_portable_kws{};
     };
 
     inline Config config;

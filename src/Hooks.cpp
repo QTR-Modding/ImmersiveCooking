@@ -20,6 +20,9 @@ bool Cooking::Hooks::ActivatePotHook::thunk(RE::TESFurniture* furniture, RE::TES
             FullMessage();
             return false;
         }
+        if (station.get() == target) {
+            config.AddRecipeKeywordsToStation(furniture);
+        }
     }
     return func(furniture, target, actor, arg, object, count);
 }

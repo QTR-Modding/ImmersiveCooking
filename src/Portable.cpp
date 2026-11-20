@@ -57,11 +57,14 @@ void Cooking::Portable::UpdateCookingLink(const RE::FormID chestID) const {
     if (!cookingKeyword || !chestID) {
         return;
     }
+    const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(chestID);
+    if (const auto base = chest ? chest->GetBaseObject() : nullptr; base && !base->Is(RE::FormType::Container)) {
+        return;
+    }
     const auto pot = Manager::GetSingleton()->GetLinkedReference(chestID);
     if (!pot || !pot->GetBaseObject()->Is(RE::FormType::Misc) || !config.GetStationSettings(pot->GetBaseObject())) {
         return;
     }
-    const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(chestID);
     SetCookingLink(pot, chest && HasPlayableContents(chest));
 }
 

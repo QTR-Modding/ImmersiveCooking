@@ -260,7 +260,6 @@ RE::BSEventNotifyControl Cooking::Manager::ProcessEvent(const RE::TESContainerCh
         return RE::BSEventNotifyControl::kContinue;
     }
     const auto item = RE::TESForm::LookupByID<RE::TESBoundObject>(event->baseObj);
-    const bool is_batch = item && IsBatchItem(item);
     if (item && item->GetPlayable()) {
         const auto portable = Portable::GetSingleton();
         portable->UpdateCookingLink(event->oldContainer);
@@ -281,7 +280,7 @@ RE::BSEventNotifyControl Cooking::Manager::ProcessEvent(const RE::TESContainerCh
                 }
             });
         }
-    } else if (is_batch && event->newContainer == player_refid) {
+    } else if (event->newContainer == player_refid && item && IsBatchItem(item)) {
         QueueSettlement(event->baseObj, true);
     }
     return RE::BSEventNotifyControl::kContinue;

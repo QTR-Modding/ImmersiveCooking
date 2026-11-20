@@ -3,7 +3,6 @@ templates:
     owners: $owner
     stages:
     - no: 0
-      name: ""
       duration: .inf
       art_object: $emptyHot
     finalFormEditorID: 0xF~Skyrim.esm

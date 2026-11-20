@@ -7,7 +7,6 @@ ownerLists:
   - 0x826~ImmersiveCooking.esp
   stages:
   - no: 0
-    name: ""
     duration: .inf
   finalFormEditorID: 0xF~Skyrim.esm
   timeModulators:

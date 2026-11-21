@@ -134,15 +134,15 @@ def append_lz4_block(output, block):
         position += 2
         count = length(token & 15) + 4
         if not 0 < distance <= len(output):
-            raise ValueError("Invalid LZ4 match in the Skyrim animation archive.")
+            raise ValueError("Invalid LZ4 match in the Skyrim archive.")
         matched = output[-distance:]
         output.extend((matched * ((count + distance - 1) // distance))[:count])
 
 
-def unpack_animation(data):
+def unpack_bsa_member(data):
     size, = unpack_from("<I", data)
     if data[4:8] != b"\x04\x22\x4d\x18":
-        raise ValueError("Expected an LZ4 frame in the Skyrim animation archive.")
+        raise ValueError("Expected an LZ4 frame in the Skyrim archive.")
     flags = data[8]
     position = 11 + (8 if flags & 8 else 0) + (4 if flags & 1 else 0)
     output = bytearray()
@@ -159,12 +159,12 @@ def unpack_animation(data):
         else:
             append_lz4_block(output, block)
     if len(output) != size:
-        raise ValueError("Unexpected unpacked size in the Skyrim animation archive.")
+        raise ValueError("Unexpected unpacked size in the Skyrim archive.")
     return bytes(output)
 
 
-def load_reference_animations(archive):
-    animations = {}
+def load_archive_members(archive, expected_hashes):
+    members = {}
     with archive.open("rb") as stream:
         magic, version, folders_at, flags, folder_count, file_count, _, file_names_size, _ = unpack(
             "<4s8I", stream.read(36),
@@ -185,24 +185,24 @@ def load_reference_animations(archive):
             raise ValueError(f"Invalid file table in {archive}.")
         for (folder, size, address), file_name in zip(records, file_names):
             name = folder + b"\\" + file_name.lower()
-            if name not in ANIMATION_HASHES:
+            if name not in expected_hashes:
                 continue
             stream.seek(address)
             data = stream.read(size & 0x3FFFFFFF)
             if flags & 256:
                 data = data[data[0] + 1:]
             if bool(flags & 4) != bool(size & 0x40000000):
-                data = unpack_animation(data)
-            animations[name] = data
-    for name, expected_hash in ANIMATION_HASHES.items():
-        if name not in animations or sha256(animations[name]).hexdigest() != expected_hash:
+                data = unpack_bsa_member(data)
+            members[name] = data
+    for name, expected_hash in expected_hashes.items():
+        if name not in members or sha256(members[name]).hexdigest() != expected_hash:
             raise ValueError(f"{archive} does not contain the expected {name.decode('ascii')}.")
-    return animations
+    return members
 
 
 def load_hand_motion_inputs():
     codec = load_codec()
-    animations = load_reference_animations(skyrim_data_dir() / ANIMATION_ARCHIVE)
+    animations = load_archive_members(skyrim_data_dir() / ANIMATION_ARCHIVE, ANIMATION_HASHES)
     skeleton = codec.module._parse_skeleton_hkx(animations[SKELETON])
     for pose in skeleton.reference_pose:
         pose.translation = [round(value, 6) for value in pose.translation]

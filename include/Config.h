@@ -47,8 +47,10 @@ namespace Cooking {
         FeatureToggle npcCooking{"NPCsMakeMeals", "$IC_NPCsMakeMeals", true};
         FeatureToggle npcsKeepCollectedFood{"NPCsKeepCollectedFood", "$IC_NPCsKeepCollectedFood", false};
         FeatureToggle portableCooking{"PortableCooking", "$IC_PortableCooking", true};
+        FeatureToggle portableCookingAnimations{"PortableCookingAnimations", "$IC_PortableCookingAnimations", true};
         static constexpr std::array featureToggles{
-            &Config::timedCooking, &Config::npcCooking, &Config::npcsKeepCollectedFood, &Config::portableCooking
+            &Config::timedCooking, &Config::npcCooking, &Config::npcsKeepCollectedFood, &Config::portableCooking,
+            &Config::portableCookingAnimations
         };
         LoreboxSettings lorebox;
         clib_utilsQTR::Translator translations{clib_utilsQTR::Translator::Table{}};

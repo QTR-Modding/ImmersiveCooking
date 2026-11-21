@@ -2,6 +2,7 @@
 #include "Manager.h"
 #include "NPC.h"
 #include "Portable.h"
+#include "PortableAnimation.h"
 
 
 void Cooking::Hooks::FullMessage() {
@@ -91,6 +92,11 @@ bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* rec
         return success;
     }
     manager->RefreshBatch(finished);
+    if (const auto ingredients = PortableAnimation::Available() ? finished.ingredientsChest.get() : nullptr) {
+        if (const auto item = Manager::SelectIngredient(ingredients.get())) {
+            PortableAnimation::PlayDrop(station.get(), item);
+        }
+    }
     if (IsFull(station.get(), a_settings->limit)) {
         SKSE::GetTaskInterface()->AddTask(RE::CraftingMenu::QuitMenu);
     }

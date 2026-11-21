@@ -1,0 +1,8 @@
+{
+  "events": "ImmersiveCookingTake",
+  "animations": ["ICPortableTake"],
+  "variables": ["Flight"],
+  "durations": [1000],
+  "attach_node": "ICIngredientAttach",
+  "delay": true
+}

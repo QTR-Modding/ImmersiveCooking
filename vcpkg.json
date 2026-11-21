@@ -16,6 +16,7 @@
     "containerize-api",
     "alchemy-of-time-api",
     "skyprompt-api",
+    "daf-api",
     "quickloot-api",
     "skse-mcp"
   ],

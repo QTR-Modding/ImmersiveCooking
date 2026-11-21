@@ -1,0 +1,8 @@
+{
+  "events": "ImmersiveCookingDrop",
+  "animations": ["ICPortableDrop"],
+  "variables": ["Flight"],
+  "durations": [1050],
+  "attach_node": "ICIngredientAttach",
+  "delay": true
+}

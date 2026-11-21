@@ -1,11 +1,10 @@
 from copy import deepcopy
-from json import loads
-from pathlib import Path
 
 from hand_motion import CARRIER_BONE, FLIGHT_FRAME_RATE, author_hand_clips
 from hand_motion_inputs import load_hand_motion_inputs
 
 
+FLIGHT_DURATION_FRAMES = FLIGHT_FRAME_RATE // 2
 FLIGHT_TRAVEL_FRAMES = 19
 
 
@@ -37,7 +36,6 @@ def author_flight_clips(close_drop, palm_position, release_frame, codec):
         track.rotations = decoded_track.rotations[release_frame:end_frame + 1]
         track.scales = decoded_track.scales[release_frame:end_frame + 1]
         clip = single_bone_clip(track, FLIGHT_TRAVEL_FRAMES / FLIGHT_FRAME_RATE, 1 / FLIGHT_FRAME_RATE)
-        clip = codec.decode(codec.encode(clip))
         samples = clip.tracks[0].translations
         offset_x, offset_y = (palm_position[i] - samples[0][i] for i in (0, 1))
         end_z = samples[-1][2]
@@ -48,7 +46,7 @@ def author_flight_clips(close_drop, palm_position, release_frame, codec):
         aligned[letter] = codec.decode(codec.encode(clip))
 
     origin = aligned["A"].tracks[0].translations
-    hold_frames = FLIGHT_FRAME_RATE // 2 - FLIGHT_TRAVEL_FRAMES
+    hold_frames = FLIGHT_DURATION_FRAMES - FLIGHT_TRAVEL_FRAMES
     result = {}
     for letter, landing_z in zip("ABCD", (-128, -128, -128, 512)):
         clip = deepcopy(aligned.get(letter, aligned["A"]))
@@ -58,8 +56,6 @@ def author_flight_clips(close_drop, palm_position, release_frame, codec):
              base[2] + (landing_z - origin[-1][2]) * t]
             for base, point, t in zip(origin, track.translations, progress)
         ]
-        clip = codec.decode(codec.encode(clip))
-        track = clip.tracks[0]
         for samples in (track.translations, track.rotations, track.scales):
             samples.extend([samples[-1]] * hold_frames)
         clip.num_frames = len(track.translations)
@@ -68,8 +64,7 @@ def author_flight_clips(close_drop, palm_position, release_frame, codec):
     return result
 
 
-def write_animation_clips(output):
-    keyframes = loads(Path(__file__).with_name("hand_motion_keys.json").read_text(encoding="utf-8"))
+def write_animation_clips(output, keyframes):
     skeleton, idle_clips, codec = load_hand_motion_inputs()
     hands, close_drop, palm_position = author_hand_clips(keyframes, skeleton, idle_clips, codec)
     release_frame = round(keyframes["CloseDrop"]["release"] * FLIGHT_FRAME_RATE)

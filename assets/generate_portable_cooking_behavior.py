@@ -1,9 +1,10 @@
 import struct
 from argparse import ArgumentParser
+from json import loads
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from animation_clips import FLIGHT_TRAVEL_FRAMES, write_animation_clips
+from animation_clips import FLIGHT_DURATION_FRAMES, FLIGHT_TRAVEL_FRAMES, write_animation_clips
 from hand_motion import CARRIER_BONE, FLIGHT_FRAME_RATE, LEFT_ARM_BONES
 from hand_motion_inputs import PYNIFLY_REVISION
 
@@ -149,14 +150,14 @@ def clip_trigger(event, time, *, relative_to_end=False):
     )
 
 
-def write_gesture(output, motion, trigger_id, state_id, carrier_layer, launch, hide):
+def write_gesture(output, motion, trigger_id, state_id, carrier_layer, launch_frame, hide, *, catch_frame=None):
     taking = motion == "Take"
     animation = "CloseDrop" if taking else motion
     playback = "-1.000000" if taking else "1.000000"
     label = f"ICPortable{motion}"
-    triggers = [clip_trigger("ICPortableCarrierRelease", f"{launch / FLIGHT_FRAME_RATE:.9f}")]
-    if taking:
-        triggers.append(clip_trigger("ICPortableCarrierCatch", "0.500000000"))
+    triggers = [clip_trigger("ICPortableCarrierRelease", f"{launch_frame / FLIGHT_FRAME_RATE:.9f}")]
+    if catch_frame is not None:
+        triggers.append(clip_trigger("ICPortableCarrierCatch", f"{catch_frame / FLIGHT_FRAME_RATE:.9f}"))
     triggers.extend((
         clip_trigger("AnimObjectUnequip", hide),
         clip_trigger("IdleStop", "0.000000", relative_to_end=not taking),
@@ -170,7 +171,7 @@ def write_gesture(output, motion, trigger_id, state_id, carrier_layer, launch, h
     ))
 
 
-def write_motion_nodes(output):
+def write_motion_nodes(output, close_drop_duration, close_drop_release_frame, toss_release_frame):
     write_node(output, node(1, "hkbStringEventPayload", data="ICIngredientDropCarrier"))
     write_node(output, node(2, "hkbStateMachineEventPropertyArray", events=[
         obj(id=event_id(event), payload=ref(1)) for event in ("AnimObjLoad", "AnimObjDraw")
@@ -178,9 +179,12 @@ def write_motion_nodes(output):
     write_node(output, bone_mask(3, LEFT_ARM_BONES))
     write_node(output, bone_mask(4, set(range(SKELETON_BONES)) - LEFT_ARM_BONES - {CARRIER_BONE}))
     write_node(output, blend_child(5, "#4944", 4, world_weight="1.000000"))
-    write_gesture(output, "CloseDrop", 26, 40000, 120, 30, "0.85")
-    write_gesture(output, "UnderhandToss", 60, 40001, 127, 33, "1.05")
-    write_gesture(output, "Take", 85, 40002, 136, FLIGHT_FRAME_RATE - TAKE_DRAW_FRAME, "0.000000")
+    write_gesture(output, "CloseDrop", 26, 40000, 120, close_drop_release_frame, "0.85")
+    write_gesture(output, "UnderhandToss", 60, 40001, 127, toss_release_frame, "1.05")
+    close_drop_duration_frames = close_drop_duration * FLIGHT_FRAME_RATE
+    take_flight_speed = FLIGHT_DURATION_FRAMES / (close_drop_duration_frames - close_drop_release_frame)
+    take_draw_frame = close_drop_duration_frames - TAKE_DRAW_FRAME / take_flight_speed
+    write_gesture(output, "Take", 85, 40002, 136, take_draw_frame, "0.000000", catch_frame=close_drop_release_frame)
     write_node(output, bone_mask(90, {CARRIER_BONE}))
 
     for letter, binding_id, _ in FLIGHT_CLIPS:
@@ -194,11 +198,11 @@ def write_motion_nodes(output):
     for index in (0, 1):
         write_node(output, node(94 + index, "hkbExpressionCondition", expression=f"bICPortableToss == {index}"))
 
-    for motion, clip_ids, speed, crop_end in (
-        ("CloseDrop", (96, 98, 100, 138), 1, "0.000000"),
-        ("UnderhandToss", (102, 104, 106, 140), FLIGHT_TRAVEL_FRAMES / 28, "0.000000"),
-        ("Take", (108, 110, 112, 142), -1, "0.000000"),
-        ("TakeVisible", (144, 146, 148, 150), -1, f"{TAKE_DRAW_FRAME / FLIGHT_FRAME_RATE:.9f}"),
+    for motion, clip_ids, speed, crop_end, blend_id, blend_name in (
+        ("CloseDrop", (96, 98, 100, 138), 1, "0.000000", 116, "CloseDropIngredientFlight"),
+        ("UnderhandToss", (102, 104, 106, 140), FLIGHT_TRAVEL_FRAMES / 28, "0.000000", 122, "UnderhandTossIngredientFlight"),
+        ("Take", (108, 110, 112, 142), -take_flight_speed, "0.000000", 129, "TakeHiddenIngredientFlight"),
+        ("TakeVisible", (144, 146, 148, 150), -take_flight_speed, f"{TAKE_DRAW_FRAME / FLIGHT_FRAME_RATE:.9f}", 128, "TakeVisibleIngredientFlight"),
     ):
         for (letter, binding_id, weight), node_id in zip(FLIGHT_CLIPS, clip_ids):
             clip = f"IngredientFlight{letter}"
@@ -206,6 +210,7 @@ def write_motion_nodes(output):
                 node_id, motion + clip, clip, speed=f"{speed:.9f}", crop_end=crop_end,
             ))
             write_node(output, blend_child(node_id + 1, node_id, 90, binding=binding_id, weight=str(weight)))
+        write_node(output, blend_node(blend_id, blend_name, tuple(node_id + 1 for node_id in clip_ids)))
 
 
 def patch_array(name, original_count, *entries):
@@ -339,7 +344,7 @@ def food_state_machine(identifier, label, states):
     )
 
 
-def write_food_states(output):
+def write_food_states(output, caught_clip_crop_end):
     release = "ICPortableCarrierRelease"
     catch = "ICPortableCarrierCatch"
     for identifier, row in (
@@ -350,24 +355,22 @@ def write_food_states(output):
         write_node(output, node(identifier, "hkbStateMachineTransitionInfoArray", transitions=[row]))
 
     write_node(output, clip_node(115, "CloseDropHeldIngredient", "CloseDrop"))
-    write_node(output, blend_node(116, "CloseDropIngredientFlight", (97, 99, 101, 139)))
     write_node(output, state_node(117, "CloseDropHeldIngredient", 0, 115, transitions=114))
     write_node(output, state_node(118, "CloseDropIngredientFlight", 1, 116))
     write_node(output, food_state_machine(119, "CloseDropIngredient", (117, 118)))
     write_node(output, blend_child(120, 119, 90))
 
     write_node(output, clip_node(121, "UnderhandTossHeldIngredient", "UnderhandToss"))
-    write_node(output, blend_node(122, "UnderhandTossIngredientFlight", (103, 105, 107, 141)))
     write_node(output, state_node(124, "UnderhandTossHeldIngredient", 0, 121, transitions=123))
     write_node(output, state_node(125, "UnderhandTossIngredientFlight", 1, 122))
     write_node(output, food_state_machine(126, "UnderhandTossIngredient", (124, 125)))
     write_node(output, blend_child(127, 126, 90))
 
-    write_node(output, blend_node(128, "TakeVisibleIngredientFlight", (145, 147, 149, 151)))
-    write_node(output, blend_node(129, "TakeHiddenIngredientFlight", (109, 111, 113, 143)))
     write_node(output, state_node(130, "TakeHiddenIngredientFlight", 0, 129, transitions=114))
     write_node(output, state_node(132, "TakeVisibleIngredientFlight", 1, 128, enters=2, transitions=131))
-    write_node(output, clip_node(133, "TakeCaughtIngredient", "CloseDrop", speed="-1.000000", crop_end="0.500000"))
+    write_node(output, clip_node(
+        133, "TakeCaughtIngredient", "CloseDrop", speed="-1.000000", crop_end=f"{caught_clip_crop_end:.6f}",
+    ))
     write_node(output, state_node(134, "TakeCaughtIngredient", 2, 133))
     write_node(output, food_state_machine(135, "TakeIngredient", (130, 132, 134)))
     write_node(output, blend_child(136, 135, 90))
@@ -385,15 +388,19 @@ def main():
         parser.error(f"The patch directory must be new or empty: {output}")
 
     try:
-        write_animation_clips(data_directory / "meshes/actors/character/animations/ImmersiveCooking")
+        keyframes = loads(Path(__file__).with_name("hand_motion_keys.json").read_text(encoding="utf-8"))
+        write_animation_clips(data_directory / "meshes/actors/character/animations/ImmersiveCooking", keyframes)
     except (OSError, ValueError) as error:
         parser.error(str(error))
 
     output.mkdir(parents=True, exist_ok=True)
     write_stock_patch(output)
     movement = output / "mt_behavior"
-    write_motion_nodes(movement)
-    write_food_states(movement)
+    close_drop = keyframes["CloseDrop"]
+    close_drop_release_frame = round(close_drop["release"] * FLIGHT_FRAME_RATE)
+    toss_release_frame = round(keyframes["UnderhandToss"]["release"] * FLIGHT_FRAME_RATE)
+    write_motion_nodes(movement, close_drop["duration"], close_drop_release_frame, toss_release_frame)
+    write_food_states(movement, close_drop["duration"] - close_drop_release_frame / FLIGHT_FRAME_RATE)
     print(f"Generated the Immersive Cooking behavior patch and six animation clips in {data_directory}")
 
 

@@ -1,7 +1,0 @@
-<hkobject name="#icport$109" class="hkbBlenderGeneratorChild" signature="0xe2b384b0">
-	<hkparam name="variableBindingSet">#icport$91</hkparam>
-	<hkparam name="generator">#icport$108</hkparam>
-	<hkparam name="boneWeights">#icport$90</hkparam>
-	<hkparam name="weight">0.5</hkparam>
-	<hkparam name="worldFromModelWeight">0.000000</hkparam>
-</hkobject>

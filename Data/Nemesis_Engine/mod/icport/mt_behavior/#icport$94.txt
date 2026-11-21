@@ -1,3 +1,0 @@
-<hkobject name="#icport$94" class="hkbExpressionCondition" signature="0x1c3c1045">
-	<hkparam name="expression">bICPortableToss == 0</hkparam>
-</hkobject>

@@ -9,6 +9,7 @@ namespace Cooking {
         void PlayDrop(RE::TESObjectREFR* pot, const RE::TESBoundObject* item);
         void PlayTake(RE::TESObjectREFR* pot, const RE::TESBoundObject* item);
         void PlayPendingTake();
+        void UpdateFlight(float a_delta);
         void Reset();
         RE::BSEventNotifyControl ProcessEvent(const RE::BSAnimationGraphEvent* event,
                                               RE::BSTEventSource<RE::BSAnimationGraphEvent>*) override;
@@ -22,12 +23,14 @@ namespace Cooking {
         struct Flight {
             RE::ObjectRefHandle pot;
             bool taking;
+            float duration;
+            float arcHeight;
             std::chrono::steady_clock::time_point end;
             std::optional<RE::NiPoint3> origin;
+            std::optional<float> elapsed;
         };
 
         void Play(RE::TESObjectREFR* pot, RE::FormID item, bool taking);
-        void UpdateFlight(float progress, float lift);
         std::optional<PendingTake> pendingTake;
         std::optional<Flight> flight;
     };

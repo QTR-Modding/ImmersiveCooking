@@ -131,8 +131,13 @@ void Cooking::Hooks::StealingFlagsHook::thunk(const RE::BSTArray<RE::ItemList::I
     }
 }
 
+void Cooking::Hooks::PollInputDevicesHook::thunk(RE::BSInputDeviceManager* input, const float a_delta) {
+    func(input, a_delta);
+    PortableAnimation::GetSingleton()->UpdateFlight(a_delta);
+}
+
 void Cooking::Hooks::Install() {
-    SKSE::AllocTrampoline(48);
+    SKSE::AllocTrampoline(64);
 
     REL::Relocation craftSite{RELOCATION_ID(50476, 51369), REL::Relocate(0x3A, 0x43)};
     CreateFoodHook::func = craftSite.write_call<5>(CreateFoodHook::thunk);
@@ -150,4 +155,7 @@ void Cooking::Hooks::Install() {
     REL::Relocation stealingFlags{RE::ContainerMenu::STEALING_FLAGS_CALLER,
                                   RE::ContainerMenu::GetStealingFlagsCallOffset()};
     StealingFlagsHook::func = stealingFlags.write_call<5>(StealingFlagsHook::thunk);
+
+    REL::Relocation pollInput{RE::Main::UPDATE, RE::Main::GetPollInputDevicesCallOffset()};
+    PollInputDevicesHook::func = pollInput.write_call<5>(PollInputDevicesHook::thunk);
 }

@@ -1,3 +1,0 @@
-<hkobject name="#icport$51" class="hkbStringEventPayload" signature="0xed04256a">
-	<hkparam name="data">0.714286 15.674111</hkparam>
-</hkobject>

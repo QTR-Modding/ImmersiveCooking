@@ -6,8 +6,8 @@ namespace Cooking::Hooks {
     void FullMessage();
     void Install();
 
-    struct PollInputDevicesHook {
-        static void thunk(RE::BSInputDeviceManager* input, float a_delta);
+    struct PlayerCharacterUpdateHook {
+        static void thunk(RE::PlayerCharacter* player, float a_delta);
         static inline REL::Relocation<decltype(thunk)> func;
     };
 

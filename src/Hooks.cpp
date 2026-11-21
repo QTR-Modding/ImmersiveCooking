@@ -131,13 +131,13 @@ void Cooking::Hooks::StealingFlagsHook::thunk(const RE::BSTArray<RE::ItemList::I
     }
 }
 
-void Cooking::Hooks::PollInputDevicesHook::thunk(RE::BSInputDeviceManager* input, const float a_delta) {
-    func(input, a_delta);
+void Cooking::Hooks::PlayerCharacterUpdateHook::thunk(RE::PlayerCharacter* player, const float a_delta) {
+    func(player, a_delta);
     PortableAnimation::GetSingleton()->UpdateFlight(a_delta);
 }
 
 void Cooking::Hooks::Install() {
-    SKSE::AllocTrampoline(64);
+    SKSE::AllocTrampoline(48);
 
     REL::Relocation craftSite{RELOCATION_ID(50476, 51369), REL::Relocate(0x3A, 0x43)};
     CreateFoodHook::func = craftSite.write_call<5>(CreateFoodHook::thunk);
@@ -145,6 +145,8 @@ void Cooking::Hooks::Install() {
     REL::Relocation playerTable{RE::VTABLE_PlayerCharacter[0]};
     AddOutputHook::func = playerTable.write_vfunc(0x5A, AddOutputHook::thunk);
     RemoveIngredientHook::func = playerTable.write_vfunc(0x56, RemoveIngredientHook::thunk);
+    PlayerCharacterUpdateHook::func =
+        playerTable.write_vfunc(REL::Module::IsVR() ? 0xAF : 0xAD, PlayerCharacterUpdateHook::thunk);
 
     REL::Relocation furnitureTable{RE::VTABLE_TESFurniture[0]};
     ActivatePotHook::func = furnitureTable.write_vfunc(0x37, ActivatePotHook::thunk);
@@ -155,7 +157,4 @@ void Cooking::Hooks::Install() {
     REL::Relocation stealingFlags{RE::ContainerMenu::STEALING_FLAGS_CALLER,
                                   RE::ContainerMenu::GetStealingFlagsCallOffset()};
     StealingFlagsHook::func = stealingFlags.write_call<5>(StealingFlagsHook::thunk);
-
-    REL::Relocation pollInput{RE::Main::UPDATE, RE::Main::GetPollInputDevicesCallOffset()};
-    PollInputDevicesHook::func = pollInput.write_call<5>(PollInputDevicesHook::thunk);
 }

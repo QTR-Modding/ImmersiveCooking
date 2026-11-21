@@ -1,0 +1,292 @@
+<hkobject name="#icport$85" class="hkbClipTriggerArray" signature="0x59c23a0f">
+	<hkparam name="triggers" numelements="24">
+		<hkobject>
+			<hkparam name="localTime">0.183333</hkparam>
+			<hkparam name="event">
+				<hkobject>
+					<hkparam name="id">$eventID[AnimObjLoad]$</hkparam>
+					<hkparam name="payload">#icport$1</hkparam>
+				</hkobject>
+			</hkparam>
+			<hkparam name="relativeToEndOfClip">false</hkparam>
+			<hkparam name="acyclic">false</hkparam>
+			<hkparam name="isAnnotation">false</hkparam>
+		</hkobject>
+		<hkobject>
+			<hkparam name="localTime">0.183333</hkparam>
+			<hkparam name="event">
+				<hkobject>
+					<hkparam name="id">$eventID[AnimObjDraw]$</hkparam>
+					<hkparam name="payload">#icport$1</hkparam>
+				</hkobject>
+			</hkparam>
+			<hkparam name="relativeToEndOfClip">false</hkparam>
+			<hkparam name="acyclic">false</hkparam>
+			<hkparam name="isAnnotation">false</hkparam>
+		</hkobject>
+		<hkobject>
+			<hkparam name="localTime">0.183333</hkparam>
+			<hkparam name="event">
+				<hkobject>
+					<hkparam name="id">$eventID[ICPortableIngredientFlight]$</hkparam>
+					<hkparam name="payload">#icport$65</hkparam>
+				</hkobject>
+			</hkparam>
+			<hkparam name="relativeToEndOfClip">false</hkparam>
+			<hkparam name="acyclic">false</hkparam>
+			<hkparam name="isAnnotation">false</hkparam>
+		</hkobject>
+		<hkobject>
+			<hkparam name="localTime">0.200000</hkparam>
+			<hkparam name="event">
+				<hkobject>
+					<hkparam name="id">$eventID[ICPortableIngredientFlight]$</hkparam>
+					<hkparam name="payload">#icport$66</hkparam>
+				</hkobject>
+			</hkparam>
+			<hkparam name="relativeToEndOfClip">false</hkparam>
+			<hkparam name="acyclic">false</hkparam>
+			<hkparam name="isAnnotation">false</hkparam>
+		</hkobject>
+		<hkobject>
+			<hkparam name="localTime">0.216667</hkparam>
+			<hkparam name="event">
+				<hkobject>
+					<hkparam name="id">$eventID[ICPortableIngredientFlight]$</hkparam>
+					<hkparam name="payload">#icport$67</hkparam>
+				</hkobject>
+			</hkparam>
+			<hkparam name="relativeToEndOfClip">false</hkparam>
+			<hkparam name="acyclic">false</hkparam>
+			<hkparam name="isAnnotation">false</hkparam>
+		</hkobject>
+		<hkobject>
+			<hkparam name="localTime">0.233333</hkparam>
+			<hkparam name="event">
+				<hkobject>
+					<hkparam name="id">$eventID[ICPortableIngredientFlight]$</hkparam>
+					<hkparam name="payload">#icport$68</hkparam>
+				</hkobject>
+			</hkparam>
+			<hkparam name="relativeToEndOfClip">false</hkparam>
+			<hkparam name="acyclic">false</hkparam>
+			<hkparam name="isAnnotation">false</hkparam>
+		</hkobject>
+		<hkobject>
+			<hkparam name="localTime">0.250000</hkparam>
+			<hkparam name="event">
+				<hkobject>
+					<hkparam name="id">$eventID[ICPortableIngredientFlight]$</hkparam>
+					<hkparam name="payload">#icport$69</hkparam>
+				</hkobject>
+			</hkparam>
+			<hkparam name="relativeToEndOfClip">false</hkparam>
+			<hkparam name="acyclic">false</hkparam>
+			<hkparam name="isAnnotation">false</hkparam>
+		</hkobject>
+		<hkobject>
+			<hkparam name="localTime">0.266667</hkparam>
+			<hkparam name="event">
+				<hkobject>
+					<hkparam name="id">$eventID[ICPortableIngredientFlight]$</hkparam>
+					<hkparam name="payload">#icport$70</hkparam>
+				</hkobject>
+			</hkparam>
+			<hkparam name="relativeToEndOfClip">false</hkparam>
+			<hkparam name="acyclic">false</hkparam>
+			<hkparam name="isAnnotation">false</hkparam>
+		</hkobject>
+		<hkobject>
+			<hkparam name="localTime">0.283333</hkparam>
+			<hkparam name="event">
+				<hkobject>
+					<hkparam name="id">$eventID[ICPortableIngredientFlight]$</hkparam>
+					<hkparam name="payload">#icport$71</hkparam>
+				</hkobject>
+			</hkparam>
+			<hkparam name="relativeToEndOfClip">false</hkparam>
+			<hkparam name="acyclic">false</hkparam>
+			<hkparam name="isAnnotation">false</hkparam>
+		</hkobject>
+		<hkobject>
+			<hkparam name="localTime">0.300000</hkparam>
+			<hkparam name="event">
+				<hkobject>
+					<hkparam name="id">$eventID[ICPortableIngredientFlight]$</hkparam>
+					<hkparam name="payload">#icport$72</hkparam>
+				</hkobject>
+			</hkparam>
+			<hkparam name="relativeToEndOfClip">false</hkparam>
+			<hkparam name="acyclic">false</hkparam>
+			<hkparam name="isAnnotation">false</hkparam>
+		</hkobject>
+		<hkobject>
+			<hkparam name="localTime">0.316667</hkparam>
+			<hkparam name="event">
+				<hkobject>
+					<hkparam name="id">$eventID[ICPortableIngredientFlight]$</hkparam>
+					<hkparam name="payload">#icport$73</hkparam>
+				</hkobject>
+			</hkparam>
+			<hkparam name="relativeToEndOfClip">false</hkparam>
+			<hkparam name="acyclic">false</hkparam>
+			<hkparam name="isAnnotation">false</hkparam>
+		</hkobject>
+		<hkobject>
+			<hkparam name="localTime">0.333333</hkparam>
+			<hkparam name="event">
+				<hkobject>
+					<hkparam name="id">$eventID[ICPortableIngredientFlight]$</hkparam>
+					<hkparam name="payload">#icport$74</hkparam>
+				</hkobject>
+			</hkparam>
+			<hkparam name="relativeToEndOfClip">false</hkparam>
+			<hkparam name="acyclic">false</hkparam>
+			<hkparam name="isAnnotation">false</hkparam>
+		</hkobject>
+		<hkobject>
+			<hkparam name="localTime">0.350000</hkparam>
+			<hkparam name="event">
+				<hkobject>
+					<hkparam name="id">$eventID[ICPortableIngredientFlight]$</hkparam>
+					<hkparam name="payload">#icport$75</hkparam>
+				</hkobject>
+			</hkparam>
+			<hkparam name="relativeToEndOfClip">false</hkparam>
+			<hkparam name="acyclic">false</hkparam>
+			<hkparam name="isAnnotation">false</hkparam>
+		</hkobject>
+		<hkobject>
+			<hkparam name="localTime">0.366667</hkparam>
+			<hkparam name="event">
+				<hkobject>
+					<hkparam name="id">$eventID[ICPortableIngredientFlight]$</hkparam>
+					<hkparam name="payload">#icport$76</hkparam>
+				</hkobject>
+			</hkparam>
+			<hkparam name="relativeToEndOfClip">false</hkparam>
+			<hkparam name="acyclic">false</hkparam>
+			<hkparam name="isAnnotation">false</hkparam>
+		</hkobject>
+		<hkobject>
+			<hkparam name="localTime">0.383333</hkparam>
+			<hkparam name="event">
+				<hkobject>
+					<hkparam name="id">$eventID[ICPortableIngredientFlight]$</hkparam>
+					<hkparam name="payload">#icport$77</hkparam>
+				</hkobject>
+			</hkparam>
+			<hkparam name="relativeToEndOfClip">false</hkparam>
+			<hkparam name="acyclic">false</hkparam>
+			<hkparam name="isAnnotation">false</hkparam>
+		</hkobject>
+		<hkobject>
+			<hkparam name="localTime">0.400000</hkparam>
+			<hkparam name="event">
+				<hkobject>
+					<hkparam name="id">$eventID[ICPortableIngredientFlight]$</hkparam>
+					<hkparam name="payload">#icport$78</hkparam>
+				</hkobject>
+			</hkparam>
+			<hkparam name="relativeToEndOfClip">false</hkparam>
+			<hkparam name="acyclic">false</hkparam>
+			<hkparam name="isAnnotation">false</hkparam>
+		</hkobject>
+		<hkobject>
+			<hkparam name="localTime">0.416667</hkparam>
+			<hkparam name="event">
+				<hkobject>
+					<hkparam name="id">$eventID[ICPortableIngredientFlight]$</hkparam>
+					<hkparam name="payload">#icport$79</hkparam>
+				</hkobject>
+			</hkparam>
+			<hkparam name="relativeToEndOfClip">false</hkparam>
+			<hkparam name="acyclic">false</hkparam>
+			<hkparam name="isAnnotation">false</hkparam>
+		</hkobject>
+		<hkobject>
+			<hkparam name="localTime">0.433333</hkparam>
+			<hkparam name="event">
+				<hkobject>
+					<hkparam name="id">$eventID[ICPortableIngredientFlight]$</hkparam>
+					<hkparam name="payload">#icport$80</hkparam>
+				</hkobject>
+			</hkparam>
+			<hkparam name="relativeToEndOfClip">false</hkparam>
+			<hkparam name="acyclic">false</hkparam>
+			<hkparam name="isAnnotation">false</hkparam>
+		</hkobject>
+		<hkobject>
+			<hkparam name="localTime">0.450000</hkparam>
+			<hkparam name="event">
+				<hkobject>
+					<hkparam name="id">$eventID[ICPortableIngredientFlight]$</hkparam>
+					<hkparam name="payload">#icport$81</hkparam>
+				</hkobject>
+			</hkparam>
+			<hkparam name="relativeToEndOfClip">false</hkparam>
+			<hkparam name="acyclic">false</hkparam>
+			<hkparam name="isAnnotation">false</hkparam>
+		</hkobject>
+		<hkobject>
+			<hkparam name="localTime">0.466667</hkparam>
+			<hkparam name="event">
+				<hkobject>
+					<hkparam name="id">$eventID[ICPortableIngredientFlight]$</hkparam>
+					<hkparam name="payload">#icport$82</hkparam>
+				</hkobject>
+			</hkparam>
+			<hkparam name="relativeToEndOfClip">false</hkparam>
+			<hkparam name="acyclic">false</hkparam>
+			<hkparam name="isAnnotation">false</hkparam>
+		</hkobject>
+		<hkobject>
+			<hkparam name="localTime">0.483333</hkparam>
+			<hkparam name="event">
+				<hkobject>
+					<hkparam name="id">$eventID[ICPortableIngredientFlight]$</hkparam>
+					<hkparam name="payload">#icport$83</hkparam>
+				</hkobject>
+			</hkparam>
+			<hkparam name="relativeToEndOfClip">false</hkparam>
+			<hkparam name="acyclic">false</hkparam>
+			<hkparam name="isAnnotation">false</hkparam>
+		</hkobject>
+		<hkobject>
+			<hkparam name="localTime">0.500000</hkparam>
+			<hkparam name="event">
+				<hkobject>
+					<hkparam name="id">$eventID[ICPortableIngredientFlight]$</hkparam>
+					<hkparam name="payload">#icport$84</hkparam>
+				</hkobject>
+			</hkparam>
+			<hkparam name="relativeToEndOfClip">false</hkparam>
+			<hkparam name="acyclic">false</hkparam>
+			<hkparam name="isAnnotation">false</hkparam>
+		</hkobject>
+		<hkobject>
+			<hkparam name="localTime">1.0</hkparam>
+			<hkparam name="event">
+				<hkobject>
+					<hkparam name="id">$eventID[AnimObjectUnequip]$</hkparam>
+					<hkparam name="payload">null</hkparam>
+				</hkobject>
+			</hkparam>
+			<hkparam name="relativeToEndOfClip">false</hkparam>
+			<hkparam name="acyclic">false</hkparam>
+			<hkparam name="isAnnotation">false</hkparam>
+		</hkobject>
+		<hkobject>
+			<hkparam name="localTime">0.000000</hkparam>
+			<hkparam name="event">
+				<hkobject>
+					<hkparam name="id">$eventID[IdleStop]$</hkparam>
+					<hkparam name="payload">null</hkparam>
+				</hkobject>
+			</hkparam>
+			<hkparam name="relativeToEndOfClip">true</hkparam>
+			<hkparam name="acyclic">false</hkparam>
+			<hkparam name="isAnnotation">false</hkparam>
+		</hkobject>
+	</hkparam>
+</hkobject>

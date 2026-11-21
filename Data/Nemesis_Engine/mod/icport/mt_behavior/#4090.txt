@@ -1,0 +1,7 @@
+<hkobject name="#4090" class="hkbStateMachine" signature="0x816c1dcb">
+	<hkparam name="states" numelements="55">
+		<!-- MOD_CODE ~icport~ OPEN -->
+#icport$30 #icport$64 #icport$89
+<!-- CLOSE -->
+	</hkparam>
+</hkobject>

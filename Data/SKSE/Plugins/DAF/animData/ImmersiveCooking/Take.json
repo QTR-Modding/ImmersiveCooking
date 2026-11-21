@@ -1,0 +1,6 @@
+{
+  "events": "ImmersiveCookingTake",
+  "animations": ["ICPortableTake"],
+  "attach_node": "ICIngredientAttach",
+  "delay": 1000
+}

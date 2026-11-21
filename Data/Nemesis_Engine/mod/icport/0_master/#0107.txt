@@ -1,0 +1,9 @@
+<hkobject name="#0107" class="hkbVariableValueSet" signature="0x27812d8d">
+	<hkparam name="wordVariableValues" numelements="230">
+		<!-- MOD_CODE ~icport~ OPEN -->
+		<hkobject>
+			<hkparam name="value">1</hkparam>
+		</hkobject>
+		<!-- CLOSE -->
+	</hkparam>
+</hkobject>

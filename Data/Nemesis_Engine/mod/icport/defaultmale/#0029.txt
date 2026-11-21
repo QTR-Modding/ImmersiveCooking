@@ -1,0 +1,9 @@
+<hkobject name="#0029" class="hkbCharacterStringData" signature="0x655b42bc">
+	<hkparam name="animationNames" numelements="1656">
+		<!-- MOD_CODE ~icport~ OPEN -->
+		<hkcstring>Animations\ImmersiveCooking\CloseDrop.hkx</hkcstring>
+		<hkcstring>Animations\ImmersiveCooking\UnderhandToss.hkx</hkcstring>
+		<hkcstring>Animations\ImmersiveCooking\Take.hkx</hkcstring>
+		<!-- CLOSE -->
+	</hkparam>
+</hkobject>

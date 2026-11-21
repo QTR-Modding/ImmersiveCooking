@@ -25,13 +25,15 @@ namespace Cooking {
     bool IsBatchOutput(const RE::TESBoundObject* item);
     bool IsIngredientContainer(const RE::TESBoundObject* item);
     RE::TESBoundObject* FindIngredients(RE::TESObjectREFR* chest);
-    bool RemoveIngredientContainer(RE::TESObjectREFR* chest, RE::TESBoundObject* item, bool consume);
+    bool RemoveIngredientContainer(RE::TESObjectREFR* chest, RE::TESBoundObject* item, bool consume,
+                                   RE::TESObjectREFR* animationPot = nullptr);
 
     class Manager : public REX::Singleton<Manager>,
                     public RE::BSTEventSink<RE::TESContainerChangedEvent>,
                     public RE::BSTEventSink<RE::TESFurnitureEvent> {
     public:
         bool Initialize();
+        static RE::TESBoundObject* SelectIngredient(RE::TESObjectREFR* ingredients);
         void OnGameLoaded();
         std::optional<CraftContext> Prepare(const RE::TESObjectREFR* station,
                                             const RE::BGSConstructibleObject* recipe, RE::TESForm* owner = nullptr);
@@ -54,12 +56,13 @@ namespace Cooking {
         static bool UpdateModel(RE::FormID batchID, RE::TESBoundObject* food);
         bool DeRegisterBatch(RE::FormID fake, RE::TESObjectREFR* chest);
         static void SetSpeed(RE::TESBoundObject* ingredients, const RE::BGSConstructibleObject* recipe);
-        void Settle(RE::FormID fake, bool cancelled);
-        void QueueSettlement(RE::FormID fake, bool cancelled);
+        void Settle(RE::FormID fake);
+        void QueueSettlement(RE::FormID fake, std::optional<RE::FormID> takeSource = std::nullopt);
+        RE::TESObjectREFR* FindPortablePotForChest(RE::FormID chestID) const;
         void FinishReadyTransfer(RE::TESObjectREFR* destination, std::int32_t count) const;
         const ContainerizeAPI::Interface* storage{};
         const AoT_API::Interface* aot{};
-        std::unordered_set<RE::FormID> settling;
+        std::unordered_map<RE::FormID, std::optional<RE::FormID>> settling;
         std::unordered_map<RE::FormID, RE::FormID> batchRecipes;
         // ReSharper disable once CppRedundantQualifier
         ::Serialization::V2::Registry records;

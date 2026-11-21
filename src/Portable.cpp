@@ -1,6 +1,7 @@
 #include "Portable.h"
 #include "Hooks.h"
 #include "Manager.h"
+#include "PortableAnimation.h"
 
 void Cooking::Portable::Initialize() {
     menuFurniture = RE::TESDataHandler::GetSingleton()->LookupForm<RE::TESFurniture>(0x805, pluginFile);
@@ -188,6 +189,7 @@ void Cooking::Portable::Finish() {
 }
 
 void Cooking::Portable::Reset() {
+    PortableAnimation::GetSingleton()->Reset();
     Hide();
     Finish();
 }
@@ -221,6 +223,8 @@ RE::BSEventNotifyControl Cooking::Portable::ProcessEvent(const RE::MenuOpenClose
     }
     if (event->opening) {
         Hide();
+    } else if (event->menuName == RE::ContainerMenu::MENU_NAME) {
+        PortableAnimation::GetSingleton()->PlayPendingTake();
     } else if (event->menuName == RE::CraftingMenu::MENU_NAME && session.furniture) {
         SKSE::GetTaskInterface()->AddTask([this] { Finish(); });
     }

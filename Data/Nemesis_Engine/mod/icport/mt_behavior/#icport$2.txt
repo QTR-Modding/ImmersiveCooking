@@ -1,0 +1,12 @@
+<hkobject name="#icport$2" class="hkbStateMachineEventPropertyArray" signature="0xb07b4388">
+	<hkparam name="events" numelements="2">
+		<hkobject>
+			<hkparam name="id">$eventID[AnimObjLoad]$</hkparam>
+			<hkparam name="payload">#icport$1</hkparam>
+		</hkobject>
+		<hkobject>
+			<hkparam name="id">$eventID[AnimObjDraw]$</hkparam>
+			<hkparam name="payload">#icport$1</hkparam>
+		</hkobject>
+	</hkparam>
+</hkobject>

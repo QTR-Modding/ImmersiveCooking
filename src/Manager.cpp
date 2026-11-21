@@ -1,6 +1,7 @@
 #include "Manager.h"
 #include "NPC.h"
 #include "Portable.h"
+#include "PortableAnimation.h"
 #include "Serialization.h"
 
 std::int32_t Cooking::CountItems(RE::TESObjectREFR* owner, RE::TESBoundObject* item) {
@@ -68,13 +69,34 @@ RE::TESBoundObject* Cooking::FindIngredients(RE::TESObjectREFR* chest) {
     return nullptr;
 }
 
-bool Cooking::RemoveIngredientContainer(RE::TESObjectREFR* chest, RE::TESBoundObject* item, const bool consume) {
+RE::TESBoundObject* Cooking::Manager::SelectIngredient(RE::TESObjectREFR* ingredients) {
+    const auto changes = ingredients->GetInventoryChanges(true);
+    if (!changes || !changes->entryList) {
+        return nullptr;
+    }
+    const auto priority = [](const RE::TESBoundObject* item) {
+        return std::pair{!item->Is(RE::FormType::AlchemyItem), item->GetFormID()};
+    };
+    RE::TESBoundObject* selected = nullptr;
+    for (const auto entry : *changes->entryList) {
+        const auto item = entry ? entry->object : nullptr;
+        if (item && entry->countDelta > 0 && item->GetPlayable() &&
+            (!selected || priority(item) < priority(selected))) {
+            selected = item;
+        }
+    }
+    return selected;
+}
+
+bool Cooking::RemoveIngredientContainer(RE::TESObjectREFR* chest, RE::TESBoundObject* item, const bool consume,
+                                        RE::TESObjectREFR* animationPot) {
     if (!item) return true;
     const auto storage = Manager::GetSingleton()->Storage();
     const auto ingredients = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(item->GetFormID()));
     if (!ingredients) {
         return false;
     }
+    const auto ingredient = animationPot ? Manager::SelectIngredient(ingredients) : nullptr;
     if (consume) {
         for (const auto& [object, entry] : ingredients->GetInventory())
             if (entry.first > 0 && object != config.ingredients)
@@ -86,6 +108,9 @@ bool Cooking::RemoveIngredientContainer(RE::TESObjectREFR* chest, RE::TESBoundOb
     }
     if (!storage->DeRegister(item->GetFormID())) return false;
     chest->RemoveItem(config.ingredients, 1, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
+    if (ingredient) {
+        PortableAnimation::GetSingleton()->PlayTake(animationPot, ingredient);
+    }
     return true;
 }
 
@@ -187,18 +212,29 @@ void Cooking::Manager::Discard(const RE::FormID fake) {
         logger::error("Unused cooking batch {:08X} could not be deregistered.", fake);
 }
 
-void Cooking::Manager::QueueSettlement(RE::FormID fake, bool cancelled) {
+void Cooking::Manager::QueueSettlement(RE::FormID fake, const std::optional<RE::FormID> takeSource) {
     {
         std::unique_lock lock(mutex);
-        if (!settling.insert(fake).second) return;
+        const auto [pending, inserted] = settling.try_emplace(fake, takeSource);
+        if (!inserted) {
+            if (takeSource) {
+                pending->second = takeSource;
+            }
+            return;
+        }
     }
-    SKSE::GetTaskInterface()->AddTask([fake, cancelled] { GetSingleton()->Settle(fake, cancelled); });
+    SKSE::GetTaskInterface()->AddTask([fake] { GetSingleton()->Settle(fake); });
 }
 
-void Cooking::Manager::Settle(RE::FormID fake, bool cancelled) {
+void Cooking::Manager::Settle(RE::FormID fake) {
+    std::optional<RE::FormID> takeSource;
     {
         std::shared_lock lock(mutex);
-        if (!settling.contains(fake)) return;
+        const auto pending = settling.find(fake);
+        if (pending == settling.end()) {
+            return;
+        }
+        takeSource = pending->second;
     }
     const SKSE::stl::scope_exit cleanup{[this, fake] {
         std::unique_lock lock(mutex);
@@ -211,12 +247,14 @@ void Cooking::Manager::Settle(RE::FormID fake, bool cancelled) {
         return;
     }
     const auto player = RE::PlayerCharacter::GetSingleton();
+    bool cancelled = takeSource.has_value();
     if (!cancelled) {
         const auto item = RE::TESForm::LookupByID<RE::TESBoundObject>(fake);
         cancelled = item && CountItems(player, item) > 0;
     }
     if (!cancelled && CountItems(batch_chest, config.ready) <= 0) return;
-    if (!RemoveIngredientContainer(batch_chest, FindIngredients(batch_chest), !cancelled)) {
+    const auto animationPot = takeSource && PortableAnimation::Available() ? FindPortablePotForChest(*takeSource) : nullptr;
+    if (!RemoveIngredientContainer(batch_chest, FindIngredients(batch_chest), !cancelled, animationPot)) {
         logger::error("Cooking ingredients for batch {:08X} could not be deregistered.", fake);
         return;
     }
@@ -239,6 +277,12 @@ RE::TESObjectREFR* Cooking::Manager::FindCookingStationForChest(const RE::TESObj
     const auto station = GetLinkedReference(chest->GetFormID());
     const auto furniture = station ? station->GetBaseObject()->As<RE::TESFurniture>() : nullptr;
     return furniture && config.GetStationSettings(furniture) ? station : nullptr;
+}
+
+RE::TESObjectREFR* Cooking::Manager::FindPortablePotForChest(const RE::FormID chestID) const {
+    const auto reference = chestID ? GetLinkedReference(chestID) : nullptr;
+    const auto base = reference ? reference->GetBaseObject() : nullptr;
+    return base && base->Is(RE::FormType::Misc) && config.GetStationSettings(base) ? reference : nullptr;
 }
 
 void Cooking::Manager::FinishReadyTransfer(RE::TESObjectREFR* destination, const std::int32_t count) const {
@@ -267,7 +311,7 @@ RE::BSEventNotifyControl Cooking::Manager::ProcessEvent(const RE::TESContainerCh
         const auto linked = storage->GetLinkedForm(event->newContainer);
         const auto batch = RE::TESForm::LookupByID<RE::TESBoundObject>(linked);
         if (batch && IsBatchItem(batch)) {
-            QueueSettlement(linked, false);
+            QueueSettlement(linked);
         } else if (const auto destination = RE::TESForm::LookupByID<RE::TESObjectREFR>(event->newContainer)) {
             const auto handle = destination->CreateRefHandle();
             const auto count = event->itemCount;
@@ -277,8 +321,17 @@ RE::BSEventNotifyControl Cooking::Manager::ProcessEvent(const RE::TESContainerCh
                 }
             });
         }
-    } else if (event->newContainer == player_refid && item && IsBatchItem(item)) {
-        QueueSettlement(event->baseObj, true);
+    } else if (event->newContainer == player_refid && item) {
+        if (IsBatchItem(item)) {
+            QueueSettlement(event->baseObj, event->oldContainer);
+        } else if (event->itemCount > 0 && item->GetPlayable() && PortableAnimation::Available()) {
+            if (const auto pot = FindPortablePotForChest(event->oldContainer); pot &&
+                std::ranges::any_of(config.recipes, [item](const auto& recipe) {
+                    return recipe.first->createdItem == item;
+                })) {
+                PortableAnimation::GetSingleton()->PlayTake(pot, item);
+            }
+        }
     }
     return RE::BSEventNotifyControl::kContinue;
 }

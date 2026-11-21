@@ -4,6 +4,7 @@ from hand_motion import CARRIER_BONE, FLIGHT_FRAME_RATE, author_hand_clips
 from hand_motion_inputs import load_hand_motion_inputs
 
 
+FLIGHT_DURATION_FRAMES = FLIGHT_FRAME_RATE // 2
 FLIGHT_TRAVEL_FRAMES = 19
 
 
@@ -45,7 +46,7 @@ def author_flight_clips(close_drop, palm_position, release_frame, codec):
         aligned[letter] = codec.decode(codec.encode(clip))
 
     origin = aligned["A"].tracks[0].translations
-    hold_frames = FLIGHT_FRAME_RATE // 2 - FLIGHT_TRAVEL_FRAMES
+    hold_frames = FLIGHT_DURATION_FRAMES - FLIGHT_TRAVEL_FRAMES
     result = {}
     for letter, landing_z in zip("ABCD", (-128, -128, -128, 512)):
         clip = deepcopy(aligned.get(letter, aligned["A"]))

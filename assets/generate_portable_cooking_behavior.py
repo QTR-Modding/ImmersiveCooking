@@ -4,7 +4,7 @@ from json import loads
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from animation_clips import FLIGHT_TRAVEL_FRAMES, write_animation_clips
+from animation_clips import FLIGHT_DURATION_FRAMES, FLIGHT_TRAVEL_FRAMES, write_animation_clips
 from hand_motion import CARRIER_BONE, FLIGHT_FRAME_RATE, LEFT_ARM_BONES
 from hand_motion_inputs import PYNIFLY_REVISION
 
@@ -181,7 +181,9 @@ def write_motion_nodes(output, close_drop_duration, close_drop_release_frame, to
     write_node(output, blend_child(5, "#4944", 4, world_weight="1.000000"))
     write_gesture(output, "CloseDrop", 26, 40000, 120, close_drop_release_frame, "0.85")
     write_gesture(output, "UnderhandToss", 60, 40001, 127, toss_release_frame, "1.05")
-    take_draw_frame = round(close_drop_duration * FLIGHT_FRAME_RATE) - TAKE_DRAW_FRAME
+    close_drop_duration_frames = close_drop_duration * FLIGHT_FRAME_RATE
+    take_flight_speed = FLIGHT_DURATION_FRAMES / (close_drop_duration_frames - close_drop_release_frame)
+    take_draw_frame = close_drop_duration_frames - TAKE_DRAW_FRAME / take_flight_speed
     write_gesture(output, "Take", 85, 40002, 136, take_draw_frame, "0.000000", catch_frame=close_drop_release_frame)
     write_node(output, bone_mask(90, {CARRIER_BONE}))
 
@@ -199,8 +201,8 @@ def write_motion_nodes(output, close_drop_duration, close_drop_release_frame, to
     for motion, clip_ids, speed, crop_end, blend_id, blend_name in (
         ("CloseDrop", (96, 98, 100, 138), 1, "0.000000", 116, "CloseDropIngredientFlight"),
         ("UnderhandToss", (102, 104, 106, 140), FLIGHT_TRAVEL_FRAMES / 28, "0.000000", 122, "UnderhandTossIngredientFlight"),
-        ("Take", (108, 110, 112, 142), -1, "0.000000", 129, "TakeHiddenIngredientFlight"),
-        ("TakeVisible", (144, 146, 148, 150), -1, f"{TAKE_DRAW_FRAME / FLIGHT_FRAME_RATE:.9f}", 128, "TakeVisibleIngredientFlight"),
+        ("Take", (108, 110, 112, 142), -take_flight_speed, "0.000000", 129, "TakeHiddenIngredientFlight"),
+        ("TakeVisible", (144, 146, 148, 150), -take_flight_speed, f"{TAKE_DRAW_FRAME / FLIGHT_FRAME_RATE:.9f}", 128, "TakeVisibleIngredientFlight"),
     ):
         for (letter, binding_id, weight), node_id in zip(FLIGHT_CLIPS, clip_ids):
             clip = f"IngredientFlight{letter}"

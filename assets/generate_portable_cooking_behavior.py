@@ -3,7 +3,9 @@ from argparse import ArgumentParser
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from flight_clip import CARRIER_BONE, FLIGHT_FRAME_RATE, write_flight_clips
+from animation_clips import FLIGHT_TRAVEL_FRAMES, write_animation_clips
+from hand_motion import CARRIER_BONE, FLIGHT_FRAME_RATE, LEFT_ARM_BONES
+from hand_motion_inputs import PYNIFLY_REVISION
 
 
 SIGNATURES = {
@@ -169,13 +171,12 @@ def write_gesture(output, motion, trigger_id, state_id, carrier_layer, launch, h
 
 
 def write_motion_nodes(output):
-    arm_bones = {27, 28, 29, 38, 40, 42, 44, 47, 52, 53, 54, 55, *range(67, 82)}
     write_node(output, node(1, "hkbStringEventPayload", data="ICIngredientDropCarrier"))
     write_node(output, node(2, "hkbStateMachineEventPropertyArray", events=[
         obj(id=event_id(event), payload=ref(1)) for event in ("AnimObjLoad", "AnimObjDraw")
     ]))
-    write_node(output, bone_mask(3, arm_bones))
-    write_node(output, bone_mask(4, set(range(SKELETON_BONES)) - arm_bones - {CARRIER_BONE}))
+    write_node(output, bone_mask(3, LEFT_ARM_BONES))
+    write_node(output, bone_mask(4, set(range(SKELETON_BONES)) - LEFT_ARM_BONES - {CARRIER_BONE}))
     write_node(output, blend_child(5, "#4944", 4, world_weight="1.000000"))
     write_gesture(output, "CloseDrop", 26, 40000, 120, 30, "0.85")
     write_gesture(output, "UnderhandToss", 60, 40001, 127, 33, "1.05")
@@ -195,7 +196,7 @@ def write_motion_nodes(output):
 
     for motion, clip_ids, speed, crop_end in (
         ("CloseDrop", (96, 98, 100, 138), 1, "0.000000"),
-        ("UnderhandToss", (102, 104, 106, 140), 19 / 28, "0.000000"),
+        ("UnderhandToss", (102, 104, 106, 140), FLIGHT_TRAVEL_FRAMES / 28, "0.000000"),
         ("Take", (108, 110, 112, 142), -1, "0.000000"),
         ("TakeVisible", (144, 146, 148, 150), -1, f"{TAKE_DRAW_FRAME / FLIGHT_FRAME_RATE:.9f}"),
     ):
@@ -373,20 +374,27 @@ def write_food_states(output):
 
 
 def main():
-    parser = ArgumentParser(description="Generate the Immersive Cooking behavior patch and ingredient flight clips.")
+    parser = ArgumentParser(
+        description="Generate the Immersive Cooking behavior patch and animation clips.",
+        epilog=f"Set PYNIFLY_ROOT to a PyNifly checkout at {PYNIFLY_REVISION}. Set SKYRIM_DATA_DIR to the Skyrim Data folder when the game is not found automatically.",
+    )
     parser.add_argument("--output", type=Path, required=True, help="Data directory for the generated files")
     data_directory = parser.parse_args().output
     output = data_directory / "Nemesis_Engine" / "mod" / "icport"
     if output.exists() and (not output.is_dir() or any(output.iterdir())):
         parser.error(f"The patch directory must be new or empty: {output}")
 
+    try:
+        write_animation_clips(data_directory / "meshes/actors/character/animations/ImmersiveCooking")
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
+
     output.mkdir(parents=True, exist_ok=True)
     write_stock_patch(output)
     movement = output / "mt_behavior"
     write_motion_nodes(movement)
     write_food_states(movement)
-    write_flight_clips(data_directory / "meshes/actors/character/animations/ImmersiveCooking")
-    print(f"Generated the Immersive Cooking behavior patch and four flight clips in {data_directory}")
+    print(f"Generated the Immersive Cooking behavior patch and six animation clips in {data_directory}")
 
 
 if __name__ == "__main__":

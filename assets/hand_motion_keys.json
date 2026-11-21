@@ -1,0 +1,30 @@
+{
+  "CloseDrop": {
+    "duration": 1.0,
+    "release": 0.5,
+    "keys": [
+      {"time": 0.0, "hand": [-20, 15, 82], "wrist": -90, "grip": 1, "lean": 0, "yaw": 0},
+      {"time": 0.14, "hand": [-19, 17, 83], "wrist": -90, "grip": 1, "lean": 1, "yaw": 1},
+      {"time": 0.38, "hand": [-11, 25, 85], "wrist": -96, "grip": 1, "lean": 4, "yaw": 2},
+      {"time": 0.5, "hand": [-8, 26, 84], "wrist": -105, "grip": 0.45, "lean": 5, "yaw": 2},
+      {"time": 0.62, "hand": [-7, 27, 84], "wrist": -108, "grip": 0, "lean": 4, "yaw": 1},
+      {"time": 0.82, "hand": [-15, 15, 77], "wrist": -115, "grip": 0.1, "lean": 1, "yaw": 0},
+      {"time": 1.0, "hand": [-20, 3, 72], "wrist": "neutral", "grip": 0.2, "lean": 0, "yaw": 0}
+    ]
+  },
+  "UnderhandToss": {
+    "duration": 1.2,
+    "release": 0.55,
+    "keys": [
+      {"time": 0.0, "hand": [-20, 15, 82], "wrist": -90, "grip": 1, "lean": 0, "yaw": 0},
+      {"time": 0.2, "hand": [-23, -8, 72], "wrist": -120, "grip": 1, "lean": 0, "yaw": 4},
+      {"time": 0.34, "hand": [-20, 1, 76], "wrist": -110, "grip": 1, "lean": 2, "yaw": 2},
+      {"time": 0.47, "hand": [-13, 20, 84], "wrist": -92, "grip": 1, "lean": 4, "yaw": 0},
+      {"time": 0.55, "hand": [-9, 31, 91], "wrist": -78, "grip": 0.45, "lean": 5, "yaw": -2},
+      {"time": 0.7, "hand": [-6, 34, 100], "wrist": -65, "grip": 0, "lean": 6, "yaw": -4},
+      {"time": 0.86, "hand": [-9, 28, 96], "wrist": -78, "grip": 0, "lean": 4, "yaw": -2},
+      {"time": 1.04, "hand": [-17, 12, 80], "wrist": -110, "grip": 0.1, "lean": 1, "yaw": 0},
+      {"time": 1.2, "hand": [-20, 3, 72], "wrist": "neutral", "grip": 0.2, "lean": 0, "yaw": 0}
+    ]
+  }
+}

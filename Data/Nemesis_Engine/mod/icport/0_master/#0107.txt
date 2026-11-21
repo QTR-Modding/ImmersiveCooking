@@ -4,6 +4,27 @@
 		<hkobject>
 			<hkparam name="value">1</hkparam>
 		</hkobject>
+		<hkobject>
+			<hkparam name="value">0</hkparam>
+		</hkobject>
+		<hkobject>
+			<hkparam name="value">0</hkparam>
+		</hkobject>
+		<hkobject>
+			<hkparam name="value">0</hkparam>
+		</hkobject>
+		<hkobject>
+			<hkparam name="value">0</hkparam>
+		</hkobject>
+		<hkobject>
+			<hkparam name="value">1056964608</hkparam>
+		</hkobject>
+		<hkobject>
+			<hkparam name="value">1048576000</hkparam>
+		</hkobject>
+		<hkobject>
+			<hkparam name="value">1048576000</hkparam>
+		</hkobject>
 		<!-- CLOSE -->
 	</hkparam>
 </hkobject>

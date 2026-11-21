@@ -19,13 +19,13 @@
 				</hkobject>
 			</hkparam>
 			<hkparam name="transition">#0944</hkparam>
-			<hkparam name="condition">null</hkparam>
-			<hkparam name="eventId">$eventID[ICPortableCloseDrop]$</hkparam>
+			<hkparam name="condition">#icport$94</hkparam>
+			<hkparam name="eventId">$eventID[ICPortableDrop]$</hkparam>
 			<hkparam name="toStateId">15</hkparam>
 			<hkparam name="fromNestedStateId">0</hkparam>
 			<hkparam name="toNestedStateId">40000</hkparam>
 			<hkparam name="priority">0</hkparam>
-			<hkparam name="flags">FLAG_TO_NESTED_STATE_ID_IS_VALID|FLAG_IS_LOCAL_WILDCARD|FLAG_DISABLE_CONDITION</hkparam>
+			<hkparam name="flags">FLAG_TO_NESTED_STATE_ID_IS_VALID|FLAG_IS_LOCAL_WILDCARD</hkparam>
 		</hkobject>
 		<hkobject>
 			<hkparam name="triggerInterval">
@@ -45,13 +45,13 @@
 				</hkobject>
 			</hkparam>
 			<hkparam name="transition">#0944</hkparam>
-			<hkparam name="condition">null</hkparam>
-			<hkparam name="eventId">$eventID[ICPortableUnderhandToss]$</hkparam>
+			<hkparam name="condition">#icport$95</hkparam>
+			<hkparam name="eventId">$eventID[ICPortableDrop]$</hkparam>
 			<hkparam name="toStateId">15</hkparam>
 			<hkparam name="fromNestedStateId">0</hkparam>
 			<hkparam name="toNestedStateId">40001</hkparam>
 			<hkparam name="priority">0</hkparam>
-			<hkparam name="flags">FLAG_TO_NESTED_STATE_ID_IS_VALID|FLAG_IS_LOCAL_WILDCARD|FLAG_DISABLE_CONDITION</hkparam>
+			<hkparam name="flags">FLAG_TO_NESTED_STATE_ID_IS_VALID|FLAG_IS_LOCAL_WILDCARD</hkparam>
 		</hkobject>
 		<hkobject>
 			<hkparam name="triggerInterval">

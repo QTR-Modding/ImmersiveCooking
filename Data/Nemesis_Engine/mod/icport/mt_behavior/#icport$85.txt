@@ -1,34 +1,10 @@
 <hkobject name="#icport$85" class="hkbClipTriggerArray" signature="0x59c23a0f">
-	<hkparam name="triggers" numelements="5">
+	<hkparam name="triggers" numelements="4">
 		<hkobject>
-			<hkparam name="localTime">0.183333</hkparam>
+			<hkparam name="localTime">0.816666667</hkparam>
 			<hkparam name="event">
 				<hkobject>
-					<hkparam name="id">$eventID[AnimObjLoad]$</hkparam>
-					<hkparam name="payload">#icport$1</hkparam>
-				</hkobject>
-			</hkparam>
-			<hkparam name="relativeToEndOfClip">false</hkparam>
-			<hkparam name="acyclic">false</hkparam>
-			<hkparam name="isAnnotation">false</hkparam>
-		</hkobject>
-		<hkobject>
-			<hkparam name="localTime">0.183333</hkparam>
-			<hkparam name="event">
-				<hkobject>
-					<hkparam name="id">$eventID[AnimObjDraw]$</hkparam>
-					<hkparam name="payload">#icport$1</hkparam>
-				</hkobject>
-			</hkparam>
-			<hkparam name="relativeToEndOfClip">false</hkparam>
-			<hkparam name="acyclic">false</hkparam>
-			<hkparam name="isAnnotation">false</hkparam>
-		</hkobject>
-		<hkobject>
-			<hkparam name="localTime">0.183333</hkparam>
-			<hkparam name="event">
-				<hkobject>
-					<hkparam name="id">$eventID[ICPortableIngredientFlight]$</hkparam>
+					<hkparam name="id">$eventID[ICPortableCarrierRelease]$</hkparam>
 					<hkparam name="payload">null</hkparam>
 				</hkobject>
 			</hkparam>
@@ -37,7 +13,19 @@
 			<hkparam name="isAnnotation">false</hkparam>
 		</hkobject>
 		<hkobject>
-			<hkparam name="localTime">1.0</hkparam>
+			<hkparam name="localTime">0.500000000</hkparam>
+			<hkparam name="event">
+				<hkobject>
+					<hkparam name="id">$eventID[ICPortableCarrierCatch]$</hkparam>
+					<hkparam name="payload">null</hkparam>
+				</hkobject>
+			</hkparam>
+			<hkparam name="relativeToEndOfClip">false</hkparam>
+			<hkparam name="acyclic">false</hkparam>
+			<hkparam name="isAnnotation">false</hkparam>
+		</hkobject>
+		<hkobject>
+			<hkparam name="localTime">0.000000</hkparam>
 			<hkparam name="event">
 				<hkobject>
 					<hkparam name="id">$eventID[AnimObjectUnequip]$</hkparam>
@@ -56,7 +44,7 @@
 					<hkparam name="payload">null</hkparam>
 				</hkobject>
 			</hkparam>
-			<hkparam name="relativeToEndOfClip">true</hkparam>
+			<hkparam name="relativeToEndOfClip">false</hkparam>
 			<hkparam name="acyclic">false</hkparam>
 			<hkparam name="isAnnotation">false</hkparam>
 		</hkobject>

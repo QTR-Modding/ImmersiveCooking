@@ -9,5 +9,5 @@
 	<hkparam name="indexOfSyncMasterChild">-1</hkparam>
 	<hkparam name="flags">0</hkparam>
 	<hkparam name="subtractLastChild">false</hkparam>
-	<hkparam name="children" numelements="2">#icport$28 #icport$5</hkparam>
+	<hkparam name="children" numelements="3">#icport$28 #icport$5 #icport$120</hkparam>
 </hkobject>

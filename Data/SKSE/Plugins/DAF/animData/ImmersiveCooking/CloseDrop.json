@@ -1,6 +1,0 @@
-{
-  "events": "ImmersiveCookingCloseDrop",
-  "animations": ["ICPortableCloseDrop"],
-  "attach_node": "ICIngredientAttach",
-  "delay": 1000
-}

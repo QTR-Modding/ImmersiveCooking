@@ -3,7 +3,9 @@
 		<!-- MOD_CODE ~icport~ OPEN -->
 		<hkcstring>Animations\ImmersiveCooking\CloseDrop.hkx</hkcstring>
 		<hkcstring>Animations\ImmersiveCooking\UnderhandToss.hkx</hkcstring>
-		<hkcstring>Animations\ImmersiveCooking\Take.hkx</hkcstring>
+		<hkcstring>Animations\ImmersiveCooking\IngredientFlightA.hkx</hkcstring>
+		<hkcstring>Animations\ImmersiveCooking\IngredientFlightB.hkx</hkcstring>
+		<hkcstring>Animations\ImmersiveCooking\IngredientFlightC.hkx</hkcstring>
 		<!-- CLOSE -->
 	</hkparam>
 </hkobject>

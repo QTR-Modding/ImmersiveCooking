@@ -26,7 +26,7 @@ namespace Cooking {
     bool IsIngredientContainer(const RE::TESBoundObject* item);
     RE::TESBoundObject* FindIngredients(RE::TESObjectREFR* chest);
     bool RemoveIngredientContainer(RE::TESObjectREFR* chest, RE::TESBoundObject* item, bool consume,
-                                   RE::TESObjectREFR* animationPot = nullptr);
+                                   RE::TESObjectREFR* animationStation = nullptr);
 
     class Manager : public REX::Singleton<Manager>,
                     public RE::BSTEventSink<RE::TESContainerChangedEvent>,
@@ -58,7 +58,7 @@ namespace Cooking {
         static void SetSpeed(RE::TESBoundObject* ingredients, const RE::BGSConstructibleObject* recipe);
         void Settle(RE::FormID fake);
         void QueueSettlement(RE::FormID fake, std::optional<RE::FormID> takeSource = std::nullopt);
-        RE::TESObjectREFR* FindPortablePotForChest(RE::FormID chestID) const;
+        RE::TESObjectREFR* FindStationForChest(RE::FormID chestID) const;
         void FinishReadyTransfer(RE::TESObjectREFR* destination, std::int32_t count) const;
         const ContainerizeAPI::Interface* storage{};
         const AoT_API::Interface* aot{};

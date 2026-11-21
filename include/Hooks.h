@@ -6,11 +6,6 @@ namespace Cooking::Hooks {
     void FullMessage();
     void Install();
 
-    struct PlayerCharacterUpdateHook {
-        static void thunk(RE::PlayerCharacter* player, float a_delta);
-        static inline REL::Relocation<decltype(thunk)> func;
-    };
-
     struct StealingFlagsHook {
         static void thunk(const RE::BSTArray<RE::ItemList::Item*>& items, const RE::ContainerMenu::ItemOwner& owner);
         static inline REL::Relocation<decltype(thunk)> func;

@@ -89,14 +89,14 @@ RE::TESBoundObject* Cooking::Manager::SelectIngredient(RE::TESObjectREFR* ingred
 }
 
 bool Cooking::RemoveIngredientContainer(RE::TESObjectREFR* chest, RE::TESBoundObject* item, const bool consume,
-                                        RE::TESObjectREFR* animationPot) {
+                                        RE::TESObjectREFR* animationStation) {
     if (!item) return true;
     const auto storage = Manager::GetSingleton()->Storage();
     const auto ingredients = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(item->GetFormID()));
     if (!ingredients) {
         return false;
     }
-    const auto ingredient = animationPot ? Manager::SelectIngredient(ingredients) : nullptr;
+    const auto ingredient = animationStation ? Manager::SelectIngredient(ingredients) : nullptr;
     if (consume) {
         for (const auto& [object, entry] : ingredients->GetInventory())
             if (entry.first > 0 && object != config.ingredients)
@@ -109,7 +109,7 @@ bool Cooking::RemoveIngredientContainer(RE::TESObjectREFR* chest, RE::TESBoundOb
     if (!storage->DeRegister(item->GetFormID())) return false;
     chest->RemoveItem(config.ingredients, 1, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
     if (ingredient) {
-        PortableAnimation::GetSingleton()->PlayTake(animationPot, ingredient);
+        PortableAnimation::PlayTake(animationStation, ingredient);
     }
     return true;
 }
@@ -253,8 +253,10 @@ void Cooking::Manager::Settle(RE::FormID fake) {
         cancelled = item && CountItems(player, item) > 0;
     }
     if (!cancelled && CountItems(batch_chest, config.ready) <= 0) return;
-    const auto animationPot = takeSource && PortableAnimation::Available() ? FindPortablePotForChest(*takeSource) : nullptr;
-    if (!RemoveIngredientContainer(batch_chest, FindIngredients(batch_chest), !cancelled, animationPot)) {
+    const auto animationStation = takeSource && PortableAnimation::Available()
+                                     ? FindStationForChest(*takeSource)
+                                     : nullptr;
+    if (!RemoveIngredientContainer(batch_chest, FindIngredients(batch_chest), !cancelled, animationStation)) {
         logger::error("Cooking ingredients for batch {:08X} could not be deregistered.", fake);
         return;
     }
@@ -279,10 +281,10 @@ RE::TESObjectREFR* Cooking::Manager::FindCookingStationForChest(const RE::TESObj
     return furniture && config.GetStationSettings(furniture) ? station : nullptr;
 }
 
-RE::TESObjectREFR* Cooking::Manager::FindPortablePotForChest(const RE::FormID chestID) const {
-    const auto reference = chestID ? GetLinkedReference(chestID) : nullptr;
-    const auto base = reference ? reference->GetBaseObject() : nullptr;
-    return base && base->Is(RE::FormType::Misc) && config.GetStationSettings(base) ? reference : nullptr;
+RE::TESObjectREFR* Cooking::Manager::FindStationForChest(const RE::FormID chestID) const {
+    const auto station = chestID ? GetLinkedReference(chestID) : nullptr;
+    const auto base = station ? station->GetBaseObject() : nullptr;
+    return base && config.GetStationSettings(base) ? station : nullptr;
 }
 
 void Cooking::Manager::FinishReadyTransfer(RE::TESObjectREFR* destination, const std::int32_t count) const {
@@ -325,11 +327,11 @@ RE::BSEventNotifyControl Cooking::Manager::ProcessEvent(const RE::TESContainerCh
         if (IsBatchItem(item)) {
             QueueSettlement(event->baseObj, event->oldContainer);
         } else if (event->itemCount > 0 && item->GetPlayable() && PortableAnimation::Available()) {
-            if (const auto pot = FindPortablePotForChest(event->oldContainer); pot &&
+            if (const auto station = FindStationForChest(event->oldContainer); station &&
                 std::ranges::any_of(config.recipes, [item](const auto& recipe) {
                     return recipe.first->createdItem == item;
                 })) {
-                PortableAnimation::GetSingleton()->PlayTake(pot, item);
+                PortableAnimation::PlayTake(station, item);
             }
         }
     }

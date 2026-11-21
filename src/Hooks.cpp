@@ -92,10 +92,10 @@ bool Cooking::Hooks::CreateFoodHook::thunk(const RE::BGSConstructibleObject* rec
         return success;
     }
     manager->RefreshBatch(finished);
-    if (station.get() != occupied.get() && PortableAnimation::Available()) {
+    if (PortableAnimation::Available()) {
         if (const auto ingredients = finished.ingredientsChest.get()) {
             if (const auto item = Manager::SelectIngredient(ingredients.get())) {
-                PortableAnimation::GetSingleton()->PlayDrop(station.get(), item);
+                PortableAnimation::PlayDrop(station.get(), item);
             }
         }
     }
@@ -131,11 +131,6 @@ void Cooking::Hooks::StealingFlagsHook::thunk(const RE::BSTArray<RE::ItemList::I
     }
 }
 
-void Cooking::Hooks::PlayerCharacterUpdateHook::thunk(RE::PlayerCharacter* player, const float a_delta) {
-    func(player, a_delta);
-    PortableAnimation::GetSingleton()->UpdateFlight(a_delta);
-}
-
 void Cooking::Hooks::Install() {
     SKSE::AllocTrampoline(48);
 
@@ -145,8 +140,6 @@ void Cooking::Hooks::Install() {
     REL::Relocation playerTable{RE::VTABLE_PlayerCharacter[0]};
     AddOutputHook::func = playerTable.write_vfunc(0x5A, AddOutputHook::thunk);
     RemoveIngredientHook::func = playerTable.write_vfunc(0x56, RemoveIngredientHook::thunk);
-    PlayerCharacterUpdateHook::func =
-        playerTable.write_vfunc(REL::Module::IsVR() ? 0xAF : 0xAD, PlayerCharacterUpdateHook::thunk);
 
     REL::Relocation furnitureTable{RE::VTABLE_TESFurniture[0]};
     ActivatePotHook::func = furnitureTable.write_vfunc(0x37, ActivatePotHook::thunk);

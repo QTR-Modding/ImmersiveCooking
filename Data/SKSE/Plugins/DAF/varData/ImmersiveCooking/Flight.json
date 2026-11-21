@@ -1,0 +1,28 @@
+{
+  "bICPortableFlightPending": {"value": false, "type": 0},
+
+  "playerX": {"value": [6, 88]},
+  "playerY": {"value": [6, 89]},
+  "deltaX": {"value": ["ICPotX", 2], "post": {"subtract": "playerX"}},
+  "deltaY": {"value": ["ICPotY", 2], "post": {"subtract": "playerY"}},
+  "distanceSquaredX": {"value": "deltaX", "post": {"pow": 2}},
+  "distanceSquaredY": {"value": "deltaY", "post": {"pow": 2}},
+  "bICPortableToss": {"value": "distanceSquaredX", "post": {"add": "distanceSquaredY", "gt": 6400}, "type": 0},
+
+  "pi": {"value": -1, "post": {"acos": true}},
+  "heading": {"value": [8, 90], "post": {"multiply": "pi", "divide": 180}},
+  "cosHeading": {"value": "heading", "post": {"cos": true}},
+  "sinHeading": {"value": "heading", "post": {"sin": true}},
+  "playerScale": {"value": [24]},
+  "rightX": {"value": "deltaX", "post": {"multiply": "cosHeading"}},
+  "rightY": {"value": "deltaY", "post": {"multiply": "sinHeading"}},
+  "forwardX": {"value": "deltaX", "post": {"multiply": "sinHeading"}},
+  "forwardY": {"value": "deltaY", "post": {"multiply": "cosHeading"}},
+  "right": {"value": "rightX", "post": {"subtract": "rightY", "divide": "playerScale", "clamp": [-256, 256]}},
+  "forward": {"value": "forwardX", "post": {"add": "forwardY", "divide": "playerScale", "clamp": [-256, 256]}},
+
+  "ICCarrierWeightB": {"value": "right", "post": {"add": 256, "divide": 1024}, "type": 2},
+  "ICCarrierWeightC": {"value": "forward", "post": {"add": 256, "divide": 1024}, "type": 2},
+  "weightSum": {"value": "ICCarrierWeightB", "post": {"add": "ICCarrierWeightC"}},
+  "ICCarrierWeightA": {"value": 1, "post": {"subtract": "weightSum"}, "type": 2}
+}

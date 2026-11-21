@@ -1,6 +1,0 @@
-{
-  "events": "ImmersiveCookingUnderhandToss",
-  "animations": ["ICPortableUnderhandToss"],
-  "attach_node": "ICIngredientAttach",
-  "delay": 1200
-}

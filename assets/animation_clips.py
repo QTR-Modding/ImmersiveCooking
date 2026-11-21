@@ -37,7 +37,6 @@ def author_flight_clips(close_drop, palm_position, release_frame, codec):
         track.rotations = decoded_track.rotations[release_frame:end_frame + 1]
         track.scales = decoded_track.scales[release_frame:end_frame + 1]
         clip = single_bone_clip(track, FLIGHT_TRAVEL_FRAMES / FLIGHT_FRAME_RATE, 1 / FLIGHT_FRAME_RATE)
-        clip = codec.decode(codec.encode(clip))
         samples = clip.tracks[0].translations
         offset_x, offset_y = (palm_position[i] - samples[0][i] for i in (0, 1))
         end_z = samples[-1][2]
@@ -58,8 +57,6 @@ def author_flight_clips(close_drop, palm_position, release_frame, codec):
              base[2] + (landing_z - origin[-1][2]) * t]
             for base, point, t in zip(origin, track.translations, progress)
         ]
-        clip = codec.decode(codec.encode(clip))
-        track = clip.tracks[0]
         for samples in (track.translations, track.rotations, track.scales):
             samples.extend([samples[-1]] * hold_frames)
         clip.num_frames = len(track.translations)

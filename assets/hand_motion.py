@@ -208,7 +208,8 @@ def author_gesture(definition, skeleton, codec):
         hand = LEFT_ARM[-1]
         wrist = wrist_rotation(keys, time, rest_orientations[hand])
         solve_arm(skeleton, LEFT_ARM, interpolate(keys, time, "hand"), [-27, -5, 85], wrist, translations, rotations)
-        solve_arm(skeleton, RIGHT_ARM, [21, 3, 72], [29, -5, 86], rest_orientations[39], translations, rotations)
+        if frame == 0:
+            solve_arm(skeleton, RIGHT_ARM, [21, 3, 72], [29, -5, 86], rest_orientations[39], translations, rotations)
 
         grip = max(0, min(1, interpolate(keys, time, "grip")))
         for finger in range(4):
@@ -284,26 +285,26 @@ def strengthen_toss(clip, skeleton, release_frame):
                 clip.tracks[CARRIER_BONE].translations[frame] = add(translations[CARRIER_BONE], delta)
 
 
-def palm_position(clip, frame, parents, idle_poses):
+def palm_position(clip, frame, hand_chain, idle_poses):
     translations, rotations = frame_pose(clip, frame)
+    parents = range(-1, len(hand_chain) - 1)
     samples = []
     for idle_positions, idle_rotations in idle_poses:
         positions, orientations = world_pose(
             parents,
-            [authored if bone in LEFT_ARM_BONES else idle for bone, (authored, idle) in enumerate(zip(translations, idle_positions))],
-            [authored if bone in LEFT_ARM_BONES else idle for bone, (authored, idle) in enumerate(zip(rotations, idle_rotations))],
+            [(translations if bone in LEFT_ARM_BONES else idle_positions)[bone] for bone in hand_chain],
+            [(rotations if bone in LEFT_ARM_BONES else idle_rotations)[bone] for bone in hand_chain],
         )
-        hand = LEFT_ARM[-1]
-        grip = add(positions[hand], rotate(orientations[hand], [0, -6, 7]))
+        grip = add(positions[-1], rotate(orientations[-1], [0, -6, 7]))
         samples.append(rotate(conjugate(orientations[0]), subtract(grip, positions[0])))
     return [mean(axis) for axis in zip(*samples)]
 
 
-def align_carrier_to_palm(clip, skeleton, idle_poses, release_frame, tossing):
+def align_carrier_to_palm(clip, hand_chain, idle_poses, release_frame, tossing):
     positions = clip.tracks[CARRIER_BONE].translations
     original_release = positions[release_frame]
     for frame in range(release_frame + 1):
-        positions[frame] = palm_position(clip, frame, skeleton.parents, idle_poses)
+        positions[frame] = palm_position(clip, frame, hand_chain, idle_poses)
 
     if tossing:
         release_delta = subtract(positions[release_frame], original_release)
@@ -313,6 +314,13 @@ def align_carrier_to_palm(clip, skeleton, idle_poses, release_frame, tossing):
 
 
 def author_hand_clips(definitions, skeleton, idle_clips, codec):
+    hand_chain = []
+    bone = LEFT_ARM[-1]
+    while bone >= 0:
+        hand_chain.append(bone)
+        bone = skeleton.parents[bone]
+    hand_chain.reverse()
+
     idle_poses = [frame_pose(clip, frame) for clip in idle_clips for frame in range(clip.num_frames)]
     output = {}
     for name, definition in definitions.items():
@@ -331,7 +339,7 @@ def author_hand_clips(definitions, skeleton, idle_clips, codec):
         if name == "CloseDrop":
             aimed_close_drop = clip
             clip = deepcopy(clip)
-        align_carrier_to_palm(clip, skeleton, idle_poses, release_frame, tossing)
+        align_carrier_to_palm(clip, hand_chain, idle_poses, release_frame, tossing)
         if name == "CloseDrop":
             common_grip = clip.tracks[CARRIER_BONE].translations[release_frame]
         output[name] = codec.encode(clip)

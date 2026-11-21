@@ -38,12 +38,12 @@ class SkyrimAnimationCodec:
             self.module.write_skyrim_animation(str(output), clip, ptr_size=8)
             data = bytearray(output.read_bytes())
 
-        class_names, = unpack_from("<I", data, 0x54)
-        section, _, _, virtual_fixups, exports = unpack_from("<5I", data, 0xB4)
-        for row in range(section + virtual_fixups, section + exports, 12):
-            address, class_section, class_name = unpack_from("<3I", data, row)
-            if class_section == 0 and data.startswith(b"hkaAnimationBinding\0", class_names + class_name):
-                float_slots = section + address + 0x30
+        sections = self.module._parse_hkx_sections(data)
+        section = sections["__data__"]
+        class_names = sections["__classnames__"]["offset"]
+        for address, class_name in self.module._parse_virtual_fixups(data, section, class_names):
+            if class_name == "hkaAnimationBinding":
+                float_slots = section["offset"] + address + 0x30
                 count, = unpack_from("<I", data, float_slots + 8)
                 if count == 0:
                     pack_into("<I", data, float_slots + 12, 0x80000000)

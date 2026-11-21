@@ -114,8 +114,7 @@ def world_pose(parents, translations, rotations):
     return positions, orientations
 
 
-def set_world_rotation(bone, desired, parents, translations, rotations):
-    _, orientations = world_pose(parents, translations, rotations)
+def set_world_rotation(bone, desired, parents, orientations, rotations):
     parent = parents[bone]
     rotations[bone] = unit(multiply(conjugate(orientations[parent]), desired)) if parent >= 0 else unit(desired)
 
@@ -134,11 +133,13 @@ def solve_arm(skeleton, bones, target, pole, wrist, translations, rotations):
     bend = unit(perpendicular)
     elbow_target = add(add(shoulder, scale(direction, along)), scale(bend, sqrt(max(0, first * first - along * along))))
     desired = multiply(from_to(subtract(points[elbow], shoulder), subtract(elbow_target, shoulder)), orientations[upper])
-    set_world_rotation(upper, desired, parents, translations, rotations)
+    set_world_rotation(upper, desired, parents, orientations, rotations)
     points, orientations = world_pose(parents, translations, rotations)
     desired = multiply(from_to(subtract(points[hand], points[elbow]), subtract(target, points[elbow])), orientations[elbow])
-    set_world_rotation(elbow, desired, parents, translations, rotations)
-    set_world_rotation(hand, wrist, parents, translations, rotations)
+    set_world_rotation(elbow, desired, parents, orientations, rotations)
+    points, orientations = world_pose(parents, translations, rotations)
+    set_world_rotation(hand, wrist, parents, orientations, rotations)
+    return points[hand]
 
 
 def key_interval(keys, time):
@@ -201,10 +202,10 @@ def author_gesture(definition, skeleton, codec):
         lean = interpolate(keys, time, "lean")
         yaw = interpolate(keys, time, "yaw")
         spine = multiply(multiply(axis_rotation([0, 0, 1], yaw), axis_rotation([1, 0, 0], -lean)), rest_orientations[24])
-        set_world_rotation(24, spine, skeleton.parents, translations, rotations)
+        set_world_rotation(24, spine, skeleton.parents, rest_orientations, rotations)
         _, orientations = world_pose(skeleton.parents, translations, rotations)
         clavicle = multiply(axis_rotation([0, 0, 1], -min(5, max(0, lean))), orientations[27])
-        set_world_rotation(27, clavicle, skeleton.parents, translations, rotations)
+        set_world_rotation(27, clavicle, skeleton.parents, orientations, rotations)
         hand = LEFT_ARM[-1]
         wrist = wrist_rotation(keys, time, rest_orientations[hand])
         solve_arm(skeleton, LEFT_ARM, interpolate(keys, time, "hand"), [-27, -5, 85], wrist, translations, rotations)
@@ -276,12 +277,11 @@ def strengthen_toss(clip, skeleton, release_frame):
             shoulder = positions[upper]
             direction = from_to(subtract(positions[hand], shoulder), subtract(target, shoulder))
             pole = add(shoulder, rotate(direction, subtract(positions[forearm], shoulder)))
-            solve_arm(skeleton, LEFT_ARM, target, pole, orientations[hand], translations, rotations)
+            updated_hand = solve_arm(skeleton, LEFT_ARM, target, pole, orientations[hand], translations, rotations)
             for bone in LEFT_ARM:
                 clip.tracks[bone].rotations[frame] = rotations[bone]
             if frame < release_frame:
-                updated, _ = world_pose(skeleton.parents, translations, rotations)
-                delta = rotate(conjugate(orientations[0]), subtract(updated[hand], positions[hand]))
+                delta = rotate(conjugate(orientations[0]), subtract(updated_hand, positions[hand]))
                 clip.tracks[CARRIER_BONE].translations[frame] = add(translations[CARRIER_BONE], delta)
 
 

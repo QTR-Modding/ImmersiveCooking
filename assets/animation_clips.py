@@ -1,6 +1,4 @@
 from copy import deepcopy
-from json import loads
-from pathlib import Path
 
 from hand_motion import CARRIER_BONE, FLIGHT_FRAME_RATE, author_hand_clips
 from hand_motion_inputs import load_hand_motion_inputs
@@ -65,8 +63,7 @@ def author_flight_clips(close_drop, palm_position, release_frame, codec):
     return result
 
 
-def write_animation_clips(output):
-    keyframes = loads(Path(__file__).with_name("hand_motion_keys.json").read_text(encoding="utf-8"))
+def write_animation_clips(output, keyframes):
     skeleton, idle_clips, codec = load_hand_motion_inputs()
     hands, close_drop, palm_position = author_hand_clips(keyframes, skeleton, idle_clips, codec)
     release_frame = round(keyframes["CloseDrop"]["release"] * FLIGHT_FRAME_RATE)

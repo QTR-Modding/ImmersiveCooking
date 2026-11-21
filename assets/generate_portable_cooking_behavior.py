@@ -22,7 +22,12 @@ SIGNATURES = {
     "hkbVariableBindingSet": "0x338ad4ff",
     "hkbVariableValueSet": "0x27812d8d",
 }
-FLIGHT_CLIPS = ("IngredientFlightA", "IngredientFlightB", "IngredientFlightC")
+FLIGHT_CLIPS = (
+    ("A", 91, 0.5),
+    ("B", 92, 0.125),
+    ("C", 93, 0.125),
+    ("D", 137, 0.25),
+)
 CARRIER_BONE = 33
 SKELETON_BONES = 99
 
@@ -175,24 +180,26 @@ def write_motion_nodes(output):
     write_gesture(output, "Take", 85, 40002, 136, 49, "0.000000")
     write_node(output, bone_mask(90, {CARRIER_BONE}))
 
-    for index, axis in enumerate("ABC"):
+    for letter, binding_id, _ in FLIGHT_CLIPS:
         blend_weight = obj(
-            memberPath="weight", variableIndex=f"$variableID[ICCarrierWeight{axis}]$",
+            memberPath="weight", variableIndex=f"$variableID[ICCarrierWeight{letter}]$",
             bitIndex=-1, bindingType="BINDING_TYPE_VARIABLE",
         )
         write_node(output, node(
-            91 + index, "hkbVariableBindingSet", bindings=[blend_weight], indexOfBindingToEnable=-1,
+            binding_id, "hkbVariableBindingSet", bindings=[blend_weight], indexOfBindingToEnable=-1,
         ))
     for index in (0, 1):
         write_node(output, node(94 + index, "hkbExpressionCondition", expression=f"bICPortableToss == {index}"))
 
-    for motion, first_clip, speed in (("CloseDrop", 96, 1), ("UnderhandToss", 102, 19 / 28), ("Take", 108, -1)):
-        for index, clip in enumerate(FLIGHT_CLIPS):
-            node_id = first_clip + 2 * index
+    for motion, clip_ids, speed in (
+        ("CloseDrop", (96, 98, 100, 138), 1),
+        ("UnderhandToss", (102, 104, 106, 140), 19 / 28),
+        ("Take", (108, 110, 112, 142), -1),
+    ):
+        for (letter, binding_id, weight), node_id in zip(FLIGHT_CLIPS, clip_ids):
+            clip = f"IngredientFlight{letter}"
             write_node(output, clip_node(node_id, motion + clip, clip, speed=f"{speed:.9f}"))
-            write_node(output, blend_child(
-                node_id + 1, node_id, 90, binding=91 + index, weight="0.5" if index == 0 else "0.25",
-            ))
+            write_node(output, blend_child(node_id + 1, node_id, 90, binding=binding_id, weight=str(weight)))
 
 
 def patch_array(name, original_count, *entries):
@@ -213,11 +220,10 @@ def write_stock_patch(output):
     variables = (
         ("ICPotX", "REAL", 0.0),
         ("ICPotY", "REAL", 0.0),
+        ("ICPotZ", "REAL", 0.0),
         ("bICPortableToss", "BOOL", 0),
         ("bICPortableFlightPending", "BOOL", 0),
-        ("ICCarrierWeightA", "REAL", 0.5),
-        ("ICCarrierWeightB", "REAL", 0.25),
-        ("ICCarrierWeightC", "REAL", 0.25),
+        *((f"ICCarrierWeight{letter}", "REAL", weight) for letter, _, weight in FLIGHT_CLIPS),
     )
 
     def strings(values):
@@ -264,7 +270,7 @@ def write_stock_patch(output):
             eventInfos=patch_array("eventInfos", event_count, *(obj(flags=0) for _ in events)),
         ))
 
-    clips = ("CloseDrop", "UnderhandToss", *FLIGHT_CLIPS)
+    clips = ("CloseDrop", "UnderhandToss", *(f"IngredientFlight{letter}" for letter, _, _ in FLIGHT_CLIPS))
     for section in ("defaultmale", "defaultfemale"):
         write_node(output / section, node(
             "#0029", "hkbCharacterStringData",
@@ -338,21 +344,21 @@ def write_food_states(output):
         write_node(output, node(identifier, "hkbStateMachineTransitionInfoArray", transitions=[row]))
 
     write_node(output, clip_node(115, "CloseDropHeldIngredient", "CloseDrop"))
-    write_node(output, blend_node(116, "CloseDropIngredientFlight", (97, 99, 101)))
+    write_node(output, blend_node(116, "CloseDropIngredientFlight", (97, 99, 101, 139)))
     write_node(output, state_node(117, "CloseDropHeldIngredient", 0, 115, transitions=114))
     write_node(output, state_node(118, "CloseDropIngredientFlight", 1, 116))
     write_node(output, food_state_machine(119, "CloseDropIngredient", (117, 118)))
     write_node(output, blend_child(120, 119, 90))
 
     write_node(output, clip_node(121, "UnderhandTossHeldIngredient", "UnderhandToss"))
-    write_node(output, blend_node(122, "UnderhandTossIngredientFlight", (103, 105, 107)))
+    write_node(output, blend_node(122, "UnderhandTossIngredientFlight", (103, 105, 107, 141)))
     write_node(output, state_node(124, "UnderhandTossHeldIngredient", 0, 121, transitions=123))
     write_node(output, state_node(125, "UnderhandTossIngredientFlight", 1, 122))
     write_node(output, food_state_machine(126, "UnderhandTossIngredient", (124, 125)))
     write_node(output, blend_child(127, 126, 90))
 
     write_node(output, clip_node(128, "TakeHeldIngredient", "CloseDrop", speed="-1.000000"))
-    write_node(output, blend_node(129, "TakeIngredientFlight", (109, 111, 113)))
+    write_node(output, blend_node(129, "TakeIngredientFlight", (109, 111, 113, 143)))
     write_node(output, state_node(130, "TakeHeldIngredient", 0, 128, transitions=114))
     write_node(output, state_node(132, "TakeIngredientFlight", 1, 129, enters=2, transitions=131))
     write_node(output, clip_node(133, "TakeCaughtIngredient", "CloseDrop", speed="-1.000000", crop_end="0.500000"))

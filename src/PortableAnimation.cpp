@@ -17,7 +17,8 @@ void Cooking::PortableAnimation::PlayTake(RE::TESObjectREFR* pot, const RE::TESB
 }
 
 void Cooking::PortableAnimation::Play(RE::TESObjectREFR* pot, const RE::FormID item, const bool taking) {
-    if (!pot->Get3D()) {
+    const auto model = pot->Get3D();
+    if (!model) {
         return;
     }
     const auto camera = RE::PlayerCamera::GetSingleton();
@@ -38,8 +39,11 @@ void Cooking::PortableAnimation::Play(RE::TESObjectREFR* pot, const RE::FormID i
         return;
     }
     const auto position = pot->GetPosition();
+    const auto top = model->world * RE::NiPoint3{0.0f, 0.0f,
+                                               static_cast<float>(pot->GetBaseObject()->boundData.boundMax.z)};
     if (!player->SetGraphVariableFloat("ICPotX", position.x) ||
         !player->SetGraphVariableFloat("ICPotY", position.y) ||
+        !player->SetGraphVariableFloat("ICPotZ", top.z) ||
         !player->SetGraphVariableBool("bICPortableFlightPending", true)) {
         return;
     }

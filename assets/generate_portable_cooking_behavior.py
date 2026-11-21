@@ -3,7 +3,7 @@ from argparse import ArgumentParser
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from flight_clip import CARRIER_BONE, FLIGHT_FRAME_RATE, write_flight_clips
+from animation_clips import CARRIER_BONE, FLIGHT_FRAME_RATE, write_animation_clips
 
 
 SIGNATURES = {
@@ -373,7 +373,7 @@ def write_food_states(output):
 
 
 def main():
-    parser = ArgumentParser(description="Generate the Immersive Cooking behavior patch and ingredient flight clips.")
+    parser = ArgumentParser(description="Generate the Immersive Cooking behavior patch and animation clips.")
     parser.add_argument("--output", type=Path, required=True, help="Data directory for the generated files")
     data_directory = parser.parse_args().output
     output = data_directory / "Nemesis_Engine" / "mod" / "icport"
@@ -385,8 +385,8 @@ def main():
     movement = output / "mt_behavior"
     write_motion_nodes(movement)
     write_food_states(movement)
-    write_flight_clips(data_directory / "meshes/actors/character/animations/ImmersiveCooking")
-    print(f"Generated the Immersive Cooking behavior patch and four flight clips in {data_directory}")
+    write_animation_clips(data_directory / "meshes/actors/character/animations/ImmersiveCooking")
+    print(f"Generated the Immersive Cooking behavior patch and six animation clips in {data_directory}")
 
 
 if __name__ == "__main__":

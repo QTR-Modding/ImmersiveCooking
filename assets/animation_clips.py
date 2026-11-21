@@ -1,3 +1,5 @@
+from json import loads
+from pathlib import Path
 from struct import pack, unpack
 
 
@@ -45,7 +47,8 @@ def section_header(name, address, local_fixups, global_fixups, virtual_fixups, e
     )
 
 
-def pack_flight_clip(track_data: bytes, frame_count: int) -> bytes:
+def pack_animation_clip(track_data: bytes, frame_count: int, bone_indices) -> bytes:
+    track_count = len(bone_indices)
     class_names = bytearray()
     class_offsets = {}
     for name, signature in HAVOK_CLASSES:
@@ -58,7 +61,7 @@ def pack_flight_clip(track_data: bytes, frame_count: int) -> bytes:
     def append(item, alignment=16):
         offset = len(data)
         data.extend(item)
-        data.extend(bytes(-len(data) % alignment))
+        align(data, alignment)
         return offset
 
     root = append(hk_array(2))
@@ -77,21 +80,22 @@ def pack_flight_clip(track_data: bytes, frame_count: int) -> bytes:
     track_size = len(track_data) + (-len(track_data) % 16)
     animation = append(
         bytes(16)
-        + pack("<IfIIQ", 5, (frame_count - 1) / FLIGHT_FRAME_RATE, 1, 0, 0)
-        + hk_array(1)
-        + pack("<4I3f4x", frame_count, 1, BLOCK_FRAME_LIMIT, 4, block_duration, 1 / block_duration,
+        + pack("<IfIIQ", 5, (frame_count - 1) / FLIGHT_FRAME_RATE, track_count, 0, 0)
+        + hk_array(track_count)
+        + pack("<4I3f4x", frame_count, 1, BLOCK_FRAME_LIMIT, 4 * track_count, block_duration, 1 / block_duration,
                frame_duration)
         + hk_array(1) + hk_array(1) + hk_array(0) + hk_array(0) + hk_array(track_size)
         + pack("<I", 0)
     )
-    annotation = append(bytes(8) + hk_array(0) + b"\0")
+    annotation_tracks = append((bytes(8) + hk_array(0)) * track_count, 1)
+    annotation_names = append(bytes(2 * track_count))
     block_offsets = append(pack("<I", 0))
     float_block_offsets = append(pack("<I", len(track_data)))
     track = append(track_data)
 
-    binding = append(bytes(32) + hk_array(1) + hk_array(0) + b"\0")
+    binding = append(bytes(32) + hk_array(track_count) + hk_array(0) + b"\0")
     skeleton_name = append(b"NPC Root [Root]\0")
-    bone_index = append(pack("<h", CARRIER_BONE))
+    bone_map = append(pack(f"<{track_count}h", *bone_indices))
     resource = append(bytes(32) + hk_array(0) + hk_array(0))
     resource_name = append(b"\0")
 
@@ -103,13 +107,13 @@ def pack_flight_clip(track_data: bytes, frame_count: int) -> bytes:
         (variants + 32, resource_class),
         (container + 32, animation_pointer),
         (container + 48, binding_pointer),
-        (animation + 40, annotation),
+        (animation + 40, annotation_tracks),
         (animation + 88, block_offsets),
         (animation + 104, float_block_offsets),
         (animation + 152, track),
-        (annotation, annotation + 24),
+        *((annotation_tracks + 24 * i, annotation_names + 2 * i) for i in range(track_count)),
         (binding + 16, skeleton_name),
-        (binding + 32, bone_index),
+        (binding + 32, bone_map),
         (resource + 16, resource_name),
     )
     global_fixups = (
@@ -157,24 +161,86 @@ def pack_flight_clip(track_data: bytes, frame_count: int) -> bytes:
     )
 
 
+def align(data, size):
+    data.extend(bytes(-len(data) % size))
+
+
+def linear_spline_header(frame_count):
+    last_frame = frame_count - 1
+    return pack("<HB", last_frame, 1) + bytes((0, *range(frame_count), last_frame))
+
+
 def pack_translation_track(channels):
     samples = list(zip(*(keys for _, _, keys in channels), strict=True))
     samples.extend([samples[-1]] * 11)
-    last_frame = len(samples) - 1
-    track = bytearray(pack("<4BHB", 0x49, 0x70, 0x0F, 0, last_frame, 1))
-    track.extend(bytes((0, *range(len(samples)), last_frame)))
-    track.extend(bytes(-len(track) % 4))
+    track = bytearray((0x49, 0x70, 0x0F, 0))
+    track.extend(linear_spline_header(len(samples)))
+    align(track, 4)
     for minimum, maximum, _ in channels:
         track.extend(pack("<2f", minimum, maximum))
     for sample in samples:
         track.extend(pack("<3H", *sample))
-    track.extend(bytes(-len(track) % 4))
+    align(track, 4)
     track.extend(pack("<3H", 0x3FFF, 0x3FFF, 0xF717))
-    track.extend(bytes(-len(track) % 4))
+    align(track, 4)
     return bytes(track), len(samples)
 
 
-def write_flight_clips(output):
+def pack_quaternion_key(key):
+    omitted, first, second, third = key
+    axis = abs(omitted) - 1
+    midpoint = (1 << 14) - 1
+    return pack(
+        "<3H",
+        (first + midpoint) | ((axis & 1) << 15),
+        (second + midpoint) | ((axis & 2) << 14),
+        (third + midpoint) | ((omitted < 0) << 15),
+    )
+
+
+def compile_hand_tracks(bones, fixed_positions, fixed_rotations, motion):
+    masks = bytearray()
+    samples = bytearray()
+    frames = motion["frame_count"]
+    spline_header = linear_spline_header(frames)
+    static_rotations = fixed_rotations | motion["fixed_rotation_overrides"]
+
+    for index, bone in enumerate(bones):
+        position_mask = 0
+        if index == CARRIER_BONE:
+            position_mask = 0x70
+            translation = motion["carrier_translation"]
+            samples.extend(spline_header)
+            align(samples, 4)
+            for limits in translation["bounds"]:
+                samples.extend(pack("<2f", *limits))
+            for key in translation["keys"]:
+                samples.extend(pack("<3H", *key))
+        elif bone in fixed_positions:
+            for axis, value in enumerate(fixed_positions[bone]):
+                if value is not None:
+                    position_mask |= 1 << axis
+                    samples.extend(pack("<f", value))
+        align(samples, 4)
+
+        rotation_mask = 0
+        if bone in motion["rotations"]:
+            rotation_mask = 0xF0
+            samples.extend(spline_header)
+            align(samples, 2)
+            previous_frame = -1
+            for last_frame, *key in motion["rotations"][bone]:
+                samples.extend(pack_quaternion_key(key) * (last_frame - previous_frame))
+                previous_frame = last_frame
+        elif bone in static_rotations:
+            rotation_mask = 0x0F
+            samples.extend(pack_quaternion_key(static_rotations[bone]))
+        align(samples, 4)
+        masks.extend((0x49, position_mask, rotation_mask, 0))
+    return bytes(masks + samples)
+
+
+def write_animation_clips(output):
     x, y, z = 2.0693986, 34.909618, 91.960991
     flight_frames = len(DESCENT_KEYS) - 1
     decreasing_keys = tuple(round(65535 * frame / flight_frames) for frame in range(flight_frames, -1, -1))
@@ -190,4 +256,10 @@ def write_flight_clips(output):
     output.mkdir(parents=True, exist_ok=True)
     for letter, channels in clips.items():
         track, frame_count = pack_translation_track(channels)
-        (output / f"IngredientFlight{letter}.hkx").write_bytes(pack_flight_clip(track, frame_count))
+        (output / f"IngredientFlight{letter}.hkx").write_bytes(pack_animation_clip(track, frame_count, (CARRIER_BONE,)))
+
+    hand_keys = loads(Path(__file__).with_name("hand_motion_keys.json").read_text(encoding="utf-8"))
+    bones = hand_keys["bone_order"]
+    for name, motion in hand_keys["motions"].items():
+        tracks = compile_hand_tracks(bones, hand_keys["fixed_positions"], hand_keys["fixed_rotations"], motion)
+        (output / f"{name}.hkx").write_bytes(pack_animation_clip(tracks, motion["frame_count"], range(len(bones))))

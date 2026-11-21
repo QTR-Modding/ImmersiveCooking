@@ -40,7 +40,7 @@ void Cooking::PortableAnimation::Play(RE::TESObjectREFR* pot, const RE::FormID i
     }
     const auto position = pot->GetPosition();
     const auto top = model->world * RE::NiPoint3{0.0f, 0.0f,
-                                               static_cast<float>(pot->GetBaseObject()->boundData.boundMax.z)};
+                                                 static_cast<float>(pot->GetBaseObject()->boundData.boundMax.z)};
     if (!player->SetGraphVariableFloat("ICPotX", position.x) ||
         !player->SetGraphVariableFloat("ICPotY", position.y) ||
         !player->SetGraphVariableFloat("ICPotZ", top.z) ||

@@ -43,11 +43,11 @@ namespace Cooking {
         RE::TESBoundObject* cooling{};
         RE::TESObjectMISC* ingredients{};
         RE::BGSKeyword* loreKeyword{};
-        FeatureToggle timedCooking{"CookingTakesTime", "$IC_TimedCooking", true};
-        FeatureToggle npcCooking{"NPCsMakeMeals", "$IC_NPCsMakeMeals", true};
-        FeatureToggle npcsKeepCollectedFood{"NPCsKeepCollectedFood", "$IC_NPCsKeepCollectedFood", false};
-        FeatureToggle portableCooking{"PortableCooking", "$IC_PortableCooking", true};
-        FeatureToggle portableCookingAnimations{"PortableCookingAnimations", "$IC_PortableCookingAnimations", true};
+        FeatureToggle timedCooking{.key = "CookingTakesTime", .labelKey = "$IC_TimedCooking", .defaultEnabled = true};
+        FeatureToggle npcCooking{.key = "NPCsMakeMeals", .labelKey = "$IC_NPCsMakeMeals", .defaultEnabled = true};
+        FeatureToggle npcsKeepCollectedFood{.key = "NPCsKeepCollectedFood", .labelKey = "$IC_NPCsKeepCollectedFood", .defaultEnabled = false};
+        FeatureToggle portableCooking{.key = "PortableCooking", .labelKey = "$IC_PortableCooking", .defaultEnabled = true};
+        FeatureToggle portableCookingAnimations{.key = "PortableCookingAnimations", .labelKey = "$IC_PortableCookingAnimations", .defaultEnabled = true};
         static constexpr std::array featureToggles{
             &Config::timedCooking, &Config::npcCooking, &Config::npcsKeepCollectedFood, &Config::portableCooking,
             &Config::portableCookingAnimations

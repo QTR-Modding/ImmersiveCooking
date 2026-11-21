@@ -313,15 +313,14 @@ RE::BSEventNotifyControl Cooking::Manager::ProcessEvent(const RE::TESContainerCh
     if (!event->newContainer) return RE::BSEventNotifyControl::kContinue;
     if (event->baseObj == config.ready->GetFormID()) {
         const auto linked = storage->GetLinkedForm(event->newContainer);
-        const auto batch = RE::TESForm::LookupByID<RE::TESBoundObject>(linked);
-        if (batch && IsBatchItem(batch)) {
+        if (const auto batch = RE::TESForm::LookupByID<RE::TESBoundObject>(linked); batch && IsBatchItem(batch)) {
             QueueSettlement(linked);
         } else if (const auto destination = RE::TESForm::LookupByID<RE::TESObjectREFR>(event->newContainer)) {
             const auto handle = destination->CreateRefHandle();
             const auto count = event->itemCount;
             SKSE::GetTaskInterface()->AddTask([handle, count] {
-                if (const auto destination = handle.get()) {
-                    GetSingleton()->FinishReadyTransfer(destination.get(), count);
+                if (const auto a_dest = handle.get()) {
+                    GetSingleton()->FinishReadyTransfer(a_dest.get(), count);
                 }
             });
         }
@@ -407,8 +406,7 @@ void Cooking::Manager::SetSpeed(RE::TESBoundObject* ingredients, const RE::BGSCo
     const auto keywords = ingredients->As<RE::BGSKeywordForm>();
     for (auto remaining = keywords->GetNumKeywords(); remaining > 0; --remaining) {
         const auto index = remaining - 1;
-        const auto keyword = keywords->GetKeywords()[index];
-        if (keyword != configured->second && config.speedKeywords.contains(keyword)) {
+        if (const auto keyword = keywords->GetKeywords()[index]; keyword != configured->second && config.speedKeywords.contains(keyword)) {
             keywords->RemoveKeyword(index);
         }
     }

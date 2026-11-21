@@ -254,8 +254,8 @@ void Cooking::Manager::Settle(RE::FormID fake) {
     }
     if (!cancelled && CountItems(batch_chest, config.ready) <= 0) return;
     const auto animationStation = takeSource && PortableAnimation::Available()
-                                     ? FindStationForChest(*takeSource)
-                                     : nullptr;
+                                      ? FindStationForChest(*takeSource)
+                                      : nullptr;
     if (!RemoveIngredientContainer(batch_chest, FindIngredients(batch_chest), !cancelled, animationStation)) {
         logger::error("Cooking ingredients for batch {:08X} could not be deregistered.", fake);
         return;
@@ -328,9 +328,12 @@ RE::BSEventNotifyControl Cooking::Manager::ProcessEvent(const RE::TESContainerCh
             QueueSettlement(event->baseObj, event->oldContainer);
         } else if (event->itemCount > 0 && item->GetPlayable() && PortableAnimation::Available()) {
             if (const auto station = FindStationForChest(event->oldContainer); station &&
-                std::ranges::any_of(config.recipes, [item](const auto& recipe) {
-                    return recipe.first->createdItem == item;
-                })) {
+                                                                               std::ranges::any_of(
+                                                                                   config.recipes,
+                                                                                   [item](const auto& recipe) {
+                                                                                       return recipe.first->createdItem
+                                                                                           == item;
+                                                                                   })) {
                 PortableAnimation::PlayTake(station, item);
             }
         }

@@ -276,15 +276,16 @@ RE::TESObjectREFR* Cooking::Manager::GetLinkedReference(const RE::FormID chestID
 }
 
 RE::TESObjectREFR* Cooking::Manager::FindCookingStationForChest(const RE::TESObjectREFR* chest) const {
-    const auto station = GetLinkedReference(chest->GetFormID());
-    const auto furniture = station ? station->GetBaseObject()->As<RE::TESFurniture>() : nullptr;
-    return furniture && config.GetStationSettings(furniture) ? station : nullptr;
+    const auto station = FindStationForChest(chest->GetFormID());
+    return station && station->GetBaseObject()->Is(RE::FormType::Furniture) ? station : nullptr;
 }
 
 RE::TESObjectREFR* Cooking::Manager::FindStationForChest(const RE::FormID chestID) const {
     const auto station = chestID ? GetLinkedReference(chestID) : nullptr;
     const auto base = station ? station->GetBaseObject() : nullptr;
-    return base && config.GetStationSettings(base) ? station : nullptr;
+    return base && base->Is(RE::FormType::Furniture, RE::FormType::Misc) && config.GetStationSettings(base)
+               ? station
+               : nullptr;
 }
 
 void Cooking::Manager::FinishReadyTransfer(RE::TESObjectREFR* destination, const std::int32_t count) const {
@@ -303,7 +304,8 @@ RE::BSEventNotifyControl Cooking::Manager::ProcessEvent(const RE::TESContainerCh
         return RE::BSEventNotifyControl::kContinue;
     }
     const auto item = RE::TESForm::LookupByID<RE::TESBoundObject>(event->baseObj);
-    if (item && item->GetPlayable()) {
+    const bool playable = item && item->GetPlayable();
+    if (playable) {
         const auto portable = Portable::GetSingleton();
         portable->UpdateCookingLink(event->oldContainer);
         portable->UpdateCookingLink(event->newContainer);
@@ -326,14 +328,11 @@ RE::BSEventNotifyControl Cooking::Manager::ProcessEvent(const RE::TESContainerCh
     } else if (event->newContainer == player_refid && item) {
         if (IsBatchItem(item)) {
             QueueSettlement(event->baseObj, event->oldContainer);
-        } else if (event->itemCount > 0 && item->GetPlayable() && PortableAnimation::Available()) {
-            if (const auto station = FindStationForChest(event->oldContainer); station &&
-                                                                               std::ranges::any_of(
-                                                                                   config.recipes,
-                                                                                   [item](const auto& recipe) {
-                                                                                       return recipe.first->createdItem
-                                                                                           == item;
-                                                                                   })) {
+        } else if (event->itemCount > 0 && playable && PortableAnimation::Available()) {
+            const auto station = FindStationForChest(event->oldContainer);
+            if (station && std::ranges::any_of(config.recipes, [item](const auto& recipe) {
+                return recipe.first->createdItem == item;
+            })) {
                 PortableAnimation::PlayTake(station, item);
             }
         }

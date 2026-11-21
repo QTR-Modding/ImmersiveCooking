@@ -211,7 +211,6 @@ def write_stock_patch(output):
         "ICPortableCarrierCatch",
     )
     variables = (
-        ("bICPortableCookingAnimations", "BOOL", 1),
         ("ICPotX", "REAL", 0.0),
         ("ICPotY", "REAL", 0.0),
         ("bICPortableToss", "BOOL", 0),

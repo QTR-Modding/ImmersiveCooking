@@ -3,10 +3,9 @@
 #include "DynamicAnimationFramework/API.hpp"
 
 bool Cooking::PortableAnimation::Available() {
-    static const bool carrierLoaded =
-        RE::TESDataHandler::GetSingleton()->LookupForm<RE::TESObjectANIO>(0x827, pluginFile) != nullptr;
-    static const auto takeEvent = DAF_API::RequestEventID("ImmersiveCookingTake");
-    return carrierLoaded && takeEvent && config.portableCookingAnimations.enabled.load();
+    static const bool available = GetModuleHandleW(L"DynamicAnimationFrameworkSE.dll") &&
+                                  RE::TESDataHandler::GetSingleton()->LookupForm<RE::TESObjectANIO>(0x827, pluginFile);
+    return available && config.portableCookingAnimations.enabled.load();
 }
 
 void Cooking::PortableAnimation::PlayDrop(RE::TESObjectREFR* pot, const RE::TESBoundObject* item) {
@@ -30,18 +29,12 @@ void Cooking::PortableAnimation::Play(RE::TESObjectREFR* pot, const RE::FormID i
     if (player->GetOccupiedFurniture() && player->IsAnimationDriven()) {
         return;
     }
-    bool cookingGraph = false;
-    if (!player->GetGraphVariableBool("bICPortableCookingAnimations", cookingGraph) || !cookingGraph) {
-        return;
-    }
-    const auto motion = taking ? "ImmersiveCookingTake" : "ImmersiveCookingDrop";
-    const auto event = DAF_API::RequestEventID(motion);
-    if (!event) {
-        return;
-    }
-
     bool pending = false;
     if (!player->GetGraphVariableBool("bICPortableFlightPending", pending) || pending) {
+        return;
+    }
+    const auto event = DAF_API::RequestEventID(taking ? "ImmersiveCookingTake" : "ImmersiveCookingDrop");
+    if (!event) {
         return;
     }
     const auto position = pot->GetPosition();
@@ -51,10 +44,8 @@ void Cooking::PortableAnimation::Play(RE::TESObjectREFR* pot, const RE::FormID i
         return;
     }
 
-    if (!DAF_API::SendEvent(event, player->GetFormID(), item)) {
-        if (!player->SetGraphVariableBool("bICPortableFlightPending", false)) {
-            logger::trace("Could not clear the pending portable cooking animation.");
-        }
-        logger::trace("Could not play portable cooking animation '{}'", motion);
+    if (!DAF_API::SendEvent(event, player->GetFormID(), item) &&
+        !player->SetGraphVariableBool("bICPortableFlightPending", false)) {
+        logger::trace("Could not clear the pending portable cooking animation.");
     }
 }

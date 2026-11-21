@@ -385,8 +385,8 @@ def main():
     )
     parser.add_argument("--output", type=Path, required=True, help="Data directory for the generated files")
     parser.add_argument(
-        "--meshes", nargs=2, type=Path, metavar=("NIFLY_DLL", "NIFLY_SHARP_DLL"),
-        help="Also generate the NIF meshes using PowerShell 7, PyNifly 30.3.0's NiflyDLL.dll, and NiflySharp 1.1.0.",
+        "--meshes", type=Path, metavar="NIFLY_SHARP_DLL",
+        help="Also generate the NIF meshes using PowerShell 7 and NiflySharp 1.1.0.",
     )
     args = parser.parse_args()
     data_directory = args.output
@@ -398,7 +398,7 @@ def main():
         keyframes = loads(Path(__file__).with_name("hand_motion_keys.json").read_text(encoding="utf-8"))
         write_animation_clips(data_directory / "meshes/actors/character/animations/ImmersiveCooking", keyframes)
         if args.meshes:
-            write_mesh_assets(data_directory / "meshes", *args.meshes)
+            write_mesh_assets(data_directory / "meshes", args.meshes)
     except (CalledProcessError, OSError, ValueError) as error:
         parser.error(str(error))
 

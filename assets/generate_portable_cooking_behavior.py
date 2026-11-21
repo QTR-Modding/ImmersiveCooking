@@ -2,11 +2,13 @@ import struct
 from argparse import ArgumentParser
 from json import loads
 from pathlib import Path
+from subprocess import CalledProcessError
 from xml.etree import ElementTree as ET
 
 from animation_clips import FLIGHT_DURATION_FRAMES, FLIGHT_TRAVEL_FRAMES, write_animation_clips
 from hand_motion import CARRIER_BONE, FLIGHT_FRAME_RATE, LEFT_ARM_BONES
 from hand_motion_inputs import PYNIFLY_REVISION
+from mesh_assets import write_mesh_assets
 
 
 SIGNATURES = {
@@ -382,7 +384,12 @@ def main():
         epilog=f"Set PYNIFLY_ROOT to a PyNifly checkout at {PYNIFLY_REVISION}. Set SKYRIM_DATA_DIR to the Skyrim Data folder when the game is not found automatically.",
     )
     parser.add_argument("--output", type=Path, required=True, help="Data directory for the generated files")
-    data_directory = parser.parse_args().output
+    parser.add_argument(
+        "--meshes", nargs=2, type=Path, metavar=("NIFLY_DLL", "NIFLY_SHARP_DLL"),
+        help="Also generate the NIF meshes using PowerShell 7, PyNifly 30.3.0's NiflyDLL.dll, and NiflySharp 1.1.0.",
+    )
+    args = parser.parse_args()
+    data_directory = args.output
     output = data_directory / "Nemesis_Engine" / "mod" / "icport"
     if output.exists() and (not output.is_dir() or any(output.iterdir())):
         parser.error(f"The patch directory must be new or empty: {output}")
@@ -390,7 +397,9 @@ def main():
     try:
         keyframes = loads(Path(__file__).with_name("hand_motion_keys.json").read_text(encoding="utf-8"))
         write_animation_clips(data_directory / "meshes/actors/character/animations/ImmersiveCooking", keyframes)
-    except (OSError, ValueError) as error:
+        if args.meshes:
+            write_mesh_assets(data_directory / "meshes", *args.meshes)
+    except (CalledProcessError, OSError, ValueError) as error:
         parser.error(str(error))
 
     output.mkdir(parents=True, exist_ok=True)
@@ -401,7 +410,8 @@ def main():
     toss_release_frame = round(keyframes["UnderhandToss"]["release"] * FLIGHT_FRAME_RATE)
     write_motion_nodes(movement, close_drop["duration"], close_drop_release_frame, toss_release_frame)
     write_food_states(movement, close_drop["duration"] - close_drop_release_frame / FLIGHT_FRAME_RATE)
-    print(f"Generated the Immersive Cooking behavior patch and six animation clips in {data_directory}")
+    assets = "behavior patch, six animation clips, and 17 NIF meshes" if args.meshes else "behavior patch and six animation clips"
+    print(f"Generated the Immersive Cooking {assets} in {data_directory}")
 
 
 if __name__ == "__main__":

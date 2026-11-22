@@ -33,7 +33,19 @@ void Cooking::Portable::OnArtAttached(RE::TESObjectREFR* pot, RE::NiAVObject* ar
     const auto artNode = artwork->AsNode();
     if (const auto base = pot->GetBaseObject();
         artNode && base && base->Is(RE::FormType::Misc) && config.GetStationSettings(base)) {
-        UpdateIngredientArt(pot, artNode, false);
+        SKSE::GetTaskInterface()->AddTask([handle = pot->GetHandle(), attachedArt = RE::NiPointer<RE::NiNode>{artNode}] {
+            const auto target = handle.get();
+            if (!target) {
+                return;
+            }
+            const auto potModel = target->Get3D();
+            for (auto node = attachedArt->parent; node; node = node->parent) {
+                if (node == potModel) {
+                    UpdateIngredientArt(target.get(), attachedArt.get(), false);
+                    return;
+                }
+            }
+        });
     }
 }
 
@@ -88,6 +100,9 @@ void Cooking::Portable::UpdateIngredientArt(RE::TESObjectREFR* pot, RE::NiNode* 
         }
 
         const RE::NiPointer<RE::NiNode> visual{RE::NiNode::Create(1)};
+        if (!visual) {
+            continue;
+        }
         visual->name = nodeName;
         const auto top = potModel->world * RE::NiPoint3{0.f, 0.f, static_cast<float>(pot->GetBaseObject()->boundData.boundMax.z)};
         visual->local.translate = artwork->world.Invert() * top;
@@ -100,10 +115,11 @@ void Cooking::Portable::UpdateIngredientArt(RE::TESObjectREFR* pot, RE::NiNode* 
             }
             return RE::BSVisit::BSVisitControl::kContinue;
         });
-        artwork->AttachChild(visual.get(), true);
         RE::NiUpdateData update{};
-        artwork->Update(update);
-        logger::info("Attached ingredient {:08X} to cookware {:08X}.", ingredient->GetFormID(), pot->GetFormID());
+        visual->PreAttachUpdate(artwork, update);
+        artwork->AttachChild(visual.get(), true);
+        logger::info("Cookware {:08X} ingredient {:08X} deferred attachment={}.", pot->GetFormID(), ingredient->GetFormID(),
+                     visual->parent == artwork);
         return;
     }
 }

@@ -6,6 +6,11 @@ namespace Cooking::Hooks {
     void FullMessage();
     void Install();
 
+    struct ModelReferenceEffectAttachHook {
+        static bool thunk(RE::ModelReferenceEffect* a_effect);
+        static inline REL::Relocation<decltype(thunk)> func;
+    };
+
     struct StealingFlagsHook {
         static void thunk(const RE::BSTArray<RE::ItemList::Item*>& items, const RE::ContainerMenu::ItemOwner& owner);
         static inline REL::Relocation<decltype(thunk)> func;

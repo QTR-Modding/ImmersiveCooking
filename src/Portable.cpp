@@ -29,6 +29,85 @@ void Cooking::Portable::Initialize() {
     RE::UI::GetSingleton()->AddEventSink<RE::MenuOpenCloseEvent>(this);
 }
 
+void Cooking::Portable::OnArtAttached(RE::TESObjectREFR* pot, RE::NiAVObject* artwork) {
+    const auto artNode = artwork->AsNode();
+    if (const auto base = pot->GetBaseObject();
+        artNode && base && base->Is(RE::FormType::Misc) && config.GetStationSettings(base)) {
+        UpdateIngredientArt(pot, artNode, false);
+    }
+}
+
+void Cooking::Portable::RefreshIngredientArt(RE::TESObjectREFR* pot) {
+    if (!pot->GetBaseObject()->Is(RE::FormType::Misc)) {
+        return;
+    }
+    const auto target = pot->GetHandle();
+    RE::ProcessLists::GetSingleton()->ForEachModelEffect([&](RE::ModelReferenceEffect* effect) {
+        if (effect->target == target) {
+            const auto artwork = effect->Get3D();
+            if (const auto artNode = artwork ? artwork->AsNode() : nullptr) {
+                UpdateIngredientArt(pot, artNode, true);
+            }
+        }
+        return RE::BSContainer::ForEachResult::kContinue;
+    });
+}
+
+void Cooking::Portable::UpdateIngredientArt(RE::TESObjectREFR* pot, RE::NiNode* artwork, const bool existingOnly) {
+    constexpr auto nodeName = "ICBatchIngredient";
+    if (const auto previous = artwork->GetObjectByName(nodeName)) {
+        artwork->DetachChild(previous);
+    } else if (existingOnly) {
+        return;
+    }
+
+    const auto storage = Manager::GetSingleton()->Storage();
+    const auto chest = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(pot->GetFormID()));
+    const auto changes = chest ? chest->GetInventoryChanges(true) : nullptr;
+    const auto potModel = pot->Get3D();
+    if (!potModel || !changes || !changes->entryList) {
+        return;
+    }
+
+    for (const auto entry : *changes->entryList) {
+        if (!entry || !entry->object || entry->countDelta <= 0 || !IsBatchItem(entry->object)) {
+            continue;
+        }
+        const auto batch = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(entry->object->GetFormID()));
+        const auto ingredients = batch ? FindIngredients(batch) : nullptr;
+        if (!ingredients) {
+            continue;
+        }
+        const auto contents = RE::TESForm::LookupByID<RE::TESObjectREFR>(storage->GetChest(ingredients->GetFormID()));
+        const auto ingredient = contents ? Manager::SelectIngredient(contents) : nullptr;
+        const auto model = ingredient ? ingredient->As<RE::TESModelTextureSwap>() : nullptr;
+        const auto path = model ? model->GetModel() : nullptr;
+        RE::NiPointer<RE::NiNode> source;
+        if (!path || !*path || RE::BSModelDB::Demand(path, source, {}) != RE::BSResource::ErrorCode::kNone || !source) {
+            continue;
+        }
+
+        const RE::NiPointer<RE::NiNode> visual{RE::NiNode::Create(1)};
+        visual->name = nodeName;
+        const auto top = potModel->world * RE::NiPoint3{0.f, 0.f, static_cast<float>(pot->GetBaseObject()->boundData.boundMax.z)};
+        visual->local.translate = artwork->world.Invert() * top;
+        const auto sourceInverse = source->world.Invert();
+        RE::BSVisit::TraverseScenegraphGeometries(source.get(), [&](RE::BSGeometry* geometry) {
+            if (const auto clone = static_cast<RE::NiAVObject*>(geometry->Clone())) {
+                clone->collisionObject.reset();
+                clone->local = sourceInverse * geometry->world;
+                visual->AttachChild(clone, true);
+            }
+            return RE::BSVisit::BSVisitControl::kContinue;
+        });
+        artwork->AttachChild(visual.get(), true);
+        RE::NiUpdateData update{};
+        artwork->Update(update);
+        logger::info("Attached ingredient {:08X} to cookware {:08X}.", ingredient->GetFormID(), pot->GetFormID());
+        return;
+    }
+}
+
 const Cooking::StationSettings* Cooking::Portable::GetCookableStationSettings(RE::TESObjectREFR* pot) const {
     if (!config.portableCooking.enabled.load() || !pot || pot->IsDeleted() ||
         RE::PlayerCharacter::GetSingleton()->GetGrabbedRef().get() == pot ||

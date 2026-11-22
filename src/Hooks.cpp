@@ -3,10 +3,22 @@
 #include "NPC.h"
 #include "Portable.h"
 #include "PortableAnimation.h"
+#include "CLibUtilsQTR/Hooks.hpp"
 
 
 void Cooking::Hooks::FullMessage() {
     RE::SendHUDMessage::ShowHUDMessage(config.translations.Get(stationFullKey).data());
+}
+
+bool Cooking::Hooks::ModelReferenceEffectAttachHook::thunk(RE::ModelReferenceEffect* a_effect) {
+    const bool attached = func(a_effect);
+    if (attached && a_effect->artObject) {
+        const auto target = a_effect->target.get();
+        if (const auto artwork = a_effect->Get3D(); target && artwork) {
+            Portable::OnArtAttached(target.get(), artwork);
+        }
+    }
+    return attached;
 }
 
 bool Cooking::Hooks::ActivatePotHook::thunk(RE::TESFurniture* furniture, RE::TESObjectREFR* target,
@@ -148,4 +160,11 @@ void Cooking::Hooks::Install() {
     REL::Relocation stealingFlags{RE::ContainerMenu::STEALING_FLAGS_CALLER,
                                   RE::ContainerMenu::GetStealingFlagsCallOffset()};
     StealingFlagsHook::func = stealingFlags.write_call<5>(StealingFlagsHook::thunk);
+
+    const REL::Relocation<std::uintptr_t> attach{REL::VariantID(33870, 34666, 0x55EAB0)};
+    ModelReferenceEffectAttachHook::func =
+        clib_utilsQTR::write_prologue_hook(attach.address(), ModelReferenceEffectAttachHook::thunk);
+    if (!ModelReferenceEffectAttachHook::func.address()) {
+        logger::error("Could not hook Skyrim's art object attachment function.");
+    }
 }

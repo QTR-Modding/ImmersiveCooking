@@ -15,6 +15,8 @@ namespace Cooking {
         void Reset();
         bool HasHeat(const RE::TESObjectREFR* pot) const;
         void UpdateCookingLink(RE::FormID chestID) const;
+        static void OnArtAttached(RE::TESObjectREFR* pot, RE::NiAVObject* artwork);
+        static void RefreshIngredientArt(RE::TESObjectREFR* pot);
         RE::TESObjectREFRPtr GetStation(RE::TESObjectREFR* furniture) const;
         void ProcessEvent(SkyPromptAPI::PromptEvent event) const override;
         std::span<const SkyPromptAPI::Prompt> GetPrompts() const override;
@@ -26,6 +28,7 @@ namespace Cooking {
                                               RE::BSTEventSource<RE::MenuOpenCloseEvent>*) override;
 
     private:
+        static void UpdateIngredientArt(RE::TESObjectREFR* pot, RE::NiNode* artwork, bool existingOnly);
         const StationSettings* GetCookableStationSettings(RE::TESObjectREFR* pot) const;
         void UpdateHeat(RE::TESObjectREFR* pot) const;
         void SetCookingLink(RE::TESObjectREFR* pot, bool cooking) const;

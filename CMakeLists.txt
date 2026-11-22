@@ -54,6 +54,8 @@ find_path(AOT_API_INCLUDE_DIRS "AlchemyOfTime/API.h" REQUIRED)
 find_path(SKYPROMPT_API_INCLUDE_DIRS "SkyPrompt/API.hpp" REQUIRED)
 find_path(SKSE_MCP_INCLUDE_DIRS "SKSEMCP/SKSEMenuFramework.hpp" REQUIRED)
 find_path(QUICKLOOT_API_INCLUDE_DIRS "QuickLootAPI.h" REQUIRED)
+find_path(DETOURS_INCLUDE_DIRS "detours/detours.h" REQUIRED)
+find_library(DETOURS_LIBRARY detours REQUIRED)
 
 
 source_group(
@@ -82,8 +84,10 @@ target_include_directories(
     ${SKYPROMPT_API_INCLUDE_DIRS}
     ${SKSE_MCP_INCLUDE_DIRS}
     ${QUICKLOOT_API_INCLUDE_DIRS}
+    ${DETOURS_INCLUDE_DIRS}
 	${CMAKE_CURRENT_SOURCE_DIR}/include
 )
+target_link_libraries(${PROJECT_NAME} PRIVATE ${DETOURS_LIBRARY})
 
 target_compile_definitions(${PROJECT_NAME} PRIVATE IS_HOST_PLUGIN)
 

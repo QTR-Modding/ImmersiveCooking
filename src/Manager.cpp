@@ -253,9 +253,8 @@ void Cooking::Manager::Settle(RE::FormID fake) {
         cancelled = item && CountItems(player, item) > 0;
     }
     if (!cancelled && CountItems(batch_chest, config.ready) <= 0) return;
-    const auto animationStation = takeSource && PortableAnimation::Available()
-                                      ? FindStationForChest(*takeSource)
-                                      : nullptr;
+    const auto station = takeSource ? FindStationForChest(*takeSource) : nullptr;
+    const auto animationStation = station && PortableAnimation::Available() ? station : nullptr;
     if (!RemoveIngredientContainer(batch_chest, FindIngredients(batch_chest), !cancelled, animationStation)) {
         logger::error("Cooking ingredients for batch {:08X} could not be deregistered.", fake);
         return;
@@ -267,6 +266,9 @@ void Cooking::Manager::Settle(RE::FormID fake) {
     }
     if (!DeRegisterBatch(fake, batch_chest)) {
         logger::error("Cooking batch {:08X} could not be deregistered.", fake);
+    }
+    if (station) {
+        Portable::RefreshIngredientArt(station);
     }
 }
 

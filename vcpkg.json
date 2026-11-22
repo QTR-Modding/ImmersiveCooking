@@ -6,6 +6,7 @@
     "spdlog",
     "directxtk",
     "rapidcsv",
+    "detours",
     {
       "name": "clib-utils-qtr",
       "default-features": false,

@@ -19,9 +19,9 @@ IDLE_CLIPS = (
     rb"meshes\actors\character\animations\female\mt_idle.hkx",
 )
 ANIMATION_HASHES = {
-    SKELETON: "2a0bfeb030b9f1ff0c31d0d28de470ea74ddbafb199edb78f1735589f0b97d21",
-    IDLE_CLIPS[0]: "18acc5a60644a5a9d3b10c6bfa1d35ce891c7687869084893ab1cc602433c18c",
-    IDLE_CLIPS[1]: "2a6884e58c6db44c42c710c88476abd88b0fb5847fc2e8e20ac6f0457432e935",
+    SKELETON: ("2a0bfeb030b9f1ff0c31d0d28de470ea74ddbafb199edb78f1735589f0b97d21",),
+    IDLE_CLIPS[0]: ("18acc5a60644a5a9d3b10c6bfa1d35ce891c7687869084893ab1cc602433c18c",),
+    IDLE_CLIPS[1]: ("2a6884e58c6db44c42c710c88476abd88b0fb5847fc2e8e20ac6f0457432e935",),
 }
 
 
@@ -194,8 +194,8 @@ def load_archive_members(archive, expected_hashes):
             if bool(flags & 4) != bool(size & 0x40000000):
                 data = unpack_bsa_member(data)
             members[name] = data
-    for name, expected_hash in expected_hashes.items():
-        if name not in members or sha256(members[name]).hexdigest() != expected_hash:
+    for name, hashes in expected_hashes.items():
+        if name not in members or sha256(members[name]).hexdigest() not in hashes:
             raise ValueError(f"{archive} does not contain the expected {name.decode('ascii')}.")
     return members
 

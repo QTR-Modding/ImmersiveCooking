@@ -1,52 +1,41 @@
 # Cooking stations
 
-## Add a fixed cooking station
+## Fixed stations
 
-To give a cooking station storage and the **Check food** prompt, add its furniture base record (FURN) to the appropriate file under `SKSE/Plugins/Containerize/formGroups/`.
+Find the station's **Furniture (FURN)** record in xEdit. Add its base FormID to the corresponding file under `SKSE/Plugins/Containerize/formGroups/` to enable storage and the **Check food** prompt.
 
 | Station | File | Keyword covered by the default preset |
 | --- | --- | --- |
 | Cooking pot | `ImmersiveCookingPots.txt` | `CraftingCookpot` (`0xA5CB3~Skyrim.esm`) |
 | Oven | `ImmersiveCookingOvens.txt` | `BYOHCraftingOven` (`0x0117F7~HearthFires.esm`) |
 
-For example, the large cooking pot (`CraftingCookingPotLG`) already has this line in the pot file.
+For example, the large cooking pot (`CraftingCookingPotLG`) appears in `ImmersiveCookingPots.txt` as `0x104110~Skyrim.esm`.
 
-```text
-0x104110~Skyrim.esm
-```
+### Do I need a station entry?
 
-Use the base FormID from the plugin that defines the furniture. A placed reference identifies only one instance in the world.
+1. **No matching keyword.** Add an entry to set the capacity and recipes.
+2. **Matching keyword.** The first matching keyword on the furniture supplies both settings. Add an entry only to override them.
 
-### Choose the recipes
-
-If your station already has the corresponding keyword, it inherits that keyword's capacity and recipes. A station entry for the base record takes priority over keywords. If several keywords match, the first one on the base record wins.
-
-For a station with no matching keyword, or to override the keyword's settings, add a line under `[Stations]` in `SKSE/Plugins/ImmersiveCooking/presets/Z_MyCooking.ini`. This example gives the large cooking pot two slots and selects two soup groups.
+For example, this entry in `SKSE/Plugins/ImmersiveCooking/presets/Z_MyCooking.ini` gives the large cooking pot two slots and two soup groups.
 
 ```ini
 [Stations]
 0x104110~Skyrim.esm=2|SimpleVegetableSoups,MixedVegetableSoups
 ```
 
-You can also use a Containerize form group as the station key. For example, `ImmersiveCookingCampfires` applies the same settings to every base record in `SKSE/Plugins/Containerize/formGroups/ImmersiveCookingCampfires.txt`.
+To configure several stations together, use a Containerize form group name in place of the FormID. For example, `ImmersiveCookingCampfires` applies to all records in `SKSE/Plugins/Containerize/formGroups/ImmersiveCookingCampfires.txt`.
 
-## Add a portable pot
+## Portable pots
 
-This example lets you cook with a glazed pot (`GlazedPot01`, `0xB9BD2~Skyrim.esm`). For a pot from another mod, use its **Misc. Item (MISC)** base record in both steps.
+For a portable pot, use its **Misc. Item (MISC)** base FormID in both steps. This example uses a glazed pot (`GlazedPot01`, `0xB9BD2~Skyrim.esm`).
 
-**Storage and recipes**
+### 1. Set up storage and recipes
 
-Append this line to `SKSE/Plugins/Containerize/formGroups/ImmersiveCookingPortables.txt`.
+Append `0xB9BD2~Skyrim.esm` to `SKSE/Plugins/Containerize/formGroups/ImmersiveCookingPortables.txt`. The pot inherits one slot and the default portable recipes.
 
-```text
-0xB9BD2~Skyrim.esm
-```
+### 2. Enable heat detection
 
-The shipped Containerize preset gives the pot storage. The `ImmersiveCookingPortables` entry under `[Stations]` gives it one slot and the default portable recipes.
-
-**Heat detection**
-
-Save this preset as `SKSE/Plugins/AlchemyOfTime/MISC/custom/GlazedPot.yml`.
+Save this as `SKSE/Plugins/AlchemyOfTime/MISC/custom/GlazedPot.yml`.
 
 ```yaml
 ownerLists:
@@ -60,6 +49,6 @@ ownerLists:
     magnitude: 1
 ```
 
-Restart Skyrim with **Portable Cooking** enabled. Drop the pot beside a fire listed in `SKSE/Plugins/AlchemyOfTime/formGroups/qAoTFireMain.txt`, release it and look at it. The **Cook** prompt appears when Alchemy of Time detects the fire.
+Restart Skyrim with **Portable Cooking** enabled. Drop the pot beside a fire listed in `SKSE/Plugins/AlchemyOfTime/formGroups/qAoTFireMain.txt`. Look at the pot for the **Cook** prompt.
 
-This preset adds heat detection only. The bundled cookware effects use meshes fitted to specific pots.
+This setup adds no visual effects. The bundled effects use meshes fitted to specific pots.

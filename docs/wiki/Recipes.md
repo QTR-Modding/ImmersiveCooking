@@ -1,36 +1,31 @@
 # Recipes
 
-## Add a recipe to an existing form group
+A **form group** is a text file listing game records. Recipes in the same form group share a cooking speed and are available at the same stations.
 
-To make a modded soup cook in the same pots and for the same length of time as tomato soup, add its recipe to `SKSE/Plugins/ImmersiveCooking/formGroups/SimpleVegetableSoups.txt`.
+In xEdit, use the FormID under **Constructible Object (COBJ)**. For tomato soup, `0x0F4318~Skyrim.esm` is the recipe and `0x0F431C~Skyrim.esm` is the finished soup.
 
-1. In xEdit, find the recipe under **Constructible Object (COBJ)**.
-2. On a new line, enter `0x`, the recipe's FormID without its load order prefix, `~` and the filename of the plugin that defines it. Keep the last six hex digits for a regular plugin or the last three for a light plugin.
+## Add a recipe from another mod
 
-For example, the existing entry `0x0F4318~Skyrim.esm` identifies the tomato soup recipe. The finished soup has its own FormID, `0x0F431C~Skyrim.esm`.
+Find a similar recipe in `SKSE/Plugins/ImmersiveCooking/formGroups/` and add the new recipe to the same file. For a simple vegetable soup, use `SimpleVegetableSoups.txt`.
 
-A **form group** is a text file listing one record per line. If you supply your own copy of an existing file through a mod manager, keep the original lines too. Only the winning copy is read.
+On a new line, type `0x` followed by the last six hex digits of the FormID (three for a light plugin), then `~` and the filename of the plugin that defines the recipe.
+
+If you override the file in a mod manager, keep the original lines. Immersive Cooking reads only the active copy.
 
 ## Give one recipe its own time and stations
 
-This example makes tomato soup available only in the kettle (`0x12FE6~Skyrim.esm`) and sets its cooking time to 10 in-game minutes. Other simple vegetable soups keep their settings.
+This example limits the tomato soup recipe above to the kettle and sets its cooking time to 10 in-game minutes.
 
-Create `SKSE/Plugins/ImmersiveCooking/formGroups/MyTomatoSoup.txt` with this single line.
+Create `SKSE/Plugins/ImmersiveCooking/formGroups/MyTomatoSoup.txt` with this line.
 
 ```text
 0x0F4318~Skyrim.esm
 ```
 
-Save the following in `SKSE/Plugins/ImmersiveCooking/presets/Z_MyCooking.ini`.
+Open `SKSE/Plugins/ImmersiveCooking/presets/Z_MyCooking.ini`.
 
-```ini
-[CookingSpeeds]
-MyTomatoSoup=6
+1. Add `MyTomatoSoup=6` under `[CookingSpeeds]`. Use the filename without `.txt` as the key.
+2. Under `[Stations]`, find the kettle line starting with `0x12FE6~Skyrim.esm=`. If it's missing, copy the full line from `ImmersiveCooking.ini` in the same folder.
+3. Append `,MyTomatoSoup` to that line. Keep the existing capacity and recipes.
 
-[Stations]
-0x12FE6~Skyrim.esm=3|ShellfishDishes,SimpleVegetableSoups,MixedVegetableSoups,CreamSoups,SeafoodChowders,SpecialtySoups,VegetableStews,SeafoodStews,MeatStews,HeartyMeatStews,CheeseWheels,Fondue,Confectionery,SimplePreparation,MyTomatoSoup
-```
-
-Immersive Cooking finds `MyTomatoSoup.txt` by its filename, creates the `MyTomatoSoup` workbench keyword and assigns it to the recipe. The later preset replaces the recipe's previous assignment.
-
-To offer the recipe elsewhere, append `,MyTomatoSoup` to each additional station's full line. Names after `|` must already be defined under `[CookingSpeeds]` in the same preset or an earlier one. Unknown names are skipped.
+To change which recipes a station offers, add or remove names in the comma-separated list after `|`. Immersive Cooking skips names that do not appear under `[CookingSpeeds]` in the same preset or an earlier one.

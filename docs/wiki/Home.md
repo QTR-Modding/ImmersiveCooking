@@ -9,6 +9,8 @@
 
 ## Where to put your changes
 
-Paths start in your mod's folder. The default preset is `SKSE/Plugins/ImmersiveCooking/presets/ImmersiveCooking.ini`. To keep your changes separate, create `Z_MyCooking.ini` in the same folder. Restart Skyrim after editing.
+Create `Z_MyCooking.ini` beside `ImmersiveCooking.ini` in `SKSE/Plugins/ImmersiveCooking/presets/`. All paths start in your mod's folder.
 
-Immersive Cooking reads the presets in alphabetical order. Within each file it reads `[CookingSpeeds]` first, then `[Stations]`. A later entry for the same recipe or station replaces the earlier one. When changing a station, copy the whole line so you keep its recipe list.
+Immersive Cooking reads presets alphabetically. Later entries replace earlier ones for the same recipe or station. Within each preset, `[CookingSpeeds]` is read before `[Stations]`.
+
+Add each section heading once and keep one line per station. Restart Skyrim after editing.

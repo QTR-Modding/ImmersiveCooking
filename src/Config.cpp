@@ -193,13 +193,14 @@ bool Cooking::Config::LoadStations(const CSimpleIniA& ini, const WorkbenchKeywor
             return false;
         }
         const auto capacity = StringHelpers::trim(fields.front());
-        const std::string_view amount(capacity);
         StationSettings station;
-        auto& limit = station.limit;
-        const auto parsed = std::from_chars(amount.data(), amount.data() + amount.size(), limit);
-        if (parsed.ec != std::errc{} || parsed.ptr != amount.data() + amount.size()) {
-            logger::error("Station limit for '{}' must be a non-negative integer.", name);
-            return false;
+        if (!capacity.empty()) {
+            const auto end = capacity.data() + capacity.size();
+            const auto parsed = std::from_chars(capacity.data(), end, station.limit);
+            if (parsed.ec != std::errc{} || parsed.ptr != end) {
+                logger::error("Station limit for '{}' must be a non-negative integer.", name);
+                return false;
+            }
         }
         if (fields.size() == 2) {
             for (const auto& value : FormReader::split(fields.back(), ",")) {
@@ -209,14 +210,28 @@ bool Cooking::Config::LoadStations(const CSimpleIniA& ini, const WorkbenchKeywor
                 }
             }
         }
+        const auto update = [&](auto& settings, const auto key) {
+            if (fields.size() == 1) {
+                settings[key].limit = station.limit;
+            } else if (!capacity.empty()) {
+                settings[key] = station;
+            } else if (const auto found = settings.find(key); found != settings.end()) {
+                auto& keywords = found->second.workbenchKeywords;
+                for (const auto keyword : station.workbenchKeywords) {
+                    if (!std::ranges::contains(keywords, keyword)) {
+                        keywords.push_back(keyword);
+                    }
+                }
+            }
+        };
         const auto assign = [&](RE::TESForm* form) {
             if (form) {
                 if (form->Is(RE::FormType::Furniture, RE::FormType::Misc)) {
-                    stations[form->As<RE::TESBoundObject>()] = station;
+                    update(stations, form->As<RE::TESBoundObject>());
                     return true;
                 }
                 if (const auto keyword = form->As<RE::BGSKeyword>()) {
-                    keywordStations[keyword] = station;
+                    update(keywordStations, keyword);
                     return true;
                 }
             }

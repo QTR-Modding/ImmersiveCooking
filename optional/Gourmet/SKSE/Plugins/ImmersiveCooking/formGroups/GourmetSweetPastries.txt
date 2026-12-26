@@ -1,7 +1,3 @@
-0x0117FD~HearthFires.esm
-0x0117FC~HearthFires.esm
-0x0117FA~HearthFires.esm
-0x0117FB~HearthFires.esm
 0x0008A6~Gourmet.esp
 0x0009B4~Gourmet.esp
 0x0009B6~Gourmet.esp

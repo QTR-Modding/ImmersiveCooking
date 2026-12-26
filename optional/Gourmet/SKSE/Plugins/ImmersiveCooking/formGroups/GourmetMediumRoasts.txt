@@ -1,4 +1,2 @@
-0x0F430E~Skyrim.esm
-0x0F430A~Skyrim.esm
 0x0009B1~Gourmet.esp
 0x0009C6~Gourmet.esp

@@ -1,2 +1,1 @@
-0x0F4308~Skyrim.esm
 0x0009A7~Gourmet.esp

@@ -1,0 +1,5 @@
+0x0F430D~Skyrim.esm
+0x0F430C~Skyrim.esm
+0x0F430B~Skyrim.esm
+0x0009B5~Gourmet.esp
+0x0009BD~Gourmet.esp

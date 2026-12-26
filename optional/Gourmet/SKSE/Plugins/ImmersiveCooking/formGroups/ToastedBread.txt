@@ -1,0 +1,2 @@
+0x000A12~HearthFires.esm
+0x0009AD~Gourmet.esp

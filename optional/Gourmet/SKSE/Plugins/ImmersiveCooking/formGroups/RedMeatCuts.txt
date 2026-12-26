@@ -1,0 +1,8 @@
+0x0F4309~Skyrim.esm
+0x000919~ccqdrsse001-survivalmode.esl
+0x00081C~ccbgssse035-petnhound.esl
+0x00081E~Gourmet.esp
+0x0008AB~Gourmet.esp
+0x00099B~Gourmet.esp
+0x00099D~Gourmet.esp
+0x0009A9~Gourmet.esp

@@ -1,0 +1,15 @@
+0x0F431F~Skyrim.esm
+0x000A09~ccqdrsse001-survivalmode.esl
+0x000811~Gourmet.esp
+0x000812~Gourmet.esp
+0x000813~Gourmet.esp
+0x000814~Gourmet.esp
+0x0008B4~Gourmet.esp
+0x0008B5~Gourmet.esp
+0x0009AA~Gourmet.esp
+0x0009AB~Gourmet.esp
+0x0009AC~Gourmet.esp
+0x0009AE~Gourmet.esp
+0x0009AF~Gourmet.esp
+0x0009B0~Gourmet.esp
+0x0009BC~Gourmet.esp

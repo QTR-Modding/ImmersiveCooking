@@ -1,0 +1,13 @@
+0x000893~ccvsvsse004-beafarmer.esl
+0x00081F~Gourmet.esp
+0x0008E3~Gourmet.esp
+0x0008E5~Gourmet.esp
+0x000904~Gourmet.esp
+0x000905~Gourmet.esp
+0x000906~Gourmet.esp
+0x000999~Gourmet.esp
+0x0009A5~Gourmet.esp
+0x0009C0~Gourmet.esp
+0x0009C1~Gourmet.esp
+0x0009C2~Gourmet.esp
+0x0009C8~Gourmet.esp

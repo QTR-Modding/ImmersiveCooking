@@ -1,0 +1,4 @@
+0x003544~HearthFires.esm
+0x0008FA~ccbgssse001-fish.esm
+0x000F7B~ccbgssse001-fish.esm
+0x0009BF~Gourmet.esp

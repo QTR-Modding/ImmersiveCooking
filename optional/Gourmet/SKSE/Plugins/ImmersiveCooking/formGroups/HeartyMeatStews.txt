@@ -1,0 +1,8 @@
+0x0F4316~Skyrim.esm
+0x03CD5D~Dragonborn.esm
+0x0009DE~ccqdrsse001-survivalmode.esl
+0x000A18~ccqdrsse001-survivalmode.esl
+0x000819~Gourmet.esp
+0x00099A~Gourmet.esp
+0x0009BE~Gourmet.esp
+0x0009EB~Gourmet.esp
